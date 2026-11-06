@@ -18,13 +18,12 @@ final class RoomRefreshRulesTests: XCTestCase {
         XCTAssertNotEqual(online.isOffline, offline.isOffline)
     }
 
-    func testShouldRefreshAfterForegroundInterval() {
+    func testForegroundRefreshDoesNotWaitForAnInterval() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
-        let recent = now.addingTimeInterval(-(RoomRefreshRules.foregroundRefreshInterval - 30))
-        let stale = now.addingTimeInterval(-(RoomRefreshRules.foregroundRefreshInterval + 1))
+        let recent = now.addingTimeInterval(-30)
 
-        XCTAssertFalse(RoomRefreshRules.shouldRefresh(lastRefreshAt: recent, now: now))
-        XCTAssertTrue(RoomRefreshRules.shouldRefresh(lastRefreshAt: stale, now: now))
+        XCTAssertTrue(RoomRefreshRules.shouldRefresh(lastRefreshAt: recent, now: now))
+        XCTAssertTrue(RoomRefreshRules.shouldRefresh(lastRefreshAt: now, now: now))
         XCTAssertTrue(RoomRefreshRules.shouldRefresh(lastRefreshAt: nil, now: now))
     }
 
@@ -32,8 +31,7 @@ final class RoomRefreshRulesTests: XCTestCase {
         RoomRules.makeScene(
             from: RoomRulesInput(
                 spirit: sampleSpirit(status: status),
-                room: sampleRoom(),
-                cachedWeather: "cloudy",
+                room: sampleRoom(status: status),
                 isOffline: isOffline
             )
         )
@@ -46,11 +44,8 @@ final class RoomRefreshRulesTests: XCTestCase {
             name: "雾生",
             egg: .warm,
             inviteCode: "ABCD2345",
-            traits: TraitValues(closeness: 65, curiosity: 55, sharpness: 35, nocturnal: 40, stubborn: 40),
-            vitals: VitalValues(hunger: 80, energy: 80, mood: 60, bond: 0),
             stage: .whelp,
             status: status,
-            scholarMarks: ["reader"],
             preferences: SpiritPreferences(
                 ttsOn: false,
                 pushOn: false,
@@ -71,14 +66,12 @@ final class RoomRefreshRulesTests: XCTestCase {
         )
     }
 
-    private func sampleRoom() -> RoomSnapshot {
+    private func sampleRoom(status: SpiritStatus) -> RoomSnapshot {
         RoomSnapshot(
-            weather: "cloudy",
-            layers: [RoomLayer(key: "bookshelf", variant: "default")],
-            letter: nil,
-            pendingSightID: nil,
-            unreadFootprintCount: 1,
-            updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
+            stageImageKey: "whelp_image",
+            letterKey: nil,
+            textStatus: "在家",
+            status: status
         )
     }
 }
@@ -152,11 +145,8 @@ final class RoomRefreshViewModelTests: XCTestCase {
             name: "雾生",
             egg: .warm,
             inviteCode: "ABCD2345",
-            traits: TraitValues(closeness: 65, curiosity: 55, sharpness: 35, nocturnal: 40, stubborn: 40),
-            vitals: VitalValues(hunger: 80, energy: 80, mood: 60, bond: 0),
             stage: .whelp,
             status: status,
-            scholarMarks: ["reader"],
             preferences: SpiritPreferences(
                 ttsOn: false,
                 pushOn: false,
@@ -179,12 +169,10 @@ final class RoomRefreshViewModelTests: XCTestCase {
 
     private func makeRoom() -> RoomSnapshot {
         RoomSnapshot(
-            weather: "cloudy",
-            layers: [RoomLayer(key: "bookshelf", variant: "default")],
-            letter: nil,
-            pendingSightID: nil,
-            unreadFootprintCount: 1,
-            updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
+            stageImageKey: "whelp_image",
+            letterKey: nil,
+            textStatus: "在家",
+            status: .home
         )
     }
 }

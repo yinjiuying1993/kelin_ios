@@ -21,15 +21,7 @@ struct RoomHostView: View {
         self.spirit = spirit
         self.room = room
         _viewModel = State(
-            initialValue: RoomViewModel(
-                spirit: spirit,
-                room: room,
-                isOffline: appState.isOffline,
-                cachedWeather: room?.weather,
-                latestMemories: appState.sessionStore.snapshot?.latestMemories ?? [],
-                activePact: appState.sessionStore.snapshot?.activePact,
-                report: appState.sessionStore.snapshot?.report
-            )
+            initialValue: appState.makeRoomViewModel(spirit: spirit, room: room)
         )
     }
 
@@ -41,9 +33,7 @@ struct RoomHostView: View {
                     room: room,
                     isOffline: appState.isOffline,
                     animated: !reduceMotion,
-                    latestMemories: appState.sessionStore.snapshot?.latestMemories ?? [],
-                    activePact: appState.sessionStore.snapshot?.activePact,
-                    report: appState.sessionStore.snapshot?.report
+                    latestMemories: appState.sessionStore.snapshot?.latestMemories ?? []
                 )
             }
     }
@@ -53,8 +43,12 @@ struct RoomHostView: View {
             snapshotVersion: appState.sessionStore.snapshot?.snapshotVersion ?? 0,
             spiritVersion: spirit.version,
             spiritStatus: spirit.status,
-            roomUpdatedAt: room?.updatedAt,
-            isOffline: appState.isOffline
+            roomStageImageKey: room?.stageImageKey,
+            roomLetterKey: room?.letterKey,
+            roomTextStatus: room?.textStatus,
+            roomStatus: room?.status,
+            isOffline: appState.isOffline,
+            latestMemoryIDs: appState.sessionStore.snapshot?.latestMemories.map(\.id) ?? []
         )
     }
 }
@@ -63,6 +57,10 @@ private struct RoomRefreshToken: Equatable {
     let snapshotVersion: Int
     let spiritVersion: Int
     let spiritStatus: SpiritStatus
-    let roomUpdatedAt: Date?
+    let roomStageImageKey: String?
+    let roomLetterKey: String?
+    let roomTextStatus: String?
+    let roomStatus: SpiritStatus?
     let isOffline: Bool
+    let latestMemoryIDs: [UUID]
 }

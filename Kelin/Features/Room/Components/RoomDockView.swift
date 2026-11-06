@@ -1,87 +1,113 @@
 import SwiftUI
 
+enum RoomDockChrome: Equatable, Sendable {
+    case elevated
+    case tabBar
+}
+
 struct RoomDockView: View {
     let primaryAction: RoomDockAction
+    var selection: RoomTab = .speak
+    var chrome: RoomDockChrome = .elevated
     let onPrimary: () -> Void
-    let onFeed: () -> Void
-    let onFootprints: () -> Void
+    let onCraft: () -> Void
+    let onAsk: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             dockButton(
                 title: leadingTitle,
                 systemImage: leadingSymbol,
-                filled: true,
-                isPrimary: isLeadingPrimary,
+                isPrimary: isTabPrimary(.speak),
                 action: leadingAction
             )
             dockDivider
             dockButton(
-                title: String(localized: "投喂"),
-                systemImage: "brain.head.profile",
-                filled: false,
-                isPrimary: false,
-                action: onFeed
+                title: String(localized: "传艺"),
+                systemImage: "sparkles",
+                isPrimary: isTabPrimary(.craft),
+                action: onCraft
             )
             dockDivider
             dockButton(
-                title: String(localized: "足迹"),
-                systemImage: "figure.walk",
-                filled: false,
-                isPrimary: primaryAction == .social,
-                action: onFootprints
+                title: String(localized: "问艺"),
+                systemImage: "brain.head.profile",
+                isPrimary: isTabPrimary(.ask),
+                action: onAsk
             )
         }
         .frame(maxWidth: KelinLayout.standardContentWidth)
         .frame(height: KelinSize.roomActionDockHeight)
-        .background(.ultraThinMaterial)
-        .background(KelinColor.surfacePrimary.opacity(0.95))
+        .background(dockBackground)
         .clipShape(RoundedRectangle(cornerRadius: KelinRadius.large))
         .overlay {
             RoundedRectangle(cornerRadius: KelinRadius.large)
                 .stroke(Color.white.opacity(0.08), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.5), radius: 16, y: 8)
+        .shadow(color: .black.opacity(chrome == .tabBar ? 0.25 : 0.5), radius: chrome == .tabBar ? 12 : 16, y: chrome == .tabBar ? -2 : 8)
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var dockBackground: some View {
+        switch chrome {
+        case .elevated:
+            ZStack {
+                KelinColor.surfacePrimary.opacity(0.95)
+                Rectangle().fill(.ultraThinMaterial)
+            }
+        case .tabBar:
+            ZStack {
+                KelinColor.backgroundBase.opacity(0.88)
+                Rectangle().fill(.ultraThinMaterial)
+            }
+        }
     }
 
     private var isLeadingPrimary: Bool {
         switch primaryAction {
-        case .chat, .recall, .history, .pact, .social:
+        case .chat, .recall, .history:
             true
+        case .social:
+            false
         }
     }
 
     private var leadingTitle: String {
         switch primaryAction {
-        case .chat:
-            String(localized: "说话")
+        case .chat, .social:
+            String(localized: "房间")
         case .recall:
             String(localized: "叫它回来")
         case .history:
             String(localized: "查看历史")
-        case .pact:
-            String(localized: "查看契约")
-        case .social:
-            String(localized: "看行程")
         }
     }
 
     private var leadingSymbol: String {
         switch primaryAction {
-        case .chat, .history:
+        case .chat, .social:
+            "house.fill"
+        case .history:
             "bubble.left.fill"
         case .recall:
             "sparkles"
-        case .pact:
-            "book.closed.fill"
-        case .social:
-            "figure.walk"
         }
     }
 
     private var leadingAction: () -> Void {
         onPrimary
+    }
+
+    private func isTabPrimary(_ tab: RoomTab) -> Bool {
+        switch tab {
+        case .speak:
+            selection == .speak && isLeadingPrimary
+        case .craft:
+            selection == .craft
+        case .ask:
+            selection == .ask
+        }
     }
 
     private var dockDivider: some View {
@@ -93,29 +119,36 @@ struct RoomDockView: View {
     private func dockButton(
         title: String,
         systemImage: String,
-        filled: Bool,
         isPrimary: Bool,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                ZStack {
-                    if isPrimary {
-                        Circle()
-                            .fill(KelinColor.accent.opacity(0.1))
-                            .frame(width: 32, height: 32)
-                            .shadow(color: KelinColor.accent.opacity(0.2), radius: 6)
-                    }
-                    Image(systemName: systemImage)
-                        .font(.system(size: filled ? 21 : 22, weight: .medium))
+            ZStack {
+                if isPrimary {
+                    RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous)
+                        .fill(KelinColor.accentSurface.opacity(0.42))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous)
+                                .stroke(KelinColor.accent.opacity(0.3), lineWidth: 1)
+                        }
+                        .shadow(color: KelinColor.accent.opacity(0.2), radius: 6)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 4)
                 }
-                Text(title)
-                    .font(.system(size: 12, weight: isPrimary ? .medium : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+
+                VStack(spacing: 3) {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(isPrimary ? KelinColor.accent : KelinColor.textSecondary)
+
+                    Text(title)
+                        .font(.system(size: 11, weight: isPrimary ? .semibold : .medium))
+                        .foregroundStyle(isPrimary ? Color.white : KelinColor.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: KelinSize.minimumTouchTarget)
-            .foregroundStyle(isPrimary ? KelinColor.accent : KelinColor.textSecondary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)

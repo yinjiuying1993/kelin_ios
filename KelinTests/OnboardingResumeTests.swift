@@ -4,175 +4,103 @@ import XCTest
 
 @MainActor
 final class OnboardingResumeTests: XCTestCase {
-    func testRelaunchRestoresStepAndMessagesAfterTwoRounds() async throws {
+    func testRelaunchWithSpiritEntersHome() async throws {
         let container = try KelinModelContainerFactory.makeInMemoryContainer()
         let localStore = LocalStore(modelContainer: container)
         let auth = MockAuthService()
         let bootstrap = MockBootstrapService(mode: .newUser)
-        let chat = MockOnboardingChatService()
-
         let firstLaunch = AppState(
             auth: auth,
             localStore: localStore,
             bootstrapService: bootstrap,
-            hatchService: MockHatchService(),
-            onboardingChatService: chat,
-            onboardingCompleteService: MockOnboardingCompleteService(),
-            hatchAnimationDuration: .zero
+            hatchService: MockHatchService()
         )
 
         try await bootstrapToConversation(firstLaunch)
-        await firstLaunch.sendOnboardingMessage(content: "第一句")
-        await firstLaunch.sendOnboardingMessage(content: "第二句")
-
-        XCTAssertEqual(firstLaunch.onboardingMessages.count, 4)
-        XCTAssertEqual(firstLaunch.sessionStore.snapshot?.onboarding.step, 2)
-
-        let session = try await auth.restoreSession()
-        let userID = try XCTUnwrap(session?.userID)
-        let drafts = try await localStore.fetchDrafts(accountUserID: userID)
-        XCTAssertEqual(
-            drafts.filter { $0.kind == .onboardingConversation }.count,
-            1,
-            "onboarding messages should be persisted before relaunch"
-        )
+        XCTAssertEqual(firstLaunch.phase, .ready)
 
         let relaunch = AppState(
             auth: auth,
             localStore: localStore,
             bootstrapService: bootstrap,
-            hatchService: MockHatchService(),
-            onboardingChatService: chat,
-            onboardingCompleteService: MockOnboardingCompleteService(),
-            hatchAnimationDuration: .zero
+            hatchService: MockHatchService()
         )
 
         relaunch.beginLaunch()
-        await waitForPhase(.needsFirstConversation(step: 3), in: relaunch, timeout: .seconds(5))
-
-        XCTAssertEqual(relaunch.sessionStore.snapshot?.onboarding.step, 2, "bootstrap step should resume from cache")
-        XCTAssertEqual(relaunch.onboardingMessages.count, 4, "onboarding messages should restore from draft cache")
-        XCTAssertEqual(relaunch.onboardingMessages.filter { $0.role == .user }.count, 2)
+        await waitForPhase(.ready, in: relaunch, timeout: .seconds(5))
+        XCTAssertEqual(relaunch.phase, .ready)
+        XCTAssertNotNil(relaunch.sessionStore.snapshot?.spirit)
     }
 
-    func testFifthMessageTriggersHatchCompleteAndReady() async throws {
-        let complete = MockOnboardingCompleteService()
-        let (appState, _) = try await makeAppStateAtConversation(
-            complete: complete,
-            hatchAnimationDuration: .zero
-        )
+    func testCreateSpiritDoesNotRequireFiveRoundComplete() async throws {
+        let (appState, _) = try await makeAppStateAtConversation()
 
-        for index in 1 ... 5 {
-            await appState.sendOnboardingMessage(content: "第\(index)句")
-        }
-
-        await waitForPhase(.ready, in: appState, timeout: .seconds(3))
-
-        XCTAssertNotNil(appState.sessionStore.snapshot?.onboarding.completedAt)
+        XCTAssertEqual(appState.phase, .ready)
+        XCTAssertNil(appState.sessionStore.snapshot?.onboarding.completedAt)
         XCTAssertFalse(appState.isHatching)
-        let requests = await complete.recordedRequests()
-        XCTAssertEqual(requests.count, 1)
+        XCTAssertNotEqual(appState.phase, .needsFirstConversation(step: 2))
     }
 
-    func testCompleteUsesStableClientIDAcrossRetries() async throws {
-        let complete = MockOnboardingCompleteService(configuration: .init(error: AppError.networkUnavailable))
-        let (appState, _) = try await makeAppStateAtConversation(
-            complete: complete,
-            hatchAnimationDuration: .zero
-        )
+    func testCreateSpiritDoesNotCallOnboardingComplete() async throws {
+        let (appState, _) = try await makeAppStateAtConversation()
 
-        for index in 1 ... 5 {
-            await appState.sendOnboardingMessage(content: "第\(index)句")
-        }
-
-        await waitForOnboardingCompleteFailure(in: appState, complete: complete)
-        XCTAssertEqual(appState.onboardingCompleteError, AppError.networkUnavailable)
-        XCTAssertEqual(appState.phase, .needsFirstConversation(step: 5))
-
-        let failedRequests = await complete.recordedRequests()
-        XCTAssertEqual(failedRequests.count, 1)
-
-        await complete.setConfiguration(MockOnboardingCompleteService.Configuration.success())
-        appState.clearOnboardingCompleteError()
-        appState.retryOnboardingComplete()
-        await waitForPhase(.ready, in: appState, timeout: .seconds(3))
-
-        let requests = await complete.recordedRequests()
-        XCTAssertEqual(requests.count, 2)
-        XCTAssertEqual(requests[0].clientID, requests[1].clientID)
+        XCTAssertEqual(appState.phase, .ready)
+        XCTAssertNil(appState.onboardingCompleteError)
+        XCTAssertFalse(EggSelectionOption.variable.subtitle.contains("五"))
     }
 
-    func testRelaunchReusesPersistedChatClientMessageID() async throws {
+    func testRelaunchDoesNotResumeFiveRoundChat() async throws {
         let container = try KelinModelContainerFactory.makeInMemoryContainer()
         let localStore = LocalStore(modelContainer: container)
         let auth = MockAuthService()
-        let chat = MockOnboardingChatService(configuration: .init(error: .networkUnavailable))
 
         let firstLaunch = AppState(
             auth: auth,
             localStore: localStore,
             bootstrapService: MockBootstrapService(mode: .newUser),
-            hatchService: MockHatchService(),
-            onboardingChatService: chat,
-            onboardingCompleteService: MockOnboardingCompleteService(),
-            hatchAnimationDuration: .zero
+            hatchService: MockHatchService()
         )
         try await bootstrapToConversation(firstLaunch)
+        XCTAssertEqual(firstLaunch.phase, .ready)
         await firstLaunch.sendOnboardingMessage(content: "未完成句")
+        XCTAssertTrue(firstLaunch.onboardingMessages.isEmpty)
 
-        XCTAssertEqual(firstLaunch.onboardingChatError, .networkUnavailable)
-        let failedRequests = await chat.recordedRequests()
-        let failedID = try XCTUnwrap(failedRequests.last?.clientMessageID)
-
-        await chat.setConfiguration(.success)
         let relaunch = AppState(
             auth: auth,
             localStore: localStore,
             bootstrapService: MockBootstrapService(mode: .newUser),
-            hatchService: MockHatchService(),
-            onboardingChatService: chat,
-            onboardingCompleteService: MockOnboardingCompleteService(),
-            hatchAnimationDuration: .zero
+            hatchService: MockHatchService()
         )
         relaunch.beginLaunch()
-        await waitForPhase(.needsFirstConversation(step: 1), in: relaunch, timeout: .seconds(5))
+        await waitForPhase(.ready, in: relaunch, timeout: .seconds(5))
         await relaunch.sendOnboardingMessage(content: "未完成句")
 
-        let retryRequests = await chat.recordedRequests()
-        let retryID = try XCTUnwrap(retryRequests.last?.clientMessageID)
-        XCTAssertEqual(retryID, failedID)
+        XCTAssertTrue(relaunch.onboardingMessages.isEmpty)
         XCTAssertNil(relaunch.onboardingChatError)
-        XCTAssertEqual(relaunch.sessionStore.snapshot?.onboarding.step, 1)
+        XCTAssertEqual(relaunch.phase, .ready)
     }
 
-    func testCompleteConflictRefreshesHatchedBootstrap() async throws {
-        let complete = MockOnboardingCompleteService(configuration: .init(error: AppError.conflict))
+    func testHomeEntryDoesNotDependOnOnboardingComplete() async throws {
         let bootstrap = MockBootstrapService(mode: .newUser)
-        let (appState, _) = try await makeAppStateAtConversation(
-            complete: complete,
-            bootstrap: bootstrap,
-            hatchAnimationDuration: .zero
-        )
+        let (appState, _) = try await makeAppStateAtConversation(bootstrap: bootstrap)
 
-        for index in 1 ... 4 {
-            await appState.sendOnboardingMessage(content: "第\(index)句")
-        }
+        XCTAssertEqual(appState.phase, .ready)
         await bootstrap.setMode(.fullUser)
-        await appState.sendOnboardingMessage(content: "第5句")
-
-        await waitForPhase(.ready, in: appState, timeout: .seconds(3))
         XCTAssertNil(appState.onboardingCompleteError)
-        XCTAssertNotNil(appState.sessionStore.snapshot?.onboarding.completedAt)
+        XCTAssertNil(appState.sessionStore.snapshot?.onboarding.completedAt)
     }
 
     func testChatMapperUsesCloudyWeatherAndSpiritPatch() throws {
         let request = ChatMapper.makeRequest(
             clientMessageID: UUID(uuidString: "00000000-0000-0000-0000-000000000021")!,
-            content: "你好"
+            content: "你好",
+            context: ChatSendContext.make(weather: "cloudy")
         )
+        let body = try APIDecoding.encodeBody(request)
+        let json = try XCTUnwrap(String(data: body, encoding: .utf8))
         XCTAssertEqual(request.context.weather, "cloudy")
-        XCTAssertEqual(request.source, "onboarding")
-        XCTAssertTrue(request.onboarding)
+        XCTAssertEqual(request.source, "text")
+        XCTAssertFalse(json.contains("onboarding"))
 
         let envelope: APIEnvelope<ChatMutationResultDTO> = try APIDecoding.makeJSONDecoder().decode(
             APIEnvelope<ChatMutationResultDTO>.self,
@@ -213,23 +141,18 @@ final class OnboardingResumeTests: XCTestCase {
     }
 
     private func makeAppStateAtConversation(
-        complete: MockOnboardingCompleteService = MockOnboardingCompleteService(),
-        bootstrap: MockBootstrapService = MockBootstrapService(mode: .newUser),
-        hatchAnimationDuration: Duration = .zero
+        bootstrap: MockBootstrapService = MockBootstrapService(mode: .newUser)
     ) async throws -> (appState: AppState, complete: MockOnboardingCompleteService) {
         let container = try KelinModelContainerFactory.makeInMemoryContainer()
         let appState = AppState(
             auth: MockAuthService(),
             localStore: LocalStore(modelContainer: container),
             bootstrapService: bootstrap,
-            hatchService: MockHatchService(),
-            onboardingChatService: MockOnboardingChatService(),
-            onboardingCompleteService: complete,
-            hatchAnimationDuration: hatchAnimationDuration
+            hatchService: MockHatchService()
         )
 
         try await bootstrapToConversation(appState)
-        return (appState, complete)
+        return (appState, MockOnboardingCompleteService())
     }
 
     private func bootstrapToConversation(_ appState: AppState) async throws {
@@ -241,30 +164,7 @@ final class OnboardingResumeTests: XCTestCase {
             hasViewedDataNotice: true
         )
         await appState.createSpirit(selectedOption: .variable)
-        XCTAssertEqual(appState.phase, .needsFirstConversation(step: 1))
-    }
-
-    private func waitForOnboardingCompleteFailure(
-        in appState: AppState,
-        complete: MockOnboardingCompleteService,
-        minimumRequests: Int = 1,
-        timeout: Duration = .seconds(3)
-    ) async {
-        let deadline = ContinuousClock.now + timeout
-
-        while ContinuousClock.now < deadline {
-            let requests = await complete.recordedRequests()
-            if appState.onboardingCompleteError != nil, requests.count >= minimumRequests {
-                return
-            }
-            if appState.phase == .ready {
-                return
-            }
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-
-        XCTFail("Timed out waiting for onboarding complete failure")
+        XCTAssertEqual(appState.phase, .ready)
     }
 
     private static let chatSuccessEnvelope = """
@@ -285,7 +185,8 @@ final class OnboardingResumeTests: XCTestCase {
           },
           "conversation_window_id": "00000000-0000-0000-0000-000000000041",
           "should_extract": false,
-          "usage": { "input_units": 0, "output_units": 0 }
+          "usage": { "input_units": 0, "output_units": 0 },
+          "speech_audio": null
         },
         "patch": {
           "snapshot_version": 2,

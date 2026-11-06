@@ -2,8 +2,6 @@ import Foundation
 
 enum RoomHotspot: String, CaseIterable, Equatable, Sendable {
     case spirit
-    case eyeMark
-    case scholarRune
     case paperNote
     case footprint
     case artifact
@@ -11,29 +9,15 @@ enum RoomHotspot: String, CaseIterable, Equatable, Sendable {
     case more
 }
 
-enum RoomMarkKind: String, Equatable, Sendable, Identifiable {
-    case eye
-    case scholar
-
-    var id: String { rawValue }
-}
-
 enum RoomHotspotAction: Equatable, Sendable {
     case showSpiritDialogue
     case openChat
-    case showMarkOrigin(RoomMarkKind)
+    case openRecallGuide
     case showPaperNote
     case openSocial
-    case showSightMemory
-    case openPact
+    case openMemory
     case showMoreMenu
-}
-
-enum RoomPaperNoteTab: String, CaseIterable, Equatable, Sendable {
-    case contract
-    case study
-    case visit
-    case lost
+    case none
 }
 
 enum RoomHotspotRules {
@@ -41,7 +25,7 @@ enum RoomHotspotRules {
     static let dockEntryCount = 3
     static let spiritDialogueTimeout: TimeInterval = 3.2
 
-    static let moreMenuDestinations: [Route] = [.memory, .pact, .report, .settings]
+    static let moreMenuDestinations: [Route] = [.memory, .social, .settings]
 
     static let dialogueLines = [
         String(localized: "……你在看我吗？"),
@@ -54,33 +38,16 @@ enum RoomHotspotRules {
         switch hotspot {
         case .spirit:
             .showSpiritDialogue
-        case .eyeMark:
-            .showMarkOrigin(.eye)
-        case .scholarRune:
-            .showMarkOrigin(.scholar)
         case .paperNote:
             .showPaperNote
         case .footprint:
             .openSocial
         case .artifact:
-            .showSightMemory
+            .none
         case .bookshelf:
-            .openPact
+            .openMemory
         case .more:
             .showMoreMenu
-        }
-    }
-
-    static func defaultPaperNoteTab(for letter: RoomLetter?) -> RoomPaperNoteTab {
-        switch letter?.titleKey {
-        case "room.letter.lost":
-            .lost
-        case "room.letter.visit":
-            .visit
-        case "room.letter.pact", "room.letter.care":
-            .contract
-        default:
-            .contract
         }
     }
 
@@ -88,10 +55,6 @@ enum RoomHotspotRules {
         switch hotspot {
         case .spirit:
             String(localized: "精灵")
-        case .eyeMark:
-            String(localized: "眼光刻痕")
-        case .scholarRune:
-            String(localized: "学者纹")
         case .paperNote:
             String(localized: "地上字条")
         case .footprint:
@@ -99,7 +62,7 @@ enum RoomHotspotRules {
         case .artifact:
             String(localized: "窗台物件：雨夜路灯")
         case .bookshelf:
-            String(localized: "共学书架")
+            String(localized: "书架")
         case .more:
             String(localized: "更多")
         }
@@ -109,20 +72,24 @@ enum RoomHotspotRules {
         switch hotspot {
         case .spirit:
             String(localized: "轻点听它说话，再点进入对话")
-        case .eyeMark, .scholarRune:
-            String(localized: "查看形成原因")
         case .paperNote:
-            String(localized: "打开约定、求知、串门或走丢信息")
+            String(localized: "打开这张字条")
         case .footprint:
             String(localized: "进入足迹")
         case .artifact:
-            String(localized: "显示见闻记忆")
+            String(localized: "窗台上的物件")
         case .bookshelf:
-            String(localized: "进入共学或知识记忆")
+            String(localized: "打开记忆")
         case .more:
-            String(localized: "打开记忆、共学、鉴定和设置")
+            String(localized: "打开记忆和设置")
         }
     }
+}
+
+enum LostRecallGuide {
+    static let title = String(localized: "叫它回来")
+    static let message = String(localized: "可以叫它回来。")
+    static let foodButton = String(localized: "叫它回来")
 }
 
 struct RoomSpiritTapSession: Equatable, Sendable {

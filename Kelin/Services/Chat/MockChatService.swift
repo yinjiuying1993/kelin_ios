@@ -5,12 +5,14 @@ actor MockChatService: ChatServiceProtocol {
         var error: AppError?
         var delay: Duration?
         var snapshotVersion: Int
+        var speechAudio: ChatInlineSpeechAudio?
+        var quotas: [QuotaEntry]?
 
         static let success = Configuration(snapshotVersion: 1)
     }
 
     private var configuration: Configuration
-    private(set) var requests: [(clientMessageID: UUID, content: String)] = []
+    private(set) var requests: [(clientMessageID: UUID, content: String, overlay: ChatSessionOverlay)] = []
     private var replyCount = 0
 
     init(configuration: Configuration = .success) {
@@ -21,7 +23,7 @@ actor MockChatService: ChatServiceProtocol {
         self.configuration = configuration
     }
 
-    func recordedRequests() -> [(clientMessageID: UUID, content: String)] {
+    func recordedRequests() -> [(clientMessageID: UUID, content: String, overlay: ChatSessionOverlay)] {
         requests
     }
 
@@ -29,7 +31,8 @@ actor MockChatService: ChatServiceProtocol {
         clientMessageID: UUID,
         content: String,
         context: ChatSendContext,
-        source: ChatMessage.Source
+        source: ChatMessage.Source,
+        overlay: ChatSessionOverlay
     ) async throws -> ChatTurnResult {
         if let delay = configuration.delay {
             try await Task.sleep(for: delay)
@@ -43,7 +46,7 @@ actor MockChatService: ChatServiceProtocol {
             throw error
         }
 
-        requests.append((clientMessageID, trimmed))
+        requests.append((clientMessageID, trimmed, overlay))
 
         replyCount += 1
         let now = Date(timeIntervalSince1970: 1_700_200_000 + TimeInterval(replyCount))
@@ -65,7 +68,8 @@ actor MockChatService: ChatServiceProtocol {
                 content: Self.stubSpiritReply(index: replyCount),
                 source: .text,
                 status: .generated,
-                createdAt: now.addingTimeInterval(1)
+                createdAt: now.addingTimeInterval(1),
+                speechDurationMs: configuration.speechAudio?.durationMs
             ),
             conversationWindowID: UUID(uuidString: "40000000-0000-4000-8000-000000000001")!,
             shouldExtract: replyCount.isMultiple(of: 3),
@@ -76,8 +80,10 @@ actor MockChatService: ChatServiceProtocol {
                 preferences: nil,
                 room: nil,
                 onboarding: nil,
+                quotas: configuration.quotas,
                 serverTime: now
-            )
+            ),
+            speechAudio: configuration.speechAudio
         )
     }
 

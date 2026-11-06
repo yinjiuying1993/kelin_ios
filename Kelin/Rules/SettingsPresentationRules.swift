@@ -36,6 +36,10 @@ enum SettingsPresentationRules {
         String(localized: "关于")
     }
 
+    static func serverGroupTitle() -> String {
+        String(localized: "服务器")
+    }
+
     static func renameTitle() -> String {
         String(localized: "改名")
     }
@@ -120,7 +124,7 @@ enum SettingsPresentationRules {
     static func confirmMessage(for action: SettingsDangerAction) -> String {
         switch action {
         case .clearAllMemories:
-            String(localized: "口癖、偏好、见闻和知识都会消失。")
+            MemoryMutationRules.clearAllConfirmMessage()
         case .deleteAccount:
             String(localized: "所有记忆、消息和关系都会被删除。")
         }
@@ -164,7 +168,7 @@ enum SettingsPresentationRules {
     static func validateName(_ raw: String) throws -> String {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= nameMaxLength else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         return name
     }

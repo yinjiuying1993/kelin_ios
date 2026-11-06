@@ -10,10 +10,8 @@ struct SessionPatch: Equatable, Sendable {
     let memoryTombstones: [MemoryTombstone]
     let clearsAllMemories: Bool
     let quotas: [QuotaEntry]?
-    let pact: PactSummary?
     let social: SocialPatchSnapshot?
     let postcardsUpsert: [Postcard]
-    let report: ReportSnapshot?
     let serverTime: Date?
 
     init(
@@ -26,10 +24,8 @@ struct SessionPatch: Equatable, Sendable {
         memoryTombstones: [MemoryTombstone] = [],
         clearsAllMemories: Bool = false,
         quotas: [QuotaEntry]? = nil,
-        pact: PactSummary? = nil,
         social: SocialPatchSnapshot? = nil,
         postcardsUpsert: [Postcard] = [],
-        report: ReportSnapshot? = nil,
         serverTime: Date?
     ) {
         self.snapshotVersion = snapshotVersion
@@ -41,10 +37,8 @@ struct SessionPatch: Equatable, Sendable {
         self.memoryTombstones = memoryTombstones
         self.clearsAllMemories = clearsAllMemories
         self.quotas = quotas
-        self.pact = pact
         self.social = social
         self.postcardsUpsert = postcardsUpsert
-        self.report = report
         self.serverTime = serverTime
     }
 }
@@ -52,4 +46,11 @@ struct SessionPatch: Equatable, Sendable {
 enum SessionStoreError: Error, Equatable, Sendable {
     case missingSnapshot
     case stalePatch(currentVersion: Int, patchVersion: Int)
+}
+
+struct AccountDeletion: Equatable, Sendable, Identifiable {
+    var id: UUID { deletionID }
+    let deletionID: UUID
+    let status: String
+    let requestedAt: Date
 }

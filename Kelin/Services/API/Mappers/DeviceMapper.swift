@@ -1,11 +1,5 @@
 import Foundation
 
-enum DeviceMapper {
-    static func map(_ dto: DeviceRegistrationDTO) -> DeviceRegistration {
-        DeviceRegistration(deviceID: dto.deviceID, enabled: dto.enabled, updatedAt: dto.updatedAt)
-    }
-}
-
 enum SettingsMapper {
     static func mapPatch(_ dto: SpiritPatchResultDTO, serverTime: Date?) throws -> SessionPatch {
         let patch = try SessionPatchMapper.map(dto.patch, serverTime: serverTime)

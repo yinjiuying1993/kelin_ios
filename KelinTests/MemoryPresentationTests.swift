@@ -2,15 +2,23 @@ import XCTest
 @testable import Kelin
 
 final class MemoryPresentationTests: XCTestCase {
-    func testRelationshipFilterMapsThreeTypes() {
+    func testFiltersAreTheFourTypesPlusAll() {
         XCTAssertEqual(
-            MemoryPresentationRules.relationshipTypes,
-            ["preference", "relation", "emotion"]
+            MemoryFilter.allCases.map(\.rawValue),
+            ["all", "preference", "knowledge", "relationship"]
         )
-        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "preference"), filter: .relationship))
-        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "relation"), filter: .relationship))
-        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "emotion"), filter: .relationship))
-        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "knowledge"), filter: .relationship))
+        XCTAssertEqual(
+            MemoryFilter.allCases.map(\.title),
+            ["全部", "偏好", "知识", "关系"]
+        )
+        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "preference"), filter: .preference))
+        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "knowledge"), filter: .knowledge))
+        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "emotion"), filter: .all))
+        XCTAssertTrue(MemoryPresentationRules.matches(sample(type: "relationship"), filter: .relationship))
+        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "preference"), filter: .relationship))
+        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "emotion"), filter: .relationship))
+        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "speech"), filter: .all))
+        XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "sight"), filter: .all))
         XCTAssertFalse(MemoryPresentationRules.matches(sample(type: "preference", status: "sealed"), filter: .all))
     }
 
@@ -21,8 +29,8 @@ final class MemoryPresentationTests: XCTestCase {
 
         let today = sample(type: "preference", createdAt: now)
         let yesterday = sample(
-            type: "sight",
-            summary: "雨夜里的一盏路灯",
+            type: "emotion",
+            summary: "面试让人发紧",
             createdAt: calendar.date(byAdding: .day, value: -1, to: now)!
         )
         let thisWeek = sample(
@@ -31,7 +39,7 @@ final class MemoryPresentationTests: XCTestCase {
             createdAt: calendar.date(from: DateComponents(year: 2026, month: 9, day: 8, hour: 10))!
         )
         let earlier = sample(
-            type: "speech",
+            type: "relationship",
             createdAt: calendar.date(from: DateComponents(year: 2026, month: 8, day: 1))!
         )
 
@@ -44,15 +52,15 @@ final class MemoryPresentationTests: XCTestCase {
 
         XCTAssertEqual(groups.map(\.section), [.today, .yesterday, .thisWeek, .earlier])
         XCTAssertEqual(groups[0].items.first?.memory.summary, "不要叫宝宝，要叫阿年")
-        XCTAssertEqual(groups[1].items.first?.impactTitle, "窗台摆件")
+        XCTAssertEqual(groups[1].items.first?.typeTitle, "情绪")
         XCTAssertEqual(groups[2].items.first?.typeTitle, "知识")
-        XCTAssertEqual(groups[3].items.first?.typeTitle, "口癖")
+        XCTAssertEqual(groups[3].items.first?.typeTitle, "关系")
     }
 
     func testFilterTitlesMatchS07() {
         XCTAssertEqual(
             MemoryFilter.allCases.map(\.title),
-            ["全部", "偏好与关系", "知识", "口癖", "见闻"]
+            ["全部", "偏好", "知识", "情绪", "关系"]
         )
     }
 

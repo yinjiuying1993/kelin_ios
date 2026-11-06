@@ -5,6 +5,12 @@ struct ChatView: View {
     let spiritName: String
     let isOffline: Bool
     let onBack: () -> Void
+    var onOpenRoute: (Route) -> Void = { _ in }
+    var onLostRecall: () async -> String? = { nil }
+
+    @State private var lostRecallMessage: String?
+    @State private var isRecallingLost = false
+    @State private var keyboardOverlap: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,7 +26,7 @@ struct ChatView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: KelinSpacing.section) {
-                            if viewModel.messages.isEmpty, !viewModel.isGenerating {
+                            if viewModel.messages.isEmpty, !viewModel.isGenerating, viewModel.presence == .home {
                                 ChatEmptyStateView()
                                     .frame(maxWidth: .infinity)
                                     .padding(.top, KelinSpacing.largeSection)
@@ -35,8 +41,15 @@ struct ChatView: View {
                                     ChatMessageRow(
                                         message: message,
                                         contentWidth: contentWidth,
+                                        speechDurationMs: message.speechDurationMs,
+                                        isPlayingSpeech: viewModel.isPlayingSpeech(for: message.id),
                                         onRetry: message.role == .user && message.status == .failed
                                             ? { retry(message) }
+                                            : nil,
+                                        onToggleSpeech: viewModel.showsSpeechBar(for: message)
+                                            ? {
+                                                Task { await viewModel.toggleSpeechBar(messageID: message.id) }
+                                            }
                                             : nil
                                     )
                                     .id(message.id)
@@ -57,9 +70,16 @@ struct ChatView: View {
                         )
                     }
                     .scrollIndicators(.hidden)
+                    .scrollDismissesKeyboard(.interactively)
                     .allowsHitTesting(!viewModel.blocksChatChrome)
                     .onChange(of: viewModel.messages.count) { _, _ in
                         scrollToBottom(proxy: proxy)
+                    }
+                    .onChange(of: keyboardOverlap) { _, overlap in
+                        guard overlap > 0 else { return }
+                        DispatchQueue.main.async {
+                            scrollToBottom(proxy: proxy)
+                        }
                     }
                     .onChange(of: viewModel.isGenerating) { _, isGenerating in
                         if isGenerating {
@@ -78,8 +98,35 @@ struct ChatView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
                     .accessibilityLabel(voiceStatus)
+            } else if let failure = viewModel.sendFailureMessage, !failure.isEmpty {
+                Text(failure)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(KelinColor.danger)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
+                    .accessibilityLabel(failure)
             }
 
+            if viewModel.presence == .lost {
+                lostRecallBar
+            } else if let presenceLine = ChatPresenceRules.line(for: viewModel.presence) {
+                VStack(spacing: KelinSpacing.small) {
+                    Text(presenceLine)
+                        .font(.system(size: 15))
+                        .foregroundStyle(KelinColor.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                    if let title = PresenceShortCopy.actionTitle(for: viewModel.presence),
+                       let route = PresenceShortCopy.route(for: viewModel.presence) {
+                        Button(title) {
+                            onOpenRoute(route)
+                        }
+                        .buttonStyle(.kelinPrimary)
+                    }
+                }
+                .padding(.horizontal, KelinSpacing.pageHorizontal)
+                .padding(.vertical, KelinSpacing.standard)
+            } else {
             ChatComposerBar(
                 draftText: $viewModel.draftText,
                 mode: viewModel.composerMode,
@@ -132,13 +179,57 @@ struct ChatView: View {
                 )
                 .ignoresSafeArea(edges: .bottom)
             }
+            }
         }
+        .padding(.bottom, keyboardOverlap)
         .background {
             chatBackground
         }
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .allowsHitTesting(false)
+                    .onReceive(
+                        NotificationCenter.default.publisher(
+                            for: UIResponder.keyboardWillChangeFrameNotification
+                        )
+                    ) { notification in
+                        updateKeyboardOverlap(notification, viewMaxY: geometry.frame(in: .global).maxY)
+                    }
+            }
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .interactiveDismissDisabled(viewModel.blocksChatChrome)
+    }
+
+    private var lostRecallBar: some View {
+        VStack(spacing: KelinSpacing.small) {
+            Text(LostRecallGuide.message)
+                .font(.system(size: 15))
+                .foregroundStyle(KelinColor.textPrimary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            if let lostRecallMessage, !lostRecallMessage.isEmpty {
+                Text(lostRecallMessage)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(KelinColor.accentWarm)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+            Button(LostRecallGuide.foodButton) {
+                Task {
+                    isRecallingLost = true
+                    lostRecallMessage = await onLostRecall()
+                    isRecallingLost = false
+                }
+            }
+            .buttonStyle(.kelinPrimary)
+            .disabled(isRecallingLost)
+        }
+        .padding(.horizontal, KelinSpacing.pageHorizontal)
+        .padding(.vertical, KelinSpacing.standard)
     }
 
     private var chatBackground: some View {
@@ -193,6 +284,11 @@ struct ChatView: View {
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
                         .accessibilityLabel(String(localized: "当前为 Stub 测试环境，不是真实模型"))
                 }
+                if let ttsQuotaText = viewModel.ttsQuotaText {
+                    Text(ttsQuotaText)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(KelinColor.textSecondary.opacity(0.75))
+                }
             }
             .allowsHitTesting(false)
         }
@@ -230,6 +326,8 @@ struct ChatView: View {
                     .shadow(color: KelinColor.accent.opacity(0.25), radius: 6)
             }
             .buttonStyle(.plain)
+            .disabled(viewModel.isTTSQuotaBlocked && !viewModel.isTTSPlaying)
+            .opacity(viewModel.isTTSQuotaBlocked && !viewModel.isTTSPlaying ? 0.4 : 1)
             .frame(width: KelinSize.minimumTouchTarget, height: KelinSize.minimumTouchTarget)
             .accessibilityLabel(viewModel.isTTSPlaying ? String(localized: "停止播报") : String(localized: "语音播报"))
         }
@@ -293,6 +391,18 @@ struct ChatView: View {
         }
     }
 
+    private func updateKeyboardOverlap(_ notification: Notification, viewMaxY: CGFloat) {
+        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
+            return
+        }
+        guard viewMaxY > 0 else { return }
+        let overlap = max(0, viewMaxY - frame.minY)
+        let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+        withAnimation(.easeOut(duration: duration)) {
+            keyboardOverlap = overlap
+        }
+    }
+
     private func scrollToBottom(proxy: ScrollViewProxy, anchor: String? = nil) {
         if let anchor {
             withAnimation(.easeOut(duration: 0.2)) {
@@ -323,7 +433,10 @@ private struct ChatDayDivider: View {
 private struct ChatMessageRow: View {
     let message: ChatMessage
     let contentWidth: CGFloat
+    var speechDurationMs: Int?
+    var isPlayingSpeech = false
     let onRetry: (() -> Void)?
+    var onToggleSpeech: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -338,7 +451,10 @@ private struct ChatMessageRow: View {
                         ? ChatLayout.spiritMaxWidthRatio
                         : ChatLayout.userMaxWidthRatio
                 ),
-                onRetry: onRetry
+                speechDurationMs: speechDurationMs,
+                isPlayingSpeech: isPlayingSpeech,
+                onRetry: onRetry,
+                onToggleSpeech: onToggleSpeech
             )
 
             if message.role == .spirit {

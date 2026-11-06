@@ -1,5 +1,96 @@
 import Foundation
 
+enum V1PublicContract {
+    static let memoryTypes: Set<String> = ["preference", "knowledge", "emotion", "relationship"]
+    static let memoryStatuses: Set<String> = ["active", "sealed", "deleted"]
+    static let memoryQueryFilters: Set<String> = ["all", "preference", "knowledge", "relationship"]
+
+    static func memoryQueryValue(_ filter: MemoryFilter) throws -> String {
+        let value = filter.rawValue
+        guard memoryQueryFilters.contains(value) else {
+            throw AppError.decoding
+        }
+        return value
+    }
+
+    static func requireMemoryType(_ type: String) throws {
+        guard memoryTypes.contains(type) else {
+            throw AppError.decoding
+        }
+    }
+
+    static func requireMemoryStatus(_ status: String) throws {
+        guard memoryStatuses.contains(status) else {
+            throw AppError.decoding
+        }
+    }
+}
+
+struct RecallRequestDTO: Encodable, Sendable, Equatable {
+    let clientID: UUID
+    let method: String
+
+    init(clientID: UUID) {
+        self.clientID = clientID
+        self.method = "food"
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case clientID = "client_id"
+        case method
+    }
+
+    func encode(to encoder: Encoder) throws {
+        guard method == "food" else {
+            throw AppError.decoding
+        }
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(clientID, forKey: .clientID)
+        try container.encode(method, forKey: .method)
+    }
+}
+
+struct RecallResultDTO: Decodable, Sendable, Equatable {
+    let patch: SessionPatchDTO
+    let quotas: [QuotaEntryDTO]?
+
+    enum CodingKeys: String, CodingKey {
+        case patch
+        case quotas
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+    }
+}
+
+struct RecallMethodDTO: Decodable, Sendable, Equatable {
+    let method: String
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        method = try container.decode(String.self, forKey: .method)
+        guard method == "food" else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .method,
+                in: container,
+                debugDescription: "recall method must be food"
+            )
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case method
+    }
+}
+
 enum MemoryDTOCoding {
     static func rejectUnknownKeys<Key: CodingKey>(
         in container: KeyedDecodingContainer<Key>,

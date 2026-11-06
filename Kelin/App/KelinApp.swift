@@ -1,35 +1,14 @@
 import SwiftUI
-import UIKit
-
-final class KelinAppDelegate: NSObject, UIApplicationDelegate {
-    func application(
-        _ application: UIApplication,
-        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-    ) {
-        let token = deviceToken.map { String(format: "%02x", $0) }.joined()
-        Task { @MainActor in
-            DeviceTokenCenter.setToken(token)
-        }
-    }
-
-    func application(
-        _ application: UIApplication,
-        didFailToRegisterForRemoteNotificationsWithError error: Error
-    ) {
-        KelinLog.api.info("device_register_skipped reason=apns_registration_failed")
-        _ = error
-    }
-}
 
 @main
 struct KelinApp: App {
-    @UIApplicationDelegateAdaptor(KelinAppDelegate.self) private var appDelegate
     @State private var router = AppRouter()
     @State private var appState: AppState
 
     private let shouldAutoLaunch: Bool
 
     init() {
+        NavigationSwipeBack.install()
         _router = State(initialValue: AppRouter())
 
         do {
@@ -57,9 +36,6 @@ struct KelinApp: App {
                 .task {
                     guard shouldAutoLaunch else { return }
                     appState.beginLaunch()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: DeviceTokenCenter.didUpdate)) { _ in
-                    Task { await appState.registerDeviceIfPossible() }
                 }
         }
     }

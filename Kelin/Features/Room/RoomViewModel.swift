@@ -13,13 +13,17 @@ final class RoomViewModel {
     private(set) var outgoingScene: RoomSceneModel?
     private(set) var dialogueLine: String?
     private(set) var spiritName: String
-    private(set) var scholarMarks: [String]
     private(set) var moreMenu: RoomMoreMenuModel
+    private(set) var recallMessage: String?
+    private(set) var isRecalling = false
     private var spirit: Spirit
-    private var cachedWeather: String?
     private var latestMemories: [MemorySummary]
-    private var activePact: PactSummary?
-    private var report: ReportSnapshot?
+    private let snapshotVersionSource: (any SnapshotVersionReading)?
+    private let recallService: (any RecallServiceProtocol)?
+    private let clientIDs: P16P20ClientIDStore?
+    private let accountUserID: UUID?
+    private let onPatch: ((SessionPatch) -> Void)?
+    private var isOffline: Bool
     private var spiritTapSession = RoomSpiritTapSession()
     private var crossfadeTask: Task<Void, Never>?
     private var crossfadeGeneration = 0
@@ -28,45 +32,47 @@ final class RoomViewModel {
         spirit: Spirit,
         room: RoomSnapshot?,
         isOffline: Bool,
-        cachedWeather: String? = nil,
         latestMemories: [MemorySummary] = [],
-        activePact: PactSummary? = nil,
-        report: ReportSnapshot? = nil
+        snapshotVersionSource: (any SnapshotVersionReading)? = nil,
+        recallService: (any RecallServiceProtocol)? = nil,
+        clientIDs: P16P20ClientIDStore? = nil,
+        accountUserID: UUID? = nil,
+        onPatch: ((SessionPatch) -> Void)? = nil
     ) {
-        let resolvedWeather = cachedWeather ?? room?.weather
         self.spirit = spirit
-        self.cachedWeather = resolvedWeather
         self.latestMemories = latestMemories
-        self.activePact = activePact
-        self.report = report
+        self.snapshotVersionSource = snapshotVersionSource
+        self.recallService = recallService
+        self.clientIDs = clientIDs
+        self.accountUserID = accountUserID
+        self.onPatch = onPatch
+        self.isOffline = isOffline
         spiritName = spirit.name
-        scholarMarks = spirit.scholarMarks
         scene = Self.makeScene(
             spirit: spirit,
             room: room,
-            cachedWeather: resolvedWeather,
             isOffline: isOffline
         )
         moreMenu = Self.makeMoreMenu(
             spirit: spirit,
-            weather: resolvedWeather,
-            latestMemories: latestMemories,
-            activePact: activePact,
-            report: report
+            latestMemories: latestMemories
         )
     }
 
+    var snapshotVersion: Int {
+        snapshotVersionSource?.snapshotVersion ?? 0
+    }
+
     var topBarSubtitle: String {
-        scene.statusText
+        RoomStatusCopy.userFacing(scene.statusText)
+    }
+
+    var textStatusLine: String {
+        RoomStatusCopy.userFacing(scene.statusText)
     }
 
     var footerStatusLine: String {
-        switch scene.primaryState {
-        case .home:
-            RoomHomeStatusLine.make(from: spirit.vitals)
-        default:
-            scene.statusText
-        }
+        RoomStatusCopy.userFacing(scene.statusText)
     }
 
     @discardableResult
@@ -75,23 +81,16 @@ final class RoomViewModel {
         room: RoomSnapshot?,
         isOffline: Bool,
         animated: Bool,
-        latestMemories: [MemorySummary] = [],
-        activePact: PactSummary? = nil,
-        report: ReportSnapshot? = nil
+        latestMemories: [MemorySummary] = []
     ) -> RoomSceneUpdateEffect {
-        let nextCachedWeather = room?.weather ?? cachedWeather
         let nextScene = Self.makeScene(
             spirit: spirit,
             room: room,
-            cachedWeather: nextCachedWeather,
             isOffline: isOffline
         )
         let nextMenu = Self.makeMoreMenu(
             spirit: spirit,
-            weather: nextCachedWeather,
-            latestMemories: latestMemories,
-            activePact: activePact,
-            report: report
+            latestMemories: latestMemories
         )
 
         if nextScene == scene && nextMenu == moreMenu {
@@ -104,12 +103,9 @@ final class RoomViewModel {
 
         self.spirit = spirit
         self.latestMemories = latestMemories
-        self.activePact = activePact
-        self.report = report
         spiritName = spirit.name
-        scholarMarks = spirit.scholarMarks
         moreMenu = nextMenu
-        cachedWeather = nextCachedWeather
+        self.isOffline = isOffline
 
         if shouldCrossFade {
             beginCrossfade(to: nextScene)
@@ -129,9 +125,7 @@ final class RoomViewModel {
             room: room,
             isOffline: isOffline,
             animated: false,
-            latestMemories: latestMemories,
-            activePact: activePact,
-            report: report
+            latestMemories: latestMemories
         )
     }
 
@@ -144,11 +138,22 @@ final class RoomViewModel {
 
     @discardableResult
     func registerSpiritTap() -> RoomHotspotAction {
+        if scene.primaryState == .lost {
+            dialogueLine = nil
+            spiritTapSession.reset()
+            return .openRecallGuide
+        }
+        if scene.primaryState == .study || scene.primaryState == .away {
+            dialogueLine = PresenceShortCopy.line(for: scene.primaryState)
+            spiritTapSession.reset()
+            return scene.primaryState == .study ? .none : .openSocial
+        }
+
         let action = spiritTapSession.registerTap()
         switch action {
         case .showSpiritDialogue:
             dialogueLine = RoomHotspotRules.dialogueLines.randomElement()
-        case .openChat:
+        case .openChat, .openRecallGuide:
             dialogueLine = nil
         default:
             break
@@ -162,6 +167,40 @@ final class RoomViewModel {
         }
         spiritTapSession.expireIfSingleTap()
         dialogueLine = nil
+    }
+
+    func submitFoodRecall() {
+        guard scene.primaryState == .lost, !isRecalling else { return }
+        Task { await sendFoodRecall() }
+    }
+
+    private func sendFoodRecall() async {
+        guard scene.primaryState == .lost else { return }
+        guard !isOffline else {
+            recallMessage = ErrorCopy.app(.networkUnavailable).message
+            return
+        }
+        guard let recallService, let clientIDs, let accountUserID else {
+            recallMessage = ErrorCopy.app(.networkUnavailable).message
+            return
+        }
+
+        isRecalling = true
+        recallMessage = nil
+        defer { isRecalling = false }
+        do {
+            let clientID = try await clientIDs.clientID(
+                for: P16P20ClientIDStore.recallKey,
+                accountUserID: accountUserID
+            )
+            let patch = try await recallService.recallWithFood(clientID: clientID)
+            try await clientIDs.forget(key: P16P20ClientIDStore.recallKey, accountUserID: accountUserID)
+            onPatch?(patch)
+            recallMessage = nil
+        } catch {
+            let appError = error as? AppError ?? .unknown(requestID: "")
+            recallMessage = ErrorCopy.app(appError).message
+        }
     }
 
     private func beginCrossfade(to nextScene: RoomSceneModel) {
@@ -186,14 +225,12 @@ final class RoomViewModel {
     private static func makeScene(
         spirit: Spirit,
         room: RoomSnapshot?,
-        cachedWeather: String?,
         isOffline: Bool
     ) -> RoomSceneModel {
         RoomRules.makeScene(
             from: RoomRulesInput(
                 spirit: spirit,
                 room: room,
-                cachedWeather: cachedWeather,
                 isOffline: isOffline
             )
         )
@@ -201,29 +238,11 @@ final class RoomViewModel {
 
     private static func makeMoreMenu(
         spirit: Spirit,
-        weather: String?,
-        latestMemories: [MemorySummary],
-        activePact: PactSummary?,
-        report: ReportSnapshot?
+        latestMemories: [MemorySummary]
     ) -> RoomMoreMenuModel {
         RoomMoreMenuRules.make(
             spirit: spirit,
-            weather: RoomRules.mapWeather(raw: weather, fallback: nil),
-            latestMemories: latestMemories,
-            activePact: activePact,
-            report: report
+            latestMemories: latestMemories
         )
-    }
-}
-
-enum RoomHomeStatusLine {
-    static func make(from vitals: VitalValues) -> String {
-        if vitals.hunger < 55 {
-            return String(localized: "有点饿 · 想说话")
-        }
-        if vitals.mood < 45 {
-            return String(localized: "有点闷 · 想说话")
-        }
-        return String(localized: "有点饿 · 想说话")
     }
 }

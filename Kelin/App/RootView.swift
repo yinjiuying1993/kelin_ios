@@ -14,15 +14,8 @@ struct RootView: View {
                 AgreementView(appState: appState)
             case .needsEggSelection:
                 EggSelectionView(appState: appState)
-            case let .needsFirstConversation(step):
-                ZStack {
-                    OnboardingConversationView(appState: appState, displayStep: step)
-
-                    if appState.isHatching {
-                        HatchTransitionOverlay()
-                            .transition(.opacity)
-                    }
-                }
+            case .needsFirstConversation:
+                readyContent
             case .recoverableError:
                 LaunchGateView(phase: appState.phase) {
                     appState.retryFromError()
@@ -36,6 +29,38 @@ struct RootView: View {
     }
 
     private var readyContent: some View {
+        ZStack {
+            speakStack
+                .opacity(router.roomTab == .speak ? 1 : 0)
+                .allowsHitTesting(router.roomTab == .speak)
+                .accessibilityHidden(router.roomTab != .speak)
+                .zIndex(router.roomTab == .speak ? 1 : 0)
+            CraftHostView(appState: appState, router: router, hasSpirit: appState.hasSpiritForV3)
+                .opacity(router.roomTab == .craft ? 1 : 0)
+                .allowsHitTesting(router.roomTab == .craft)
+                .accessibilityHidden(router.roomTab != .craft)
+                .zIndex(router.roomTab == .craft ? 1 : 0)
+            AskHostView(appState: appState, router: router, hasSpirit: appState.hasSpiritForV3)
+                .opacity(router.roomTab == .ask ? 1 : 0)
+                .allowsHitTesting(router.roomTab == .ask)
+                .accessibilityHidden(router.roomTab != .ask)
+                .zIndex(router.roomTab == .ask ? 1 : 0)
+        }
+        .background(KelinColor.backgroundBase)
+        .onChange(of: appState.hasSpiritForV3) { _, hasSpirit in
+            guard !hasSpirit else { return }
+            router.craftPath.removeAll()
+            router.askPath.removeAll()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            Task {
+                await appState.refreshRoomIfReady()
+            }
+        }
+    }
+
+    private var speakStack: some View {
         NavigationStack(path: $router.path) {
             Group {
                 if let snapshot = appState.sessionStore.snapshot,
@@ -54,31 +79,19 @@ struct RootView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .chat:
-                    ChatHostView(appState: appState)
+                    ChatHostView(appState: appState, router: router)
                 case .memory:
                     MemoryHostView(appState: appState, router: router)
-                case .feed:
-                    FeedHostView(appState: appState, router: router)
-                case .pact:
-                    PactHostView(appState: appState, router: router)
                 case .social:
                     SocialHostView(appState: appState, router: router)
                 case .settings:
                     SettingsHostView(appState: appState, router: router)
-                case .report:
-                    ReportHostView(appState: appState, router: router)
                 default:
                     RoutePlaceholderView(route: route)
                 }
             }
             .sheet(item: $router.sheet) { sheet in
                 SheetPlaceholderView(router: router, sheet: sheet)
-            }
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            guard newPhase == .active else { return }
-            Task {
-                await appState.refreshRoomIfReady()
             }
         }
     }
@@ -146,16 +159,10 @@ private extension Route {
         switch self {
         case .chat:
             String(localized: "对话")
-        case .feed:
-            String(localized: "投喂")
         case .memory:
             String(localized: "记忆")
-        case .pact:
-            String(localized: "共学")
         case .social:
             String(localized: "社交")
-        case .report:
-            String(localized: "鉴定")
         case .settings:
             String(localized: "设置")
         #if DEBUG

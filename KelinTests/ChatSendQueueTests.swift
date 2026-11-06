@@ -46,7 +46,7 @@ final class ChatSendQueueTests: XCTestCase {
             try await viewModel.submit(text: "five")
             XCTFail("Expected queue limit error")
         } catch let error as AppError {
-            XCTAssertEqual(error, .invalidInput)
+            XCTAssertEqual(error, .invalidInput(craftFieldKey: nil))
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
@@ -123,6 +123,34 @@ final class ChatSendQueueTests: XCTestCase {
 
         let requests = await chatService.recordedRequests()
         XCTAssertEqual(requests.map(\.content), ["first", "second", "third"])
+    }
+
+    func testChatFailureKeepsTheDraftOrTheErrorAndDoesNotInsertASpiritReply() async throws {
+        viewModel.draftText = "   "
+        do {
+            try await viewModel.submitDraft()
+            XCTFail("blank draft should stay in the composer")
+        } catch let error as AppError {
+            XCTAssertEqual(error, .invalidInput(craftFieldKey: nil))
+        }
+        XCTAssertEqual(viewModel.draftText, "   ")
+        XCTAssertTrue(viewModel.messages.isEmpty)
+
+        viewModel.draftText = "还在输入"
+        await chatService.setConfiguration(
+            MockChatService.Configuration(error: .modelUnavailable, snapshotVersion: 1)
+        )
+        try await viewModel.submitDraft()
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.first?.status == .failed
+        }
+
+        XCTAssertEqual(viewModel.draftText, "")
+        XCTAssertEqual(viewModel.messages.map(\.role), [.user])
+        XCTAssertEqual(viewModel.messages.first?.content, "还在输入")
+        XCTAssertEqual(viewModel.messages.first?.status, .failed)
+        XCTAssertEqual(viewModel.sendFailureMessage, ErrorCopy.app(.modelUnavailable).message)
+        XCTAssertFalse(viewModel.messages.contains { $0.role == .spirit })
     }
 
     func testFailedMessageDoesNotBlockSubsequentQueuedMessages() async throws {
@@ -247,6 +275,264 @@ final class ChatSendQueueTests: XCTestCase {
         XCTAssertNil(viewModel.voiceStatusMessage)
     }
 
+    func testVoiceTurnWithSpeechAudioDoesNotCallSynthesize() async throws {
+        let speech = MockSpeechService()
+        let audio = ChatInlineSpeechAudio(
+            audioURL: URL(string: "https://kelin.invalid/object/kelin-tts/tts/owner/msg/default.m4a?exp=1&sig=a")!,
+            playbackURL: URL(string: "http://192.168.100.212:8000/object/kelin-tts/tts/owner/msg/default.m4a?exp=1&sig=a")!,
+            mime: "audio/mp4",
+            durationMs: 1820,
+            expiresAt: baseTime.addingTimeInterval(600),
+            cacheHit: false
+        )
+        await chatService.setConfiguration(
+            MockChatService.Configuration(snapshotVersion: 1, speechAudio: audio)
+        )
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            now: { self.baseTime }
+        )
+
+        try await viewModel.submit(text: "雨夜里的路灯", source: .voice)
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.contains { $0.role == .spirit }
+        }
+        try await Task.sleep(for: .milliseconds(80))
+
+        XCTAssertEqual(await speech.synthesizeCallCount, 0)
+        XCTAssertTrue(viewModel.messages.contains { $0.role == .spirit })
+        let spirit = try XCTUnwrap(viewModel.messages.first { $0.role == .spirit })
+        XCTAssertTrue(viewModel.showsSpeechBar(for: spirit))
+        XCTAssertEqual(spirit.speechDurationMs, 1820)
+        XCTAssertEqual(viewModel.speechAudioByMessageID[spirit.id]?.durationMs, 1820)
+        XCTAssertFalse(viewModel.isTTSPlaying)
+        XCTAssertNil(viewModel.voiceStatusMessage)
+    }
+
+    func testRestoreKeepsSpiritSpeechBarWithoutInlineURL() async throws {
+        let speech = MockSpeechService()
+        let audio = ChatInlineSpeechAudio(
+            audioURL: URL(string: "https://kelin.invalid/object/kelin-tts/tts/owner/msg/default.m4a?exp=1&sig=a")!,
+            playbackURL: URL(string: "http://192.168.100.212:8000/object/kelin-tts/tts/owner/msg/default.m4a?exp=1&sig=a")!,
+            mime: "audio/mp4",
+            durationMs: 1820,
+            expiresAt: baseTime.addingTimeInterval(600),
+            cacheHit: false
+        )
+        await chatService.setConfiguration(
+            MockChatService.Configuration(snapshotVersion: 1, speechAudio: audio)
+        )
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            now: { self.baseTime }
+        )
+
+        try await viewModel.submit(text: "雨夜里的路灯", source: .voice)
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.contains { $0.role == .spirit && $0.speechDurationMs == 1820 }
+        }
+
+        let spiritID = try XCTUnwrap(viewModel.messages.first { $0.role == .spirit }?.id)
+        let relaunch = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            now: { self.baseTime }
+        )
+        try await relaunch.restore()
+
+        let restored = try XCTUnwrap(relaunch.messages.first { $0.id == spiritID })
+        XCTAssertEqual(restored.speechDurationMs, 1820)
+        XCTAssertTrue(relaunch.showsSpeechBar(for: restored))
+        XCTAssertNil(relaunch.speechAudioByMessageID[spiritID])
+        XCTAssertEqual(await speech.synthesizeCallCount, 0)
+    }
+
+    func testVoiceTurnWithoutSpeechAudioDoesNotAutoSynthesize() async throws {
+        let speech = MockSpeechService()
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            now: { self.baseTime }
+        )
+
+        try await viewModel.submit(text: "雨夜里的路灯", source: .voice)
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.contains { $0.role == .spirit }
+        }
+        try await Task.sleep(for: .milliseconds(80))
+
+        XCTAssertEqual(await speech.synthesizeCallCount, 0)
+        let spirit = try XCTUnwrap(self.viewModel.messages.first { $0.role == .spirit })
+        XCTAssertFalse(viewModel.showsSpeechBar(for: spirit))
+    }
+
+    func testVoiceTurnWithNullSpeechAudioAndTTSQuotaShowsReadTextCopy() async throws {
+        let speech = MockSpeechService()
+        await chatService.setConfiguration(
+            MockChatService.Configuration(
+                snapshotVersion: 1,
+                quotas: [
+                    QuotaEntry(
+                        capability: .tts,
+                        used: 20,
+                        limit: 20,
+                        resetAt: Date(timeIntervalSince1970: 1_700_400_000)
+                    ),
+                ]
+            )
+        )
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            now: { self.baseTime }
+        )
+
+        try await viewModel.submit(text: "今天先看字", source: .voice)
+        try await waitUntil(timeout: 2) {
+            self.viewModel.voiceStatusMessage == ErrorCopy.ttsQuotaExceeded
+        }
+
+        XCTAssertEqual(await speech.synthesizeCallCount, 0)
+        XCTAssertTrue(viewModel.messages.contains { $0.role == .spirit })
+        XCTAssertEqual(viewModel.voiceStatusMessage, "今天先看字吧")
+    }
+
+    func testTextTurnDoesNotAutoSynthesizeWhenTTSOff() async throws {
+        let speech = MockSpeechService()
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            speechService: speech,
+            isAutoTTSEnabled: { false },
+            now: { self.baseTime }
+        )
+
+        try await viewModel.submit(text: "只看字", source: .text)
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.contains { $0.role == .spirit }
+        }
+        try await Task.sleep(for: .milliseconds(80))
+
+        XCTAssertEqual(await speech.synthesizeCallCount, 0)
+    }
+
+    func testChatSuccessHandsServerPatchWithoutChangingRoomLabels() async throws {
+        let store = SessionStore()
+        let snapshot = try makeSnapshot(version: 12)
+        store.replace(with: snapshot)
+        let spirit = try XCTUnwrap(snapshot.spirit)
+
+        let room = RoomViewModel(
+            spirit: spirit,
+            room: snapshot.room,
+            isOffline: false,
+            latestMemories: snapshot.latestMemories,
+            snapshotVersionSource: store
+        )
+        let memory = MemoryViewModel(
+            memories: snapshot.latestMemories,
+            spiritName: spirit.name,
+            isOffline: false,
+            snapshotVersionSource: store
+        )
+        let feed = FeedViewModel(
+            quotas: snapshot.quotas,
+            isOffline: false,
+            snapshotVersionSource: store
+        )
+        await chatService.setConfiguration(MockChatService.Configuration(snapshotVersion: 20))
+        var handed: [SessionPatch] = []
+        viewModel = ChatViewModel(
+            chatService: chatService,
+            historyCache: historyCache,
+            localStore: localStore,
+            accountUserID: accountUserID,
+            snapshotVersionSource: store,
+            onPatch: { handed.append($0) },
+            now: { self.baseTime }
+        )
+
+        XCTAssertEqual(
+            [
+                room.snapshotVersion,
+                viewModel.snapshotVersion,
+                memory.snapshotVersion,
+                feed.snapshotVersion,
+            ],
+            [12, 12, 12, 12]
+        )
+
+        let roomName = room.spiritName
+        let statusText = room.scene.statusText
+        let stageTitle = room.moreMenu.stageTitle
+
+        try await viewModel.submit(text: "你好")
+        try await waitUntil(timeout: 2) {
+            self.viewModel.messages.contains { $0.role == .spirit }
+        }
+
+        XCTAssertEqual(handed.map(\.snapshotVersion), [21])
+        XCTAssertEqual(store.snapshotVersion, 12)
+        XCTAssertEqual(room.spiritName, roomName)
+        XCTAssertEqual(room.scene.statusText, statusText)
+        XCTAssertEqual(room.moreMenu.stageTitle, stageTitle)
+
+        try store.apply(handed[0])
+        XCTAssertEqual(
+            [
+                room.snapshotVersion,
+                viewModel.snapshotVersion,
+                memory.snapshotVersion,
+                feed.snapshotVersion,
+                report.snapshotVersion,
+            ],
+            [21, 21, 21, 21, 21]
+        )
+        XCTAssertEqual(room.spiritName, roomName)
+        XCTAssertEqual(room.scene.statusText, statusText)
+        XCTAssertEqual(room.moreMenu.stageTitle, stageTitle)
+    }
+
+    private func makeSnapshot(version: Int) throws -> BootstrapSnapshot {
+        let envelope: APIEnvelope<BootstrapDataDTO> = try APIDecoding.makeJSONDecoder().decode(
+            APIEnvelope<BootstrapDataDTO>.self,
+            from: Data(BootstrapDraftFixtures.onboardingUserEnvelope.utf8)
+        )
+        let mapped = try BootstrapMapper.map(try XCTUnwrap(envelope.data), serverTime: envelope.serverTime)
+        return BootstrapSnapshot(
+            schemaVersion: mapped.schemaVersion,
+            snapshotVersion: version,
+            apiVersion: mapped.apiVersion,
+            spirit: mapped.spirit,
+            room: mapped.room,
+            onboarding: mapped.onboarding,
+            latestMemories: mapped.latestMemories,
+            unreadPostcards: mapped.unreadPostcards,
+            quotas: mapped.quotas,
+            featureFlags: mapped.featureFlags,
+            serverTime: mapped.serverTime
+        )
+    }
+
     private func makeViewModel() -> ChatViewModel {
         ChatViewModel(
             chatService: chatService,
@@ -281,8 +567,10 @@ private actor FailingThenSucceedingChatService: ChatServiceProtocol {
         clientMessageID: UUID,
         content: String,
         context: ChatSendContext,
-        source: ChatMessage.Source
+        source: ChatMessage.Source,
+        overlay: ChatSessionOverlay
     ) async throws -> ChatTurnResult {
+        _ = overlay
         callCount += 1
         if callCount == 1 {
             throw AppError.timedOut

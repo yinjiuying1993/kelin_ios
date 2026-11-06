@@ -20,6 +20,27 @@ struct TranscribeMutationResultDTO: Decodable, Sendable, Equatable {
     let resource: TranscriptResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(TranscriptResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }
 
 struct SynthesizeRequestDTO: Encodable, Sendable, Equatable {
@@ -56,4 +77,25 @@ struct SynthesizeMutationResultDTO: Decodable, Sendable, Equatable {
     let resource: SpeechAudioResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(SpeechAudioResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }

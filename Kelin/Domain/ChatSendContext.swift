@@ -30,6 +30,15 @@ struct ChatSendPayload: Equatable, Sendable, Codable {
     let context: ChatSendContext
 }
 
+struct ChatInlineSpeechAudio: Equatable, Sendable {
+    let audioURL: URL
+    let playbackURL: URL
+    let mime: String
+    let durationMs: Int
+    let expiresAt: Date
+    let cacheHit: Bool
+}
+
 struct ChatTurnResult: Equatable, Sendable {
     let userMessage: ChatMessage
     let spiritMessage: ChatMessage
@@ -37,6 +46,25 @@ struct ChatTurnResult: Equatable, Sendable {
     let shouldExtract: Bool
     let usesStubProvider: Bool
     let patch: SessionPatch
+    let speechAudio: ChatInlineSpeechAudio?
+
+    init(
+        userMessage: ChatMessage,
+        spiritMessage: ChatMessage,
+        conversationWindowID: UUID,
+        shouldExtract: Bool,
+        usesStubProvider: Bool,
+        patch: SessionPatch,
+        speechAudio: ChatInlineSpeechAudio? = nil
+    ) {
+        self.userMessage = userMessage
+        self.spiritMessage = spiritMessage
+        self.conversationWindowID = conversationWindowID
+        self.shouldExtract = shouldExtract
+        self.usesStubProvider = usesStubProvider
+        self.patch = patch
+        self.speechAudio = speechAudio
+    }
 }
 
 enum ChatGenerationState: Equatable, Sendable {

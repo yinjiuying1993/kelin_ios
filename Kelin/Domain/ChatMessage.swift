@@ -52,6 +52,7 @@ struct ChatMessage: Equatable, Sendable, Codable, Identifiable {
     let status: Status
     let sourceRefs: [MessageSourceRef]
     let createdAt: Date
+    let speechDurationMs: Int?
 
     init(
         id: UUID,
@@ -61,7 +62,8 @@ struct ChatMessage: Equatable, Sendable, Codable, Identifiable {
         source: Source,
         status: Status,
         sourceRefs: [MessageSourceRef] = [],
-        createdAt: Date
+        createdAt: Date,
+        speechDurationMs: Int? = nil
     ) {
         self.id = id
         self.clientID = clientID
@@ -71,13 +73,42 @@ struct ChatMessage: Equatable, Sendable, Codable, Identifiable {
         self.status = status
         self.sourceRefs = sourceRefs
         self.createdAt = createdAt
+        self.speechDurationMs = speechDurationMs
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        clientID = try container.decode(UUID.self, forKey: .clientID)
+        role = try container.decode(Role.self, forKey: .role)
+        content = try container.decode(String.self, forKey: .content)
+        source = try container.decode(Source.self, forKey: .source)
+        status = try container.decode(Status.self, forKey: .status)
+        sourceRefs = try container.decodeIfPresent([MessageSourceRef].self, forKey: .sourceRefs) ?? []
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        speechDurationMs = try container.decodeIfPresent(Int.self, forKey: .speechDurationMs)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(clientID, forKey: .clientID)
+        try container.encode(role, forKey: .role)
+        try container.encode(content, forKey: .content)
+        try container.encode(source, forKey: .source)
+        try container.encode(status, forKey: .status)
+        try container.encode(sourceRefs, forKey: .sourceRefs)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encodeIfPresent(speechDurationMs, forKey: .speechDurationMs)
     }
 
     func with(
         id: UUID? = nil,
         status: Status? = nil,
         content: String? = nil,
-        sourceRefs: [MessageSourceRef]? = nil
+        sourceRefs: [MessageSourceRef]? = nil,
+        createdAt: Date? = nil,
+        speechDurationMs: Int? = nil
     ) -> ChatMessage {
         ChatMessage(
             id: id ?? self.id,
@@ -87,8 +118,21 @@ struct ChatMessage: Equatable, Sendable, Codable, Identifiable {
             source: source,
             status: status ?? self.status,
             sourceRefs: sourceRefs ?? self.sourceRefs,
-            createdAt: createdAt
+            createdAt: createdAt ?? self.createdAt,
+            speechDurationMs: speechDurationMs ?? self.speechDurationMs
         )
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case clientID
+        case role
+        case content
+        case source
+        case status
+        case sourceRefs
+        case createdAt
+        case speechDurationMs
     }
 }
 

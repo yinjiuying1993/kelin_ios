@@ -49,9 +49,7 @@ enum P11MemoryContractManifest {
         "preference",
         "knowledge",
         "emotion",
-        "relation",
-        "speech",
-        "sight",
+        "relationship",
     ]
 
     static let memoryPublicStatusValues: [String] = [

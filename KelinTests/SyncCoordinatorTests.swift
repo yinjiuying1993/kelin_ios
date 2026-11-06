@@ -157,6 +157,71 @@ final class SyncCoordinatorTests: XCTestCase {
 
         let executions = await executor.executions
         XCTAssertEqual(executions.map(\.clientID), [clientID])
+        XCTAssertEqual(executions.map(\.operationID), [operationID])
+    }
+
+    func testReplayKeepsTheOriginalClientIDAndSkipsWritesWithoutOne() async throws {
+        let identifiedID = UUID(uuidString: "00000000-0000-0000-0000-00000000000A")!
+        let anonymousID = UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!
+        let laterID = UUID(uuidString: "00000000-0000-0000-0000-00000000000C")!
+        let clientID = UUID(uuidString: "00000000-0000-0000-0000-000000000061")!
+        let laterClientID = UUID(uuidString: "00000000-0000-0000-0000-000000000062")!
+        let baseTime = Date(timeIntervalSince1970: 1_700_020_000)
+
+        try await localStore.upsertPendingOperation(
+            makePending(id: identifiedID, clientID: clientID, createdAt: baseTime)
+        )
+        try await localStore.upsertPendingOperation(
+            makePending(
+                id: anonymousID,
+                clientID: PendingOperationRecord.missingClientID,
+                createdAt: baseTime.addingTimeInterval(1)
+            )
+        )
+        try await localStore.upsertPendingOperation(
+            makePending(id: laterID, clientID: laterClientID, createdAt: baseTime.addingTimeInterval(2))
+        )
+        try await localStore.upsertPendingOperation(
+            makePending(id: identifiedID, clientID: UUID(), createdAt: baseTime)
+        )
+
+        await coordinator.resumePendingOperations()
+        await coordinator.resumePendingOperations()
+
+        let executions = await executor.executions
+        XCTAssertEqual(executions.map(\.operationID), [identifiedID, laterID])
+        XCTAssertEqual(executions.map(\.clientID), [clientID, laterClientID])
+
+        let stored = try await localStore.fetchPendingOperations(accountUserID: accountUserID)
+        XCTAssertEqual(stored.map(\.id), [anonymousID])
+        XCTAssertEqual(stored.first?.clientID, PendingOperationRecord.missingClientID)
+    }
+
+    func testReplayDoesNotPassAnEarlierWriteThatIsNotReady() async throws {
+        let firstID = UUID(uuidString: "00000000-0000-0000-0000-00000000000D")!
+        let secondID = UUID(uuidString: "00000000-0000-0000-0000-00000000000E")!
+        let firstClientID = UUID(uuidString: "00000000-0000-0000-0000-000000000071")!
+        let secondClientID = UUID(uuidString: "00000000-0000-0000-0000-000000000072")!
+        let baseTime = Date(timeIntervalSince1970: 1_700_030_000)
+
+        try await localStore.upsertPendingOperation(
+            makePending(id: firstID, clientID: firstClientID, createdAt: baseTime).with(
+                nextRetryAt: .some(Date().addingTimeInterval(60)),
+                lastErrorCode: .some("NETWORK_UNAVAILABLE"),
+                state: .failed
+            )
+        )
+        try await localStore.upsertPendingOperation(
+            makePending(id: secondID, clientID: secondClientID, createdAt: baseTime.addingTimeInterval(1))
+        )
+
+        await coordinator.resumePendingOperations()
+
+        let executions = await executor.executions
+        XCTAssertTrue(executions.isEmpty)
+        let stored = try await localStore.fetchPendingOperations(accountUserID: accountUserID)
+        XCTAssertEqual(stored.map(\.id), [firstID, secondID])
+        XCTAssertEqual(stored.map(\.clientID), [firstClientID, secondClientID])
     }
 
     private func makePending(

@@ -20,7 +20,10 @@ enum BootstrapMapper {
             )
         }
 
-        let room = dto.room.map(mapRoom)
+        let room = try mapRoom(dto.room)
+        if spirit != nil && room == nil {
+            throw AppError.decoding
+        }
 
         return BootstrapSnapshot(
             schemaVersion: dto.schemaVersion,
@@ -28,25 +31,30 @@ enum BootstrapMapper {
             apiVersion: dto.apiVersion,
             spirit: spirit,
             room: room,
-            onboarding: mapOnboarding(dto.onboarding),
-            latestMemories: dto.latestMemories.map(mapMemory),
+            onboarding: dto.onboarding.map(mapOnboarding) ?? OnboardingState(
+                required: false,
+                step: 0,
+                totalSteps: 0,
+                completedAt: nil
+            ),
+            latestMemories: try dto.latestMemories.map(mapMemory),
             unreadPostcards: dto.unreadPostcards.map(mapPostcard),
-            activePact: dto.activePact.map(mapPact),
-            report: try ReportMapper.mapSnapshot(dto.report),
-            quotas: try dto.quotas.map(mapQuota),
+            quotas: dto.quotas.compactMap(mapQuota),
             featureFlags: mapFeatureFlags(dto.featureFlags),
             serverTime: serverTime
         )
     }
 
-    static func mapRoom(_ dto: RoomSnapshotDTO) -> RoomSnapshot {
-        RoomSnapshot(
-            weather: dto.weather,
-            layers: dto.layers.map { RoomLayer(key: $0.key, variant: $0.variant) },
-            letter: dto.letter,
-            pendingSightID: dto.pendingSight?.id,
-            unreadFootprintCount: dto.unreadFootprintCount,
-            updatedAt: dto.updatedAt
+    static func mapRoom(_ dto: RoomSnapshotDTO?) throws -> RoomSnapshot? {
+        guard let dto else { return nil }
+        guard let status = SpiritStatus(rawValue: dto.status) else {
+            throw AppError.decoding
+        }
+        return RoomSnapshot(
+            stageImageKey: dto.stageImageKey,
+            letterKey: dto.letterKey,
+            textStatus: dto.textStatus,
+            status: status
         )
     }
 
@@ -59,8 +67,10 @@ enum BootstrapMapper {
         )
     }
 
-    static func mapMemory(_ dto: MemorySummaryDTO) -> MemorySummary {
-        MemorySummary(
+    static func mapMemory(_ dto: MemorySummaryDTO) throws -> MemorySummary {
+        try V1PublicContract.requireMemoryType(dto.type)
+        try V1PublicContract.requireMemoryStatus(dto.status)
+        return MemorySummary(
             id: dto.id,
             type: dto.type,
             summary: dto.summary,
@@ -81,18 +91,9 @@ enum BootstrapMapper {
         )
     }
 
-    private static func mapPact(_ dto: PactSummaryDTO) -> PactSummary {
-        PactSummary(
-            id: dto.id,
-            theme: dto.theme,
-            title: dto.title,
-            status: dto.status
-        )
-    }
-
-    static func mapQuota(_ dto: QuotaEntryDTO) throws -> QuotaEntry {
+    static func mapQuota(_ dto: QuotaEntryDTO) -> QuotaEntry? {
         guard let capability = QuotaKind(rawValue: dto.capability) else {
-            throw AppError.decoding
+            return nil
         }
 
         return QuotaEntry(
@@ -104,19 +105,13 @@ enum BootstrapMapper {
     }
 
     private static func mapFeatureFlags(_ dto: FeatureFlagsDTO) -> FeatureFlags {
-        FeatureFlags(
-            remoteSearch: dto.remoteSearch,
-            imageFeed: dto.imageFeed
-        )
+        FeatureFlags(remoteSearch: dto.remoteSearch)
     }
 
     private static func defaultPreferences() -> PreferencesDTO {
         PreferencesDTO(
             ttsOn: false,
-            pushOn: false,
             visitOn: true,
-            dndStart: "23:00",
-            dndEnd: "08:00",
             timezone: "Asia/Shanghai",
             defaultCity: nil,
             locationWeatherOn: false,

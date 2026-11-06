@@ -2,7 +2,6 @@ import Foundation
 
 enum SettingsSheet: Equatable, Sendable {
     case rename
-    case dnd
     case aiDisclosure
 }
 
@@ -12,25 +11,21 @@ final class SettingsViewModel {
     private(set) var spiritName: String
     private(set) var inviteCode: String
     private(set) var ttsOn: Bool
-    private(set) var pushOn: Bool
     private(set) var visitOn: Bool
     private(set) var locationWeatherOn: Bool
     private(set) var remoteSearchOn: Bool
-    private(set) var dndStart: String
-    private(set) var dndEnd: String
     private(set) var friendCount: Int
     private(set) var copiedInviteCode = false
     private(set) var bannerMessage: String?
-    private(set) var notificationPermissionDenied: Bool
     private(set) var locationPermissionDenied: Bool
 
     var draftName: String
-    var draftDNDStart: Date
-    var draftDNDEnd: Date
     var presentedSheet: SettingsSheet?
     var pendingDanger: SettingsDangerAction?
     var pendingPermission: PermissionKind?
 
+    private(set) var serverPreset: APIServerPreset
+    let showsServerSwitch: Bool
     let spiritID: UUID
     let appVersion: String
     let isOffline: Bool
@@ -43,20 +38,12 @@ final class SettingsViewModel {
     private let onPatch: ((SessionPatch) -> Void)?
     private let onAccountDeleted: (() async -> Void)?
     private let onRefreshSnapshot: (() async throws -> Int)?
-    private let onPushPreferenceChanged: ((Bool) async -> Void)?
     private let onFriendCount: ((Int) -> Void)?
+    private let onSelectServer: ((APIServerPreset) async -> Bool)?
     private var snapshotVersion: Int
 
     var spiritIDDisplay: String {
         SettingsPresentationRules.displaySpiritID(spiritID)
-    }
-
-    var dndDisplay: String {
-        SettingsPresentationRules.formatDND(start: dndStart, end: dndEnd)
-    }
-
-    var effectivePushOn: Bool {
-        pushOn && !notificationPermissionDenied
     }
 
     var effectiveLocationWeatherOn: Bool {
@@ -89,7 +76,6 @@ final class SettingsViewModel {
         friendCount: Int,
         isOffline: Bool,
         usesRemoteSettingsAPI: Bool = false,
-        notificationPermissionDenied: Bool = false,
         locationPermissionDenied: Bool = false,
         appVersion: String = SettingsDraftFixtures.appVersion,
         snapshotVersion: Int = 0,
@@ -101,8 +87,10 @@ final class SettingsViewModel {
         onPatch: ((SessionPatch) -> Void)? = nil,
         onAccountDeleted: (() async -> Void)? = nil,
         onRefreshSnapshot: (() async throws -> Int)? = nil,
-        onPushPreferenceChanged: ((Bool) async -> Void)? = nil,
-        onFriendCount: ((Int) -> Void)? = nil
+        onFriendCount: ((Int) -> Void)? = nil,
+        showsServerSwitch: Bool = false,
+        serverPreset: APIServerPreset = .local,
+        onSelectServer: ((APIServerPreset) async -> Bool)? = nil
     ) {
         let remote = usesRemoteSettingsAPI && settingsService != nil
         let resolvedName = spiritName.isEmpty && !remote
@@ -111,26 +99,16 @@ final class SettingsViewModel {
         let resolvedInvite = inviteCode.isEmpty && !remote
             ? SettingsDraftFixtures.sampleInviteCode
             : inviteCode
-        let resolvedStart = preferences.dndStart.isEmpty
-            ? SettingsPresentationRules.defaultDNDStart
-            : preferences.dndStart
-        let resolvedEnd = preferences.dndEnd.isEmpty
-            ? SettingsPresentationRules.defaultDNDEnd
-            : preferences.dndEnd
         self.spiritName = resolvedName
         self.spiritID = spiritID
         self.inviteCode = resolvedInvite
         ttsOn = preferences.ttsOn
-        pushOn = preferences.pushOn
         visitOn = preferences.visitOn
         locationWeatherOn = preferences.locationWeatherOn
         remoteSearchOn = preferences.remoteSearchOn
-        dndStart = resolvedStart
-        dndEnd = resolvedEnd
         self.friendCount = friendCount
         self.isOffline = isOffline
         self.usesRemoteSettingsAPI = usesRemoteSettingsAPI && settingsService != nil
-        self.notificationPermissionDenied = notificationPermissionDenied
         self.locationPermissionDenied = locationPermissionDenied
         self.appVersion = appVersion
         self.snapshotVersion = snapshotVersion
@@ -142,11 +120,24 @@ final class SettingsViewModel {
         self.onPatch = onPatch
         self.onAccountDeleted = onAccountDeleted
         self.onRefreshSnapshot = onRefreshSnapshot
-        self.onPushPreferenceChanged = onPushPreferenceChanged
         self.onFriendCount = onFriendCount
+        self.showsServerSwitch = showsServerSwitch
+        self.serverPreset = serverPreset
+        self.onSelectServer = onSelectServer
         draftName = resolvedName
-        draftDNDStart = SettingsPresentationRules.date(fromHHMM: resolvedStart)
-        draftDNDEnd = SettingsPresentationRules.date(fromHHMM: resolvedEnd)
+    }
+
+    func selectServer(_ preset: APIServerPreset) {
+        guard showsServerSwitch, preset != serverPreset else { return }
+        serverPreset = preset
+        APIServerPreference.select(preset)
+        bannerMessage = String(localized: "已切换到\(preset.title)")
+        Task {
+            let connected = await onSelectServer?(preset) ?? true
+            if !connected {
+                bannerMessage = String(localized: "已切换到\(preset.title)，这次没有连上")
+            }
+        }
     }
 
     func copyInviteCode() {
@@ -174,23 +165,6 @@ final class SettingsViewModel {
             key: P16P20ClientIDStore.settingsTTSKey,
             preferences: PreferencesPatchDTO(ttsOn: enabled),
             rollback: { self.ttsOn = previous }
-        )
-    }
-
-    func setPushOn(_ enabled: Bool) {
-        if enabled, notificationPermissionDenied {
-            pendingPermission = .notifications
-            return
-        }
-        let previous = pushOn
-        pushOn = enabled
-        patch(
-            key: P16P20ClientIDStore.settingsPushKey,
-            preferences: PreferencesPatchDTO(pushOn: enabled),
-            rollback: { self.pushOn = previous },
-            afterSuccess: { [weak self] in
-                await self?.onPushPreferenceChanged?(enabled)
-            }
         )
     }
 
@@ -240,39 +214,25 @@ final class SettingsViewModel {
         }
     }
 
-    func commitDND() {
-        let previousStart = dndStart
-        let previousEnd = dndEnd
-        dndStart = SettingsPresentationRules.hhmm(from: draftDNDStart)
-        dndEnd = SettingsPresentationRules.hhmm(from: draftDNDEnd)
-        presentedSheet = nil
-        patch(
-            key: P16P20ClientIDStore.settingsDNDKey,
-            preferences: PreferencesPatchDTO(dndStart: dndStart, dndEnd: dndEnd),
-            rollback: {
-                self.dndStart = previousStart
-                self.dndEnd = previousEnd
-            }
-        )
-    }
-
     func confirmDanger() {
         let action = pendingDanger
         pendingDanger = nil
+        Task { await performConfirmedDanger(action) }
+    }
+
+    func performConfirmedDanger(_ action: SettingsDangerAction?) async {
         switch action {
         case .clearAllMemories:
-            Task { await clearAllMemories() }
+            await clearAllMemories()
         case .deleteAccount:
-            Task { await deleteAccount() }
+            await deleteAccount()
         case .none:
             break
         }
     }
 
     func previewPermissionClosed() {
-        notificationPermissionDenied = true
         locationPermissionDenied = true
-        pushOn = true
         locationWeatherOn = true
     }
 
@@ -280,18 +240,12 @@ final class SettingsViewModel {
         spiritName = SettingsDraftFixtures.sampleName
         inviteCode = SettingsDraftFixtures.sampleInviteCode
         ttsOn = false
-        pushOn = true
         visitOn = true
         locationWeatherOn = true
         remoteSearchOn = true
-        dndStart = SettingsPresentationRules.defaultDNDStart
-        dndEnd = SettingsPresentationRules.defaultDNDEnd
         friendCount = SettingsDraftFixtures.sampleFriendCount
-        notificationPermissionDenied = false
         locationPermissionDenied = false
         draftName = spiritName
-        draftDNDStart = SettingsPresentationRules.date(fromHHMM: dndStart)
-        draftDNDEnd = SettingsPresentationRules.date(fromHHMM: dndEnd)
     }
 
     private func markLocalOnlyChange() {
@@ -366,16 +320,31 @@ final class SettingsViewModel {
     }
 
     private func clearAllMemories() async {
-        guard usesRemoteSettingsAPI, let memoryService else {
+        guard !isOffline else {
+            bannerMessage = ErrorCopy.app(.networkUnavailable).message
+            return
+        }
+        guard let memoryService else {
             bannerMessage = String(localized: "设置接口尚未开通，记忆不会从这一页清除")
             return
         }
         do {
-            let mutation = try await memoryService.clearAll(clientID: UUID())
+            let clientID = try await memoryClearClientID()
+            let mutation = try await memoryService.clearAll(clientID: clientID)
             onPatch?(mutation.patch)
+            if let clientIDs, let accountUserID {
+                try? await clientIDs.forget(key: P16P20ClientIDStore.memoryClearKey, accountUserID: accountUserID)
+            }
         } catch {
             bannerMessage = ErrorCopy.app(error as? AppError ?? .unknown(requestID: "")).message
         }
+    }
+
+    private func memoryClearClientID() async throws -> UUID {
+        if let clientIDs, let accountUserID {
+            return try await clientIDs.clientID(for: P16P20ClientIDStore.memoryClearKey, accountUserID: accountUserID)
+        }
+        return UUID()
     }
 
     private func deleteAccount() async {

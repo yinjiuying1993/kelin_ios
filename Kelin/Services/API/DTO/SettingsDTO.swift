@@ -2,10 +2,7 @@ import Foundation
 
 struct PreferencesPatchDTO: Encodable, Sendable, Equatable {
     var ttsOn: Bool?
-    var pushOn: Bool?
     var visitOn: Bool?
-    var dndStart: String?
-    var dndEnd: String?
     var timezone: String?
     var defaultCity: String?
     var clearDefaultCity = false
@@ -14,10 +11,7 @@ struct PreferencesPatchDTO: Encodable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case ttsOn = "tts_on"
-        case pushOn = "push_on"
         case visitOn = "visit_on"
-        case dndStart = "dnd_start"
-        case dndEnd = "dnd_end"
         case timezone
         case defaultCity = "default_city"
         case locationWeatherOn = "location_weather_on"
@@ -26,10 +20,7 @@ struct PreferencesPatchDTO: Encodable, Sendable, Equatable {
 
     var hasField: Bool {
         ttsOn != nil
-            || pushOn != nil
             || visitOn != nil
-            || dndStart != nil
-            || dndEnd != nil
             || timezone != nil
             || clearDefaultCity
             || defaultCity != nil
@@ -40,10 +31,7 @@ struct PreferencesPatchDTO: Encodable, Sendable, Equatable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(ttsOn, forKey: .ttsOn)
-        try container.encodeIfPresent(pushOn, forKey: .pushOn)
         try container.encodeIfPresent(visitOn, forKey: .visitOn)
-        try container.encodeIfPresent(dndStart, forKey: .dndStart)
-        try container.encodeIfPresent(dndEnd, forKey: .dndEnd)
         try container.encodeIfPresent(timezone, forKey: .timezone)
         if clearDefaultCity {
             try container.encodeNil(forKey: .defaultCity)
@@ -83,6 +71,27 @@ struct SpiritPatchResultDTO: Decodable, Sendable, Equatable {
     let resource: MutationResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(MutationResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }
 
 struct DeleteAccountRequestDTO: Encodable, Sendable, Equatable {

@@ -2,18 +2,15 @@ import Foundation
 
 enum RoomMoreMenuDestination: Equatable, Sendable {
     case memory
-    case pact
-    case report
+    case social
     case settings
 
     var route: Route {
         switch self {
         case .memory:
             .memory
-        case .pact:
-            .pact
-        case .report:
-            .report
+        case .social:
+            .social
         case .settings:
             .settings
         }
@@ -43,7 +40,6 @@ struct RoomMoreMenuModel: Equatable, Sendable {
 
     let spiritName: String
     let stageTitle: String
-    let identityLine: String
     let inviteCode: String
     let companionDayText: String
     let rows: [RoomMoreMenuRow]
@@ -52,17 +48,13 @@ struct RoomMoreMenuModel: Equatable, Sendable {
 enum RoomMoreMenuRules {
     static func make(
         spirit: Spirit,
-        weather: RoomWeather,
         latestMemories: [MemorySummary],
-        activePact: PactSummary?,
-        report: ReportSnapshot?,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> RoomMoreMenuModel {
-        RoomMoreMenuModel(
+        return RoomMoreMenuModel(
             spiritName: spirit.name,
             stageTitle: stageTitle(spirit.stage),
-            identityLine: identityLine(weather: weather, scholarMarks: spirit.scholarMarks),
             inviteCode: spirit.inviteCode,
             companionDayText: companionDayText(
                 createdAt: spirit.createdAt,
@@ -71,8 +63,7 @@ enum RoomMoreMenuRules {
             ),
             rows: [
                 memoryRow(from: latestMemories),
-                pactRow(from: activePact),
-                reportRow(from: report),
+                footprintsRow,
                 settingsRow,
             ]
         )
@@ -91,14 +82,6 @@ enum RoomMoreMenuRules {
         case .awake:
             String(localized: "觉醒")
         }
-    }
-
-    private static func identityLine(weather: RoomWeather, scholarMarks: [String]) -> String {
-        var parts = [weather.displayName]
-        if !scholarMarks.isEmpty {
-            parts.append(String(localized: "学者"))
-        }
-        return parts.joined(separator: " · ")
     }
 
     private static func companionDayText(createdAt: Date, now: Date, calendar: Calendar) -> String {
@@ -127,57 +110,15 @@ enum RoomMoreMenuRules {
         )
     }
 
-    private static func pactRow(from pact: PactSummary?) -> RoomMoreMenuRow {
-        let subtitle: String
-        if let pact {
-            subtitle = [pact.theme, pact.title]
-                .filter { !$0.isEmpty }
-                .joined(separator: " · ")
-        } else {
-            subtitle = String(localized: "这一周还没有约定要学的事")
-        }
-
-        return RoomMoreMenuRow(
-            destination: .pact,
-            title: String(localized: "共学"),
-            subtitle: subtitle,
-            symbolName: "book.closed.fill",
+    private static var footprintsRow: RoomMoreMenuRow {
+        RoomMoreMenuRow(
+            destination: .social,
+            title: String(localized: "足迹"),
+            subtitle: String(localized: "来访与留言"),
+            symbolName: "figure.walk",
             tint: .cold,
             showsIndicator: false
         )
-    }
-
-    private static func reportRow(from report: ReportSnapshot?) -> RoomMoreMenuRow {
-        RoomMoreMenuRow(
-            destination: .report,
-            title: String(localized: "七日鉴定"),
-            subtitle: reportSubtitle(report),
-            symbolName: "checkmark.seal",
-            tint: .warm,
-            showsIndicator: false
-        )
-    }
-
-    private static func reportSubtitle(_ report: ReportSnapshot?) -> String {
-        guard let report else {
-            return String(localized: "还在长")
-        }
-
-        switch report.status {
-        case .generating:
-            return String(localized: "凝结中")
-        case .partial:
-            return String(localized: "还没写完")
-        case .ready:
-            return String(localized: "已经写好")
-        case .failed:
-            return String(localized: "这次没有写成")
-        case .locked:
-            if report.eligibility.daysRemaining > 0 {
-                return String(localized: "还差 \(report.eligibility.daysRemaining) 天")
-            }
-            return String(localized: "还在长")
-        }
     }
 
     private static var settingsRow: RoomMoreMenuRow {

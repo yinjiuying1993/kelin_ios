@@ -6,7 +6,9 @@ enum APIErrorMapper {
         case "UNAUTHENTICATED":
             return .unauthenticated
         case "INVALID_INPUT", "DOMAIN_INVALID":
-            return .invalidInput
+            return .invalidInput(craftFieldKey: payload.details?["field"])
+        case "ASK_CLOSED":
+            return .askClosed
         case "INVALID_CURSOR":
             return .invalidCursor
         case "NOT_FOUND":
@@ -17,22 +19,26 @@ enum APIErrorMapper {
             return .selfFriendNotAllowed
         case "ACCOUNT_DELETE_PENDING":
             return .accountDeletePending
-        case "REPORT_LINE_UNAVAILABLE":
-            return .reportLineUnavailable
         case "SPIRIT_NOT_LOST":
             return .spiritNotLost
         case "RECALL_SOURCE_INVALID":
             return .recallSourceInvalid
         case "IDEMPOTENCY_CONFLICT":
             return .idempotencyConflict
+        case "CARD_TEXT_REJECTED":
+            return .cardTextRejected
+        case "CARD_VOICE_REJECTED":
+            return .cardVoiceRejected
+        case "CARD_IMAGE_REJECTED":
+            return .cardImageRejected
+        case "VISIT_CARD_CLOSED":
+            return .visitCardClosed
+        case "NOT_VISIT_HOST":
+            return .notFound
         case "CONFLICT", "MEMORY_NOT_ACTIVE",
              "PROMISE_NOT_ACTIVE", "UPLOAD_NOT_READY",
-             "PACT_ALREADY_ACTIVE", "PACT_DAY_CLOSED", "PACT_QUESTION_ALREADY_ANSWERED",
-             "PACT_SESSION_ALREADY_SUBMITTED",
              "ONBOARDING_INCOMPLETE", "ONBOARDING_ALREADY_COMPLETED":
             return .conflict
-        case "PACT_QUESTION_NOT_FOUND":
-            return .notFound
         case "UPLOAD_EXPIRED":
             return .timedOut
         case "RATE_LIMITED":

@@ -6,11 +6,9 @@ struct BootstrapDataDTO: Decodable, Sendable, Equatable {
     let apiVersion: String
     let spirit: SpiritDTO?
     let room: RoomSnapshotDTO?
-    let onboarding: OnboardingDTO
+    let onboarding: OnboardingDTO?
     let latestMemories: [MemorySummaryDTO]
     let unreadPostcards: [PostcardSummaryDTO]
-    let activePact: PactSummaryDTO?
-    let report: ReportSnapshotDTO
     let quotas: [QuotaEntryDTO]
     let featureFlags: FeatureFlagsDTO
 
@@ -23,8 +21,6 @@ struct BootstrapDataDTO: Decodable, Sendable, Equatable {
         case onboarding
         case latestMemories = "latest_memories"
         case unreadPostcards = "unread_postcards"
-        case activePact = "active_pact"
-        case report
         case quotas
         case featureFlags = "feature_flags"
     }
@@ -36,108 +32,59 @@ struct BootstrapDataDTO: Decodable, Sendable, Equatable {
         apiVersion = try container.decodeIfPresent(String.self, forKey: .apiVersion) ?? "v1"
         spirit = try container.decodeIfPresent(SpiritDTO.self, forKey: .spirit)
         room = try container.decodeIfPresent(RoomSnapshotDTO.self, forKey: .room)
-        onboarding = try container.decode(OnboardingDTO.self, forKey: .onboarding)
-        latestMemories = (try? container.decodeIfPresent([MemorySummaryDTO].self, forKey: .latestMemories)) ?? []
-        unreadPostcards = (try? container.decodeIfPresent([PostcardSummaryDTO].self, forKey: .unreadPostcards)) ?? []
-        activePact = try? container.decodeIfPresent(PactSummaryDTO.self, forKey: .activePact)
-        report = try container.decode(ReportSnapshotDTO.self, forKey: .report)
-        quotas = (try? container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)) ?? []
+        onboarding = try container.decodeIfPresent(OnboardingDTO.self, forKey: .onboarding)
+        latestMemories = try container.decodeIfPresent([MemorySummaryDTO].self, forKey: .latestMemories) ?? []
+        unreadPostcards = try container.decodeIfPresent([PostcardSummaryDTO].self, forKey: .unreadPostcards) ?? []
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas) ?? []
         featureFlags = try container.decode(FeatureFlagsDTO.self, forKey: .featureFlags)
     }
 }
 
 struct RoomSnapshotDTO: Decodable, Sendable, Equatable {
-    let weather: String
-    let layers: [RoomLayerDTO]
-    let letter: String?
-    let pendingSight: PendingSightDTO?
-    let unreadFootprintCount: Int
-    let updatedAt: Date
+    let stageImageKey: String
+    let letterKey: String?
+    let textStatus: String
+    let status: String
 
     enum CodingKeys: String, CodingKey {
-        case weather
-        case layers
-        case letter
-        case pendingSight = "pending_sight"
-        case unreadFootprintCount = "unread_footprint_count"
-        case updatedAt = "updated_at"
+        case stageImageKey = "stage_image_key"
+        case letterKey = "letter_key"
+        case textStatus = "text_status"
+        case status
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        weather = try container.decode(String.self, forKey: .weather)
-        layers = try container.decodeIfPresent([RoomLayerDTO].self, forKey: .layers) ?? []
-        letter = Self.decodeLetter(from: container)
-        pendingSight = try container.decodeIfPresent(PendingSightDTO.self, forKey: .pendingSight)
-        unreadFootprintCount = try container.decodeIfPresent(Int.self, forKey: .unreadFootprintCount) ?? 0
-        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
-    }
+        stageImageKey = try container.decode(String.self, forKey: .stageImageKey)
+        letterKey = try container.decodeIfPresent(String.self, forKey: .letterKey)
+        textStatus = try container.decode(String.self, forKey: .textStatus)
+        status = try container.decode(String.self, forKey: .status)
 
-    private static func decodeLetter(
-        from container: KeyedDecodingContainer<CodingKeys>
-    ) -> String? {
-        if let text = try? container.decodeIfPresent(String.self, forKey: .letter) {
-            return text
+        guard Self.stageImageKeys.contains(stageImageKey) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .stageImageKey,
+                in: container,
+                debugDescription: "unknown stage_image_key"
+            )
         }
-        if let object = try? container.decodeIfPresent(RoomLetterDTO.self, forKey: .letter) {
-            return object.titleKey
+        guard (1 ... 64).contains(textStatus.count) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .textStatus,
+                in: container,
+                debugDescription: "text_status length"
+            )
         }
-        return nil
-    }
-}
-
-struct RoomLayerDTO: Decodable, Sendable, Equatable {
-    let key: String
-    let variant: String
-
-    init(key: String, variant: String) {
-        self.key = key
-        self.variant = variant
-    }
-
-    init(from decoder: Decoder) throws {
-        if let container = try? decoder.singleValueContainer(),
-           let value = try? container.decode(String.self) {
-            key = value
-            variant = "default"
-            return
-        }
-
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        key = try container.decode(String.self, forKey: .key)
-        variant = try container.decodeIfPresent(String.self, forKey: .variant) ?? "default"
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case key
-        case variant
-    }
-}
-
-struct RoomLetterDTO: Decodable, Sendable, Equatable {
-    let titleKey: String
-
-    enum CodingKeys: String, CodingKey {
-        case titleKey = "title_key"
-    }
-}
-
-struct PendingSightDTO: Decodable, Sendable, Equatable {
-    let id: UUID
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case feedID = "feed_id"
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        if let id = try container.decodeIfPresent(UUID.self, forKey: .id) {
-            self.id = id
-        } else {
-            id = try container.decode(UUID.self, forKey: .feedID)
+        guard Self.statuses.contains(status) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .status,
+                in: container,
+                debugDescription: "unknown room status"
+            )
         }
     }
+
+    private static let stageImageKeys: Set<String> = ["whelp_image", "formed_image", "awake_image"]
+    private static let statuses: Set<String> = ["home", "away", "study", "lost"]
 }
 
 struct MemorySummaryDTO: Decodable, Sendable, Equatable {
@@ -190,45 +137,6 @@ struct PostcardSummaryDTO: Decodable, Sendable, Equatable {
     }
 }
 
-struct PactSummaryDTO: Decodable, Sendable, Equatable {
-    let id: UUID
-    let theme: String
-    let title: String
-    let status: String
-}
-
-struct ReportSnapshotDTO: Decodable, Sendable, Equatable {
-    let status: String
-    let reportID: UUID?
-    let eligibility: ReportEligibilityDTO
-    let card: ReportCardDTO?
-
-    enum CodingKeys: String, CodingKey {
-        case status
-        case reportID = "report_id"
-        case eligibility
-        case card
-    }
-}
-
-struct ReportEligibilityDTO: Decodable, Sendable, Equatable {
-    let isEligible: Bool
-    let eligibleAt: Date
-    let daysRemaining: Int
-    let requiredDialogueRounds: Int
-    let completedDialogueRounds: Int
-    let dialogueRoundsRemaining: Int
-
-    enum CodingKeys: String, CodingKey {
-        case isEligible = "is_eligible"
-        case eligibleAt = "eligible_at"
-        case daysRemaining = "days_remaining"
-        case requiredDialogueRounds = "required_dialogue_rounds"
-        case completedDialogueRounds = "completed_dialogue_rounds"
-        case dialogueRoundsRemaining = "dialogue_rounds_remaining"
-    }
-}
-
 struct QuotaEntryDTO: Decodable, Sendable, Equatable {
     let capability: String
     let used: Int
@@ -245,10 +153,21 @@ struct QuotaEntryDTO: Decodable, Sendable, Equatable {
 
 struct FeatureFlagsDTO: Decodable, Sendable, Equatable {
     let remoteSearch: Bool
-    let imageFeed: Bool
 
     enum CodingKeys: String, CodingKey {
         case remoteSearch = "remote_search"
         case imageFeed = "image_feed"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if container.contains(.imageFeed) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .imageFeed,
+                in: container,
+                debugDescription: "image_feed is not public"
+            )
+        }
+        remoteSearch = try container.decodeIfPresent(Bool.self, forKey: .remoteSearch) ?? false
     }
 }

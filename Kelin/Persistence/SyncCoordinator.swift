@@ -99,7 +99,7 @@ actor SyncCoordinator {
                 let inFlight = next.with(state: .inFlight)
                 try await localStore.upsertPendingOperation(inFlight)
 
-                let result = try await executor.execute(next)
+                let result = try await executor.execute(inFlight)
 
                 switch result {
                 case .success:
@@ -140,26 +140,37 @@ actor SyncCoordinator {
 
     private func nextReplayableOperation(accountUserID: UUID) async throws -> PendingOperationRecord? {
         let operations = try await localStore.fetchPendingOperations(accountUserID: accountUserID)
+        let ordered = operations.sorted { lhs, rhs in
+            if lhs.createdAt != rhs.createdAt {
+                return lhs.createdAt < rhs.createdAt
+            }
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
         let now = Date()
 
-        return operations.first { operation in
+        for operation in ordered {
+            guard operation.replaysAutomatically else {
+                continue
+            }
+
             switch operation.state {
             case .pending:
-                return true
+                return operation
             case .failed:
-                guard let lastErrorCode = operation.lastErrorCode else {
-                    return false
+                guard let lastErrorCode = operation.lastErrorCode, !lastErrorCode.hasPrefix("PERMANENT:") else {
+                    continue
                 }
-                guard !lastErrorCode.hasPrefix("PERMANENT:") else {
-                    return false
+                if let nextRetryAt = operation.nextRetryAt, nextRetryAt > now {
+                    return nil
                 }
-                if let nextRetryAt = operation.nextRetryAt {
-                    return nextRetryAt <= now
-                }
-                return true
-            case .inFlight, .succeeded:
-                return false
+                return operation
+            case .inFlight:
+                return nil
+            case .succeeded:
+                continue
             }
         }
+
+        return nil
     }
 }

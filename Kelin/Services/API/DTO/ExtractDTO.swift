@@ -38,4 +38,25 @@ struct ExtractMutationResultDTO: Decodable, Sendable, Equatable {
     let resource: ExtractResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(ExtractResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }

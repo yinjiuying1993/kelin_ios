@@ -31,12 +31,12 @@ struct MemoryDetailSheet: View {
                 .accessibilityLabel(String(localized: "关闭"))
             }
 
-            Text("“\(item.memory.summary)”")
+            Text("“\(displayedItem.memory.summary)”")
                 .kelinTypography(KelinTypography.pageTitle)
 
-            detailRow(title: String(localized: "时间"), value: MemoryPresentationRules.formattedTime(item.memory.createdAt))
-            detailRow(title: String(localized: "影响"), value: item.impactTitle)
-            detailRow(title: String(localized: "状态"), value: MemoryPresentationRules.statusTitle(item.memory.status))
+            detailRow(title: String(localized: "时间"), value: MemoryPresentationRules.formattedTime(displayedItem.memory.createdAt))
+            detailRow(title: String(localized: "影响"), value: displayedItem.impactTitle)
+            detailRow(title: String(localized: "状态"), value: MemoryPresentationRules.statusTitle(displayedItem.memory.status))
 
             if viewModel.confirm == .correct {
                 TextField(String(localized: "纠正这段记忆"), text: $viewModel.correctionDraft, axis: .vertical)
@@ -46,6 +46,14 @@ struct MemoryDetailSheet: View {
                     .background(KelinColor.surfaceSecondary)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityLabel(String(localized: "纠正这段记忆"))
+                Text("\(MemoryMutationRules.trimmedCount(viewModel.correctionDraft))/500")
+                    .kelinTypography(
+                        KelinTypography.secondary,
+                        color: MemoryMutationRules.isSubmittableSummary(viewModel.correctionDraft)
+                            ? KelinColor.textSecondary
+                            : KelinColor.danger
+                    )
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
 
             if let mutationError = viewModel.mutationError {
@@ -120,8 +128,19 @@ struct MemoryDetailSheet: View {
                 .frame(height: 44)
                 .background(confirmActionColor)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .opacity(isCorrectBlocked ? 0.4 : 1)
+                .disabled(isCorrectBlocked)
             }
         }
+    }
+
+    private var displayedItem: MemoryTimelineItem {
+        viewModel.selectedItem ?? item
+    }
+
+    private var isCorrectBlocked: Bool {
+        viewModel.confirm == .correct
+            && !MemoryMutationRules.isSubmittableSummary(viewModel.correctionDraft)
     }
 
     private var confirmTitle: String {

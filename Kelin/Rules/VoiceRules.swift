@@ -118,15 +118,29 @@ enum VoiceRules {
         return "0:\(String(format: "%02d", seconds))"
     }
 
+    static func formattedPlaybackDuration(milliseconds: Int) -> String {
+        let seconds = min(max(milliseconds, 1) / 1_000, 99)
+        return "0:\(String(format: "%02d", seconds))"
+    }
+
     static func isPlaybackExpired(_ expiresAt: Date, now: Date) -> Bool {
         expiresAt <= now
+    }
+
+    static func isTTSQuotaExhausted(_ quotas: [QuotaEntry]?) -> Bool {
+        guard let tts = quotas?.first(where: { $0.capability == .tts }) else {
+            return false
+        }
+        return tts.limit > 0 && tts.used >= tts.limit
     }
 
     static func rewrittenPlaybackURL(_ audioURL: URL, apiBaseURL: URL) -> URL {
         guard var components = URLComponents(url: audioURL, resolvingAgainstBaseURL: false) else {
             return audioURL
         }
-        guard components.host == playbackHostToRewrite else {
+        let path = components.path
+        let shouldRewrite = components.host == playbackHostToRewrite || path.contains("/object/kelin-tts/")
+        guard shouldRewrite else {
             return audioURL
         }
 

@@ -7,7 +7,7 @@ protocol AgreementGateServiceProtocol: Sendable {
 actor LocalAgreementGateService: AgreementGateServiceProtocol {
     func acknowledgeAgreement(consents: CreateSpiritConsents) async throws {
         guard consents.aiDisclosure.explicitlyAccepted else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
     }
 }

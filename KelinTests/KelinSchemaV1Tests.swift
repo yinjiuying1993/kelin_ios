@@ -4,6 +4,16 @@ import XCTest
 
 @MainActor
 final class KelinSchemaV1Tests: XCTestCase {
+    func testPersistentStoreURLCreatesApplicationSupportDirectory() throws {
+        let url = try KelinModelContainerFactory.persistentStoreURL()
+        let support = url.deletingLastPathComponent()
+
+        XCTAssertEqual(url.lastPathComponent, "default.store")
+        var isDirectory: ObjCBool = false
+        XCTAssertTrue(FileManager.default.fileExists(atPath: support.path, isDirectory: &isDirectory))
+        XCTAssertTrue(isDirectory.boolValue)
+    }
+
     func testInMemoryContainerUsesVersionedSchemaBaseline() throws {
         let container = try KelinModelContainerFactory.makeInMemoryContainer()
 
@@ -55,14 +65,6 @@ final class KelinSchemaV1Tests: XCTestCase {
             )
         )
         context.insert(
-            CachedPact(
-                id: UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!,
-                accountUserID: accountUserID,
-                payloadData: Data("pact".utf8),
-                updatedAt: now
-            )
-        )
-        context.insert(
             Draft(
                 id: UUID(uuidString: "00000000-0000-0000-0000-000000000011")!,
                 accountUserID: accountUserID,
@@ -92,7 +94,6 @@ final class KelinSchemaV1Tests: XCTestCase {
         let messageFetch = try context.fetch(FetchDescriptor<CachedMessage>())
         let memoryFetch = try context.fetch(FetchDescriptor<CachedMemory>())
         let postcardFetch = try context.fetch(FetchDescriptor<CachedPostcard>())
-        let pactFetch = try context.fetch(FetchDescriptor<CachedPact>())
         let draftFetch = try context.fetch(FetchDescriptor<Draft>())
         let pendingFetch = try context.fetch(FetchDescriptor<PendingOperation>())
 
@@ -100,7 +101,6 @@ final class KelinSchemaV1Tests: XCTestCase {
         XCTAssertEqual(messageFetch.count, 1)
         XCTAssertEqual(memoryFetch.count, 1)
         XCTAssertEqual(postcardFetch.count, 1)
-        XCTAssertEqual(pactFetch.count, 1)
         XCTAssertEqual(draftFetch.count, 1)
         XCTAssertEqual(pendingFetch.count, 1)
 

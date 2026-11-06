@@ -52,18 +52,8 @@ struct SpiritDTO: Decodable, Sendable, Equatable {
     let name: String
     let egg: String
     let inviteCode: String
-    let closeness: Int
-    let curiosity: Int
-    let sharpness: Int
-    let nocturnal: Int
-    let stubborn: Int
-    let hunger: Int
-    let energy: Int
-    let mood: Int
-    let bond: Int
     let stage: String
     let status: String
-    let scholarMarks: [String]
     let version: Int
     let onboardingStep: Int?
     let onboardingCompletedAt: Date?
@@ -81,18 +71,8 @@ struct SpiritDTO: Decodable, Sendable, Equatable {
         case name
         case egg
         case inviteCode = "invite_code"
-        case closeness
-        case curiosity
-        case sharpness
-        case nocturnal
-        case stubborn
-        case hunger
-        case energy
-        case mood
-        case bond
         case stage
         case status
-        case scholarMarks = "scholar_marks"
         case version
         case onboardingStep = "onboarding_step"
         case onboardingCompletedAt = "onboarding_completed_at"
@@ -108,10 +88,7 @@ struct SpiritDTO: Decodable, Sendable, Equatable {
 
 struct PreferencesDTO: Decodable, Sendable, Equatable {
     let ttsOn: Bool
-    let pushOn: Bool
     let visitOn: Bool
-    let dndStart: String
-    let dndEnd: String
     let timezone: String
     let defaultCity: String?
     let locationWeatherOn: Bool
@@ -119,14 +96,48 @@ struct PreferencesDTO: Decodable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case ttsOn = "tts_on"
-        case pushOn = "push_on"
         case visitOn = "visit_on"
-        case dndStart = "dnd_start"
-        case dndEnd = "dnd_end"
         case timezone
         case defaultCity = "default_city"
         case locationWeatherOn = "location_weather_on"
         case remoteSearchOn = "remote_search_on"
+        case pushOn = "push_on"
+        case dndStart = "dnd_start"
+        case dndEnd = "dnd_end"
+    }
+
+    init(
+        ttsOn: Bool,
+        visitOn: Bool,
+        timezone: String,
+        defaultCity: String?,
+        locationWeatherOn: Bool,
+        remoteSearchOn: Bool
+    ) {
+        self.ttsOn = ttsOn
+        self.visitOn = visitOn
+        self.timezone = timezone
+        self.defaultCity = defaultCity
+        self.locationWeatherOn = locationWeatherOn
+        self.remoteSearchOn = remoteSearchOn
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if container.contains(.pushOn) || container.contains(.dndStart) || container.contains(.dndEnd) {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: container.codingPath,
+                    debugDescription: "notification preferences are not public"
+                )
+            )
+        }
+        ttsOn = try container.decode(Bool.self, forKey: .ttsOn)
+        visitOn = try container.decode(Bool.self, forKey: .visitOn)
+        timezone = try container.decode(String.self, forKey: .timezone)
+        defaultCity = try container.decodeIfPresent(String.self, forKey: .defaultCity)
+        locationWeatherOn = try container.decode(Bool.self, forKey: .locationWeatherOn)
+        remoteSearchOn = try container.decode(Bool.self, forKey: .remoteSearchOn)
     }
 }
 
@@ -154,8 +165,20 @@ struct OnboardingDTO: Decodable, Sendable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         required = try container.decode(Bool.self, forKey: .required)
         step = try container.decode(Int.self, forKey: .step)
-        totalSteps = try container.decodeIfPresent(Int.self, forKey: .totalSteps) ?? 5
+        totalSteps = try container.decodeIfPresent(Int.self, forKey: .totalSteps) ?? 0
         completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
+    }
+}
+
+struct MutationEventDTO: Decodable, Sendable, Equatable {
+    let id: UUID
+    let type: String
+    let occurredAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case type
+        case occurredAt = "occurred_at"
     }
 }
 
@@ -189,10 +212,8 @@ struct SessionPatchDTO: Decodable, Sendable, Equatable {
     let onboarding: OnboardingDTO?
     let memoriesUpsert: [MemorySummaryDTO]
     let memoryTombstones: [MemoryTombstoneDTO]
-    let pact: PactResourceDTO?
     let social: SocialPatchDTO?
     let postcardsUpsert: [PostcardPublicDTO]
-    let report: ReportSnapshotDTO?
 
     enum CodingKeys: String, CodingKey {
         case snapshotVersion = "snapshot_version"
@@ -202,10 +223,8 @@ struct SessionPatchDTO: Decodable, Sendable, Equatable {
         case onboarding
         case memoriesUpsert = "memories_upsert"
         case memoryTombstones = "memory_tombstones"
-        case pact
         case social
         case postcardsUpsert = "postcards_upsert"
-        case report
     }
 
     init(from decoder: Decoder) throws {
@@ -217,14 +236,49 @@ struct SessionPatchDTO: Decodable, Sendable, Equatable {
         onboarding = try container.decodeIfPresent(OnboardingDTO.self, forKey: .onboarding)
         memoriesUpsert = try container.decodeIfPresent([MemorySummaryDTO].self, forKey: .memoriesUpsert) ?? []
         memoryTombstones = try container.decodeIfPresent([MemoryTombstoneDTO].self, forKey: .memoryTombstones) ?? []
-        pact = try container.decodeIfPresent(PactResourceDTO.self, forKey: .pact)
         social = try container.decodeIfPresent(SocialPatchDTO.self, forKey: .social)
         postcardsUpsert = try container.decodeIfPresent([PostcardPublicDTO].self, forKey: .postcardsUpsert) ?? []
-        report = try container.decodeIfPresent(ReportSnapshotDTO.self, forKey: .report)
+    }
+}
+
+enum MutationEnvelopeCoding {
+    static func rejectNotificationActions<Key: CodingKey>(
+        in container: KeyedDecodingContainer<Key>,
+        key: Key
+    ) throws {
+        if container.contains(key) {
+            throw DecodingError.dataCorruptedError(
+                forKey: key,
+                in: container,
+                debugDescription: "notification_actions is not public"
+            )
+        }
     }
 }
 
 struct MutationResultDTO: Decodable, Sendable, Equatable {
     let resource: MutationResourceDTO
     let patch: SessionPatchDTO
+    let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(MutationResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }

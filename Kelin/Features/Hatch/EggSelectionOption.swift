@@ -36,7 +36,7 @@ enum EggSelectionOption: String, CaseIterable, Identifiable, Sendable {
         case .cold:
             String(localized: "更容易带刺")
         case .variable:
-            String(localized: "交给前五句话")
+            String(localized: "不可预知")
         }
     }
 

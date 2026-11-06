@@ -35,7 +35,7 @@ struct APIEndpoint: Sendable {
     }
 
     static let defaultPOSTTimeout: TimeInterval = 30
-    static let chatPOSTTimeout: TimeInterval = 25
+    static let chatPOSTTimeout: TimeInterval = 48
     static let extractPOSTTimeout: TimeInterval = 30
     static let transcribePOSTTimeout: TimeInterval = 28
     static let synthesizePOSTTimeout: TimeInterval = 23
@@ -115,9 +115,10 @@ struct APIEndpoint: Sendable {
         filter: MemoryFilter,
         cursor: String?,
         limit: Int = 30
-    ) -> APIEndpoint {
+    ) throws -> APIEndpoint {
+        let filterValue = try V1PublicContract.memoryQueryValue(filter)
         var items = [
-            URLQueryItem(name: "filter", value: filter.rawValue),
+            URLQueryItem(name: "filter", value: filterValue),
             URLQueryItem(name: "limit", value: String(min(max(limit, 1), 50))),
         ]
         if let cursor, !cursor.isEmpty {
@@ -127,11 +128,28 @@ struct APIEndpoint: Sendable {
         var components = URLComponents()
         components.path = "/memories"
         components.queryItems = items
-        return get(components.string ?? "/memories?filter=\(filter.rawValue)&limit=\(limit)")
+        return get(components.string ?? "/memories?filter=\(filterValue)&limit=\(limit)")
     }
 
     static func friends(cursor: String?, limit: Int = 30) -> APIEndpoint {
         pagedGet("/friends", cursor: cursor, extra: [], limit: limit)
+    }
+
+    static func put(
+        _ path: String,
+        body: Data,
+        timeout: TimeInterval = defaultPOSTTimeout
+    ) -> APIEndpoint {
+        APIEndpoint(path: path, method: .put, body: body, timeout: timeout)
+    }
+
+    static func visitCards(box: String, cursor: String?, limit: Int = 20) -> APIEndpoint {
+        pagedGet(
+            "/visit-cards",
+            cursor: cursor,
+            extra: [URLQueryItem(name: "box", value: box)],
+            limit: min(max(limit, 1), 50)
+        )
     }
 
     static func postcards(unreadOnly: Bool, cursor: String?, limit: Int = 30) -> APIEndpoint {
@@ -143,7 +161,7 @@ struct APIEndpoint: Sendable {
         )
     }
 
-    private static func pagedGet(
+    static func pagedGet(
         _ path: String,
         cursor: String?,
         extra: [URLQueryItem],

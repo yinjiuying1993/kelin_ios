@@ -36,7 +36,7 @@ actor MockOnboardingChatService: OnboardingChatServiceProtocol {
 
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         requests.append((clientMessageID, trimmed, completedRounds))
@@ -46,7 +46,7 @@ actor MockOnboardingChatService: OnboardingChatServiceProtocol {
         }
 
         guard completedRounds < OnboardingConversationDefaults.totalSteps else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         let nextRound = completedRounds + 1

@@ -241,18 +241,81 @@ struct AddFriendResultDTO: Decodable, Sendable, Equatable {
     let resource: FriendPublicDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(FriendPublicDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }
 
 struct RemoveFriendResultDTO: Decodable, Sendable, Equatable {
     let resource: MutationResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(MutationResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }
 
 struct PostcardReadResultDTO: Decodable, Sendable, Equatable {
     let resource: PostcardReadResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(PostcardReadResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }
 
 struct PostcardReadResourceDTO: Decodable, Sendable, Equatable {

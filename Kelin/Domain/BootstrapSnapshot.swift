@@ -1,53 +1,10 @@
 import Foundation
 
-struct RoomLayer: Equatable, Sendable, Codable {
-    let key: String
-    let variant: String
-}
-
 struct RoomSnapshot: Equatable, Sendable, Codable {
-    let weather: String
-    let layers: [RoomLayer]
-    let letter: String?
-    let pendingSightID: UUID?
-    let unreadFootprintCount: Int
-    let updatedAt: Date
-}
-
-enum ReportStatus: String, Sendable, CaseIterable, Codable {
-    case locked
-    case generating
-    case partial
-    case ready
-    case failed
-}
-
-struct ReportEligibility: Equatable, Sendable, Codable {
-    let isEligible: Bool
-    let eligibleAt: Date
-    let daysRemaining: Int
-    let requiredDialogueRounds: Int
-    let completedDialogueRounds: Int
-    let dialogueRoundsRemaining: Int
-}
-
-struct ReportSnapshot: Equatable, Sendable, Codable {
-    let status: ReportStatus
-    let reportID: UUID?
-    let eligibility: ReportEligibility
-    let card: ReportCard?
-
-    init(
-        status: ReportStatus,
-        reportID: UUID?,
-        eligibility: ReportEligibility,
-        card: ReportCard? = nil
-    ) {
-        self.status = status
-        self.reportID = reportID
-        self.eligibility = eligibility
-        self.card = card
-    }
+    let stageImageKey: String
+    let letterKey: String?
+    let textStatus: String
+    let status: SpiritStatus
 }
 
 struct QuotaEntry: Equatable, Sendable, Codable {
@@ -59,7 +16,6 @@ struct QuotaEntry: Equatable, Sendable, Codable {
 
 struct FeatureFlags: Equatable, Sendable, Codable {
     let remoteSearch: Bool
-    let imageFeed: Bool
 }
 
 struct MemorySummary: Equatable, Sendable, Identifiable, Codable {
@@ -135,40 +91,6 @@ struct PostcardSummary: Equatable, Sendable, Identifiable, Codable {
     let createdAt: Date
 }
 
-struct PactSummary: Equatable, Sendable, Identifiable, Codable {
-    let id: UUID
-    let theme: String
-    let title: String
-    let status: String
-    let questionBankVersion: String?
-    let completedSessions: Int?
-    let skippedSessions: Int?
-    let completeness: Int?
-    let scholarMark: String?
-
-    init(
-        id: UUID,
-        theme: String,
-        title: String,
-        status: String,
-        questionBankVersion: String? = nil,
-        completedSessions: Int? = nil,
-        skippedSessions: Int? = nil,
-        completeness: Int? = nil,
-        scholarMark: String? = nil
-    ) {
-        self.id = id
-        self.theme = theme
-        self.title = title
-        self.status = status
-        self.questionBankVersion = questionBankVersion
-        self.completedSessions = completedSessions
-        self.skippedSessions = skippedSessions
-        self.completeness = completeness
-        self.scholarMark = scholarMark
-    }
-}
-
 struct BootstrapSnapshot: Equatable, Sendable, Codable {
     let schemaVersion: Int
     let snapshotVersion: Int
@@ -178,9 +100,16 @@ struct BootstrapSnapshot: Equatable, Sendable, Codable {
     let onboarding: OnboardingState
     let latestMemories: [MemorySummary]
     let unreadPostcards: [PostcardSummary]
-    let activePact: PactSummary?
-    let report: ReportSnapshot
     let quotas: [QuotaEntry]
     let featureFlags: FeatureFlags
     let serverTime: Date
+}
+
+enum QuotaPresentation {
+    static func text(for kind: QuotaKind, from quotas: [QuotaEntry]) -> String? {
+        guard let entry = quotas.first(where: { $0.capability == kind }) else {
+            return nil
+        }
+        return String(localized: "今日 \(entry.used)/\(entry.limit)")
+    }
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A10000000000000000000C51 /* RecallService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C51 /* RecallService.swift */; };
 		A10000000000000000000001 /* KelinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* KelinApp.swift */; };
 		A10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* RootView.swift */; };
 		A10000000000000000000003 /* KelinAppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* KelinAppShellTests.swift */; };
@@ -15,7 +16,10 @@
 		A10000000000000000000006 /* Loadable.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* Loadable.swift */; };
 		A10000000000000000000007 /* ErrorCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* ErrorCopy.swift */; };
 		A10000000000000000000008 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* Localizable.xcstrings */; };
+		A100000000000000000001FF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001FF /* Assets.xcassets */; };
+		A10000000000000000000200 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000200 /* LaunchScreen.storyboard */; };
 		A10000000000000000000009 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* AppConfig.swift */; };
+		A10000000000000000000C54 /* APIServerPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C54 /* APIServerPreference.swift */; };
 		A1000000000000000000000A /* KelinStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* KelinStatusCard.swift */; };
 		A1000000000000000000000B /* DesignTokensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* DesignTokensTests.swift */; };
 		A1000000000000000000000C /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* AppConfigTests.swift */; };
@@ -29,6 +33,8 @@
 		A10000000000000000000014 /* MockAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* MockAuthService.swift */; };
 		A10000000000000000000015 /* AppPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* AppPhase.swift */; };
 		A10000000000000000000016 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* AppState.swift */; };
+		A10000000000000000000C52 /* SpiritSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C52 /* SpiritSession.swift */; };
+		A10000000000000000000C53 /* PreRoomFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C53 /* PreRoomFlow.swift */; };
 		A10000000000000000000017 /* LaunchGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* LaunchGateView.swift */; };
 		A10000000000000000000018 /* AppStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* AppStateTests.swift */; };
 		A10000000000000000000019 /* MockAuthServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* MockAuthServiceTests.swift */; };
@@ -98,7 +104,6 @@
 		A10000000000000000000062 /* MockOnboardingChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000064 /* MockOnboardingChatService.swift */; };
 		A10000000000000000000063 /* IncubatingEggView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000065 /* IncubatingEggView.swift */; };
 		A10000000000000000000064 /* OnboardingMessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000066 /* OnboardingMessageBubble.swift */; };
-		A10000000000000000000065 /* OnboardingConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000067 /* OnboardingConversationView.swift */; };
 		A10000000000000000000066 /* OnboardingConversationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000068 /* OnboardingConversationTests.swift */; };
 		A10000000000000000000067 /* OnboardingConversationCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000069 /* OnboardingConversationCodec.swift */; };
 		A10000000000000000000068 /* OnboardingCompleteServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000006A /* OnboardingCompleteServiceProtocol.swift */; };
@@ -108,8 +113,6 @@
 		A1000000000000000000006C /* SupabaseAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000006F /* SupabaseAuthService.swift */; };
 		A1000000000000000000006D /* APIBootstrapService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000070 /* APIBootstrapService.swift */; };
 		A1000000000000000000006E /* APIHatchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000071 /* APIHatchService.swift */; };
-		A1000000000000000000006F /* APIOnboardingChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000072 /* APIOnboardingChatService.swift */; };
-		A10000000000000000000070 /* APIOnboardingCompleteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000073 /* APIOnboardingCompleteService.swift */; };
 		A10000000000000000000071 /* ChatDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000074 /* ChatDTO.swift */; };
 		A10000000000000000000072 /* OnboardingCompleteDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000075 /* OnboardingCompleteDTO.swift */; };
 		A10000000000000000000073 /* ChatMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000076 /* ChatMapper.swift */; };
@@ -125,18 +128,15 @@
 		A10000000000000000000081 /* RoomDockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000081 /* RoomDockView.swift */; };
 		A10000000000000000000082 /* RoomLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000082 /* RoomLayoutTests.swift */; };
 		A10000000000000000000083 /* RoomHomeEnvironmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000083 /* RoomHomeEnvironmentView.swift */; };
+		A1000000000000000000008F /* RoomAwayEnvironmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008F /* RoomAwayEnvironmentView.swift */; };
 		A10000000000000000000084 /* RoomSpiritEntityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000084 /* RoomSpiritEntityView.swift */; };
 		A10000000000000000000085 /* RoomMoreMenuSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000085 /* RoomMoreMenuSheet.swift */; };
 		A10000000000000000000086 /* RoomHotspotRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000086 /* RoomHotspotRules.swift */; };
 		A10000000000000000000087 /* RoomHotspotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000087 /* RoomHotspotTests.swift */; };
 		A10000000000000000000088 /* RoomPaperNoteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000088 /* RoomPaperNoteSheet.swift */; };
-		A10000000000000000000089 /* RoomMarkOriginSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000089 /* RoomMarkOriginSheet.swift */; };
-		A1000000000000000000008A /* RoomSightMemorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008A /* RoomSightMemorySheet.swift */; };
 		A1000000000000000000008B /* RoomRefreshRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008B /* RoomRefreshRules.swift */; };
 		A1000000000000000000008C /* RoomHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008C /* RoomHostView.swift */; };
 		A1000000000000000000008D /* RoomRefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008D /* RoomRefreshTests.swift */; };
-		A1000000000000000000008E /* RoomSpiritMotionRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008E /* RoomSpiritMotionRules.swift */; };
-		A1000000000000000000008F /* RoomSpiritMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000008F /* RoomSpiritMotionTests.swift */; };
 		A10000000000000000000090 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000090 /* ChatMessage.swift */; };
 		A10000000000000000000091 /* MessageCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000091 /* MessageCodec.swift */; };
 		A10000000000000000000092 /* ChatHistoryRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000092 /* ChatHistoryRules.swift */; };
@@ -162,6 +162,7 @@
 		A100000000000000000000A6 /* ChatTypingIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000A6 /* ChatTypingIndicatorView.swift */; };
 		A100000000000000000000A7 /* ChatComposerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000A7 /* ChatComposerBar.swift */; };
 		A100000000000000000000F8 /* ChatVoiceRecordingHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000F8 /* ChatVoiceRecordingHUD.swift */; };
+		A100000000000000000001A0 /* ChatSpiritSpeechBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001A0 /* ChatSpiritSpeechBar.swift */; };
 		A100000000000000000000A8 /* ChatEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000A8 /* ChatEmptyStateView.swift */; };
 		A100000000000000000000A9 /* ChatLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000A9 /* ChatLayout.swift */; };
 		A100000000000000000000AA /* ChatUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000AA /* ChatUILayoutTests.swift */; };
@@ -205,62 +206,112 @@
 		A100000000000000000000D0 /* MemoryMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D0 /* MemoryMapperTests.swift */; };
 		A100000000000000000000D1 /* MemoryCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D1 /* MemoryCacheTests.swift */; };
 		A100000000000000000000D2 /* MemoryMutationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D2 /* MemoryMutationTests.swift */; };
-		A100000000000000000000D3 /* P12FeedContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D3 /* P12FeedContractManifest.swift */; };
-		A100000000000000000000D4 /* P12FeedContractManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D4 /* P12FeedContractManifestTests.swift */; };
-		A100000000000000000000D5 /* FeedPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D5 /* FeedPresentationRules.swift */; };
-		A100000000000000000000D6 /* FeedLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D6 /* FeedLayout.swift */; };
-		A100000000000000000000D7 /* FeedViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D7 /* FeedViewModel.swift */; };
-		A100000000000000000000D8 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D8 /* FeedView.swift */; };
-		A100000000000000000000D9 /* FeedHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000D9 /* FeedHostView.swift */; };
-		A100000000000000000000DA /* FeedLocationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DA /* FeedLocationSheet.swift */; };
-		A100000000000000000000DB /* FeedPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DB /* FeedPresentationTests.swift */; };
-		A100000000000000000000DC /* FeedUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DC /* FeedUILayoutTests.swift */; };
-		A100000000000000000000DD /* Feed.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DD /* Feed.swift */; };
-		A100000000000000000000DE /* FeedDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DE /* FeedDTO.swift */; };
-		A100000000000000000000DF /* FeedMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000DF /* FeedMapper.swift */; };
-		A100000000000000000000E0 /* FeedServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E0 /* FeedServiceProtocol.swift */; };
-		A100000000000000000000E1 /* APIFeedService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E1 /* APIFeedService.swift */; };
-		A100000000000000000000E2 /* MockFeedService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E2 /* MockFeedService.swift */; };
-		A100000000000000000000E3 /* PhotoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E3 /* PhotoProcessor.swift */; };
-		A100000000000000000000E4 /* SightUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E4 /* SightUploader.swift */; };
-		A100000000000000000000E5 /* FeedClientIDStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E5 /* FeedClientIDStore.swift */; };
-		A100000000000000000000E6 /* FeedPromiseNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E6 /* FeedPromiseNotifier.swift */; };
-		A100000000000000000000E7 /* FeedDraftFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E7 /* FeedDraftFixtures.swift */; };
-		A100000000000000000000E8 /* FeedMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E8 /* FeedMapperTests.swift */; };
-		A100000000000000000000E9 /* PhotoProcessorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000E9 /* PhotoProcessorTests.swift */; };
 		A100000000000000000000EA /* P13GrowthContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000EA /* P13GrowthContractManifest.swift */; };
 		A100000000000000000000EB /* P13GrowthContractManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000EB /* P13GrowthContractManifestTests.swift */; };
 		A100000000000000000000EC /* P14SpeechContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000EC /* P14SpeechContractManifest.swift */; };
 		A100000000000000000000ED /* P14SpeechContractManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000ED /* P14SpeechContractManifestTests.swift */; };
-		A100000000000000000000F9 /* P15PactContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000F9 /* P15PactContractManifest.swift */; };
-		A100000000000000000000FA /* P15PactContractManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000FA /* P15PactContractManifestTests.swift */; };
-		A10000000000000000000100 /* PactPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000100 /* PactPresentationRules.swift */; };
-		A10000000000000000000101 /* PactDraftFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000101 /* PactDraftFixtures.swift */; };
-		A10000000000000000000102 /* PactLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000102 /* PactLayout.swift */; };
-		A10000000000000000000103 /* PactViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000103 /* PactViewModel.swift */; };
-		A10000000000000000000104 /* PactHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000104 /* PactHostView.swift */; };
-		A10000000000000000000105 /* PactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000105 /* PactView.swift */; };
-		A10000000000000000000107 /* PactPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000107 /* PactPresentationTests.swift */; };
-		A10000000000000000000108 /* PactUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000108 /* PactUILayoutTests.swift */; };
-		A10000000000000000000110 /* Pact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000110 /* Pact.swift */; };
-		A10000000000000000000111 /* PactDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000111 /* PactDTO.swift */; };
-		A10000000000000000000112 /* PactMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000112 /* PactMapper.swift */; };
-		A10000000000000000000113 /* PactCacheRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000113 /* PactCacheRules.swift */; };
-		A10000000000000000000114 /* PactServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000114 /* PactServiceProtocol.swift */; };
-		A10000000000000000000115 /* APIPactService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000115 /* APIPactService.swift */; };
-		A10000000000000000000116 /* MockPactService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000116 /* MockPactService.swift */; };
-		A10000000000000000000117 /* PactContractFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000117 /* PactContractFixtures.swift */; };
-		A10000000000000000000118 /* PactClientIDStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000118 /* PactClientIDStore.swift */; };
-		A10000000000000000000119 /* PactAnswerQueueStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000119 /* PactAnswerQueueStore.swift */; };
-		A10000000000000000000120 /* PactMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000120 /* PactMapperTests.swift */; };
-		A10000000000000000000121 /* PactCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000121 /* PactCacheTests.swift */; };
-		A10000000000000000000122 /* PactAnswerQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000122 /* PactAnswerQueueTests.swift */; };
 		A10000000000000000000130 /* SocialPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000130 /* SocialPresentationRules.swift */; };
 		A10000000000000000000131 /* SocialDraftFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000131 /* SocialDraftFixtures.swift */; };
 		A10000000000000000000132 /* SocialLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000132 /* SocialLayout.swift */; };
 		A10000000000000000000133 /* SocialViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000133 /* SocialViewModel.swift */; };
 		A10000000000000000000134 /* SocialHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000134 /* SocialHostView.swift */; };
+		A10000000000000000000C55 /* CraftHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C55 /* CraftHostView.swift */; };
+		A10000000000000000000C56 /* CraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C56 /* CraftView.swift */; };
+		A10000000000000000000C57 /* CraftPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C57 /* CraftPresentation.swift */; };
+		A10000000000000000000C58 /* AskHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C58 /* AskHostView.swift */; };
+		A10000000000000000000C59 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C59 /* AskView.swift */; };
+		A10000000000000000000C5A /* AskPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5A /* AskPresentation.swift */; };
+		A10000000000000000000C5B /* TeachSkillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5B /* TeachSkillView.swift */; };
+		A10000000000000000000C5C /* TeachSkillPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5C /* TeachSkillPresentation.swift */; };
+		A10000000000000000000C5D /* CraftSkillDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5D /* CraftSkillDetailView.swift */; };
+		A10000000000000000000C5E /* AskQuestionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5E /* AskQuestionView.swift */; };
+		A10000000000000000000C5F /* AskMatchingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C5F /* AskMatchingView.swift */; };
+		A10000000000000000000C62 /* AskMatchingPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C62 /* AskMatchingPresentation.swift */; };
+		A10000000000000000000C63 /* AskReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C63 /* AskReviewView.swift */; };
+		A10000000000000000000C64 /* AskReviewPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C64 /* AskReviewPresentation.swift */; };
+		A10000000000000000000C65 /* CraftRedeemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C65 /* CraftRedeemView.swift */; };
+		A10000000000000000000C66 /* AskAnswerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C66 /* AskAnswerView.swift */; };
+		A10000000000000000000C67 /* AskAnswerPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C67 /* AskAnswerPresentation.swift */; };
+		A10000000000000000000C68 /* AskAllQuestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C68 /* AskAllQuestionsView.swift */; };
+		A10000000000000000000C69 /* AskHistoryPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C69 /* AskHistoryPresentation.swift */; };
+		A10000000000000000000C6A /* AskQuestionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6A /* AskQuestionDetailView.swift */; };
+		A10000000000000000000C6B /* AskQuestionDetailPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6B /* AskQuestionDetailPresentation.swift */; };
+		A10000000000000000000C6C /* AskSpiritDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6C /* AskSpiritDetailView.swift */; };
+		A10000000000000000000C6D /* AskSpiritDetailPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6D /* AskSpiritDetailPresentation.swift */; };
+		A10000000000000000000C6E /* CraftSelfTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6E /* CraftSelfTestView.swift */; };
+		A10000000000000000000C6F /* CraftSelfTestPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C6F /* CraftSelfTestPresentation.swift */; };
+		A10000000000000000000C70 /* CraftDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C70 /* CraftDTO.swift */; };
+		A10000000000000000000C71 /* AskDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C71 /* AskDTO.swift */; };
+		A10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift */; };
+		A10000000000000000000C73 /* V3CraftAskDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C73 /* V3CraftAskDTOTests.swift */; };
+		A10000000000000000000C74 /* V3ClientIDStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C74 /* V3ClientIDStore.swift */; };
+		A10000000000000000000C75 /* V3InvalidInputMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C75 /* V3InvalidInputMapping.swift */; };
+		A10000000000000000000C76 /* V3WriteMutationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C76 /* V3WriteMutationRules.swift */; };
+		A10000000000000000000C78 /* V3SpiritGateRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C78 /* V3SpiritGateRules.swift */; };
+		A10000000000000000000C79 /* V3SpiritRequiredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C79 /* V3SpiritRequiredView.swift */; };
+		A10000000000000000000C77 /* V3T02Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C77 /* V3T02Tests.swift */; };
+		A10000000000000000000C7A /* V3T03Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7A /* V3T03Tests.swift */; };
+		A10000000000000000000C7B /* CraftServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7B /* CraftServiceProtocol.swift */; };
+		A10000000000000000000C7C /* APICraftService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7C /* APICraftService.swift */; };
+		A10000000000000000000C7D /* MockCraftService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7D /* MockCraftService.swift */; };
+		A10000000000000000000C7E /* CraftMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7E /* CraftMapper.swift */; };
+		A10000000000000000000C7F /* CraftPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C7F /* CraftPresentationRules.swift */; };
+		A10000000000000000000C80 /* CraftViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C80 /* CraftViewModel.swift */; };
+		A10000000000000000000C81 /* V3T04Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C81 /* V3T04Tests.swift */; };
+		A10000000000000000000C82 /* TeachSkillWriteRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C82 /* TeachSkillWriteRules.swift */; };
+		A10000000000000000000C83 /* TeachSkillViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C83 /* TeachSkillViewModel.swift */; };
+		A10000000000000000000C84 /* V3T05Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C84 /* V3T05Tests.swift */; };
+		A10000000000000000000C85 /* V3ClientMutationRetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C85 /* V3ClientMutationRetry.swift */; };
+		A10000000000000000000C86 /* CraftSkillDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C86 /* CraftSkillDetailViewModel.swift */; };
+		A10000000000000000000C87 /* CraftSkillDetailHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C87 /* CraftSkillDetailHostView.swift */; };
+		A10000000000000000000C88 /* V3T06Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C88 /* V3T06Tests.swift */; };
+		A10000000000000000000C89 /* CraftSelfTestRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C89 /* CraftSelfTestRules.swift */; };
+		A10000000000000000000C8A /* CraftSelfTestMockReplies.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8A /* CraftSelfTestMockReplies.swift */; };
+		A10000000000000000000C8B /* CraftSelfTestViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8B /* CraftSelfTestViewModel.swift */; };
+		A10000000000000000000C8C /* CraftSelfTestHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8C /* CraftSelfTestHostView.swift */; };
+		A10000000000000000000C8D /* V3T07Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8D /* V3T07Tests.swift */; };
+		A10000000000000000000C8E /* CraftRedeemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8E /* CraftRedeemViewModel.swift */; };
+		A10000000000000000000C8F /* CraftRedeemHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C8F /* CraftRedeemHostView.swift */; };
+		A10000000000000000000C90 /* V3T08Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C90 /* V3T08Tests.swift */; };
+		A10000000000000000000C91 /* AskServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C91 /* AskServiceProtocol.swift */; };
+		A10000000000000000000C92 /* APIAskService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C92 /* APIAskService.swift */; };
+		A10000000000000000000C93 /* MockAskService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C93 /* MockAskService.swift */; };
+		A10000000000000000000C94 /* AskMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C94 /* AskMapper.swift */; };
+		A10000000000000000000C95 /* AskQuestionRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C95 /* AskQuestionRules.swift */; };
+		A10000000000000000000C96 /* AskMatchingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C96 /* AskMatchingViewModel.swift */; };
+		A10000000000000000000C97 /* AskMatchingHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C97 /* AskMatchingHostView.swift */; };
+		A10000000000000000000C98 /* AskUnmatchedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C98 /* AskUnmatchedView.swift */; };
+		A10000000000000000000C99 /* V3T11Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C99 /* V3T11Tests.swift */; };
+		A10000000000000000000C9A /* AskPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9A /* AskPresentationRules.swift */; };
+		A10000000000000000000C9B /* AskViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9B /* AskViewModel.swift */; };
+		A10000000000000000000C9C /* AskAllQuestionsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9C /* AskAllQuestionsViewModel.swift */; };
+		A10000000000000000000C9D /* AskAllQuestionsHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9D /* AskAllQuestionsHostView.swift */; };
+		A10000000000000000000C9E /* V3T12Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9E /* V3T12Tests.swift */; };
+		A10000000000000000000C9F /* AskAnswerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C9F /* AskAnswerViewModel.swift */; };
+		A10000000000000000000CA0 /* AskAnswerHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA0 /* AskAnswerHostView.swift */; };
+		A10000000000000000000CA1 /* AskQuestionDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA1 /* AskQuestionDetailViewModel.swift */; };
+		A10000000000000000000CA2 /* AskQuestionDetailHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA2 /* AskQuestionDetailHostView.swift */; };
+		A10000000000000000000CA3 /* V3T13Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA3 /* V3T13Tests.swift */; };
+		A10000000000000000000CA4 /* AskReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA4 /* AskReviewViewModel.swift */; };
+		A10000000000000000000CA5 /* AskReviewHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA5 /* AskReviewHostView.swift */; };
+		A10000000000000000000CA6 /* V3T14Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA6 /* V3T14Tests.swift */; };
+		A10000000000000000000CA7 /* AskSpiritPublicID.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA7 /* AskSpiritPublicID.swift */; };
+		A10000000000000000000CA8 /* AskSpiritDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA8 /* AskSpiritDetailViewModel.swift */; };
+		A10000000000000000000CA9 /* AskSpiritDetailHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CA9 /* AskSpiritDetailHostView.swift */; };
+		A10000000000000000000CAA /* V3T15Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CAA /* V3T15Tests.swift */; };
+		A10000000000000000000CAB /* CraftMultilineTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CAB /* CraftMultilineTextField.swift */; };
+		A10000000000000000000CAE /* CraftEmptyTeachSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CAE /* CraftEmptyTeachSection.swift */; };
+		A10000000000000000000CAF /* CraftSpiritPortraitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CAF /* CraftSpiritPortraitView.swift */; };
+		A10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift */; };
+		A10000000000000000000CB1 /* CraftTeachPrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB1 /* CraftTeachPrimaryButton.swift */; };
+		A10000000000000000000CB2 /* NavigationSwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB2 /* NavigationSwipeBack.swift */; };
 		A10000000000000000000135 /* SocialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000135 /* SocialView.swift */; };
+		A100000000000000000001B2 /* LetterCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001B2 /* LetterCardView.swift */; };
+		A100000000000000000001B3 /* ReplyCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001B3 /* ReplyCardView.swift */; };
+		A100000000000000000001C1 /* VisitCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001C1 /* VisitCard.swift */; };
+		A100000000000000000001C2 /* VisitCardDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001C2 /* VisitCardDTO.swift */; };
+		A100000000000000000001C3 /* VisitCardMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001C3 /* VisitCardMapper.swift */; };
+		A100000000000000000001C4 /* VisitCardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001C4 /* VisitCardService.swift */; };
 		A10000000000000000000136 /* SocialPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000136 /* SocialPresentationTests.swift */; };
 		A10000000000000000000137 /* SocialUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000137 /* SocialUILayoutTests.swift */; };
 		A10000000000000000000140 /* SettingsPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000140 /* SettingsPresentationRules.swift */; };
@@ -273,22 +324,13 @@
 		A10000000000000000000147 /* SettingsUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000147 /* SettingsUILayoutTests.swift */; };
 		A10000000000000000000150 /* P16P20ContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000150 /* P16P20ContractManifest.swift */; };
 		A10000000000000000000151 /* Social.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000151 /* Social.swift */; };
-		A10000000000000000000152 /* ReportCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000152 /* ReportCard.swift */; };
 		A10000000000000000000153 /* SocialDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000153 /* SocialDTO.swift */; };
 		A10000000000000000000154 /* DeviceDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000154 /* DeviceDTO.swift */; };
 		A10000000000000000000155 /* SettingsDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000155 /* SettingsDTO.swift */; };
-		A10000000000000000000156 /* ReportDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000156 /* ReportDTO.swift */; };
 		A10000000000000000000157 /* SocialMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000157 /* SocialMapper.swift */; };
-		A10000000000000000000158 /* ReportMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000158 /* ReportMapper.swift */; };
 		A10000000000000000000159 /* DeviceMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000159 /* DeviceMapper.swift */; };
 		A10000000000000000000160 /* SocialService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000160 /* SocialService.swift */; };
-		A10000000000000000000161 /* DeviceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000161 /* DeviceService.swift */; };
-		A10000000000000000000162 /* ReportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000162 /* ReportService.swift */; };
 		A10000000000000000000163 /* SettingsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000163 /* SettingsService.swift */; };
-		A10000000000000000000164 /* ReportPresentationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000164 /* ReportPresentationRules.swift */; };
-		A10000000000000000000165 /* ReportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000165 /* ReportViewModel.swift */; };
-		A10000000000000000000166 /* ReportHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000166 /* ReportHostView.swift */; };
-		A10000000000000000000167 /* ReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000167 /* ReportView.swift */; };
 		A10000000000000000000168 /* P16P20ContractManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000168 /* P16P20ContractManifestTests.swift */; };
 		A10000000000000000000169 /* P16P20ClientIDStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000169 /* P16P20ClientIDStore.swift */; };
 		A100000000000000000000EE /* SpeechDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000EE /* SpeechDTO.swift */; };
@@ -314,6 +356,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B10000000000000000000C51 /* RecallService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecallService.swift; sourceTree = "<group>"; };
 		B10000000000000000000001 /* KelinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* KelinAppShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinAppShellTests.swift; sourceTree = "<group>"; };
@@ -324,7 +367,10 @@
 		B10000000000000000000008 /* Loadable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loadable.swift; sourceTree = "<group>"; };
 		B10000000000000000000009 /* ErrorCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorCopy.swift; sourceTree = "<group>"; };
 		B10000000000000000000010 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B100000000000000000001FF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000200 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		B10000000000000000000011 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		B10000000000000000000C54 /* APIServerPreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIServerPreference.swift; sourceTree = "<group>"; };
 		B10000000000000000000012 /* Debug.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig.example; sourceTree = "<group>"; };
 		B10000000000000000000013 /* Release.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig.example; sourceTree = "<group>"; };
 		B10000000000000000000014 /* KelinStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinStatusCard.swift; sourceTree = "<group>"; };
@@ -340,6 +386,8 @@
 		B1000000000000000000001E /* MockAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockAuthService.swift; sourceTree = "<group>"; };
 		B1000000000000000000001F /* AppPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPhase.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		B10000000000000000000C52 /* SpiritSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritSession.swift; sourceTree = "<group>"; };
+		B10000000000000000000C53 /* PreRoomFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreRoomFlow.swift; sourceTree = "<group>"; };
 		B10000000000000000000021 /* LaunchGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchGateView.swift; sourceTree = "<group>"; };
 		B10000000000000000000022 /* AppStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000023 /* MockAuthServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockAuthServiceTests.swift; sourceTree = "<group>"; };
@@ -409,7 +457,6 @@
 		B10000000000000000000064 /* MockOnboardingChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockOnboardingChatService.swift; sourceTree = "<group>"; };
 		B10000000000000000000065 /* IncubatingEggView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncubatingEggView.swift; sourceTree = "<group>"; };
 		B10000000000000000000066 /* OnboardingMessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMessageBubble.swift; sourceTree = "<group>"; };
-		B10000000000000000000067 /* OnboardingConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingConversationView.swift; sourceTree = "<group>"; };
 		B10000000000000000000068 /* OnboardingConversationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingConversationTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000069 /* OnboardingConversationCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingConversationCodec.swift; sourceTree = "<group>"; };
 		B1000000000000000000006A /* OnboardingCompleteServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCompleteServiceProtocol.swift; sourceTree = "<group>"; };
@@ -429,23 +476,18 @@
 		B10000000000000000000081 /* RoomDockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomDockView.swift; sourceTree = "<group>"; };
 		B10000000000000000000082 /* RoomLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomLayoutTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000083 /* RoomHomeEnvironmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomHomeEnvironmentView.swift; sourceTree = "<group>"; };
+		B1000000000000000000008F /* RoomAwayEnvironmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomAwayEnvironmentView.swift; sourceTree = "<group>"; };
 		B10000000000000000000084 /* RoomSpiritEntityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSpiritEntityView.swift; sourceTree = "<group>"; };
 		B10000000000000000000085 /* RoomMoreMenuSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomMoreMenuSheet.swift; sourceTree = "<group>"; };
 		B10000000000000000000086 /* RoomHotspotRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomHotspotRules.swift; sourceTree = "<group>"; };
 		B10000000000000000000087 /* RoomHotspotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomHotspotTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000088 /* RoomPaperNoteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomPaperNoteSheet.swift; sourceTree = "<group>"; };
-		B10000000000000000000089 /* RoomMarkOriginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomMarkOriginSheet.swift; sourceTree = "<group>"; };
-		B1000000000000000000008A /* RoomSightMemorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSightMemorySheet.swift; sourceTree = "<group>"; };
 		B1000000000000000000008B /* RoomRefreshRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRefreshRules.swift; sourceTree = "<group>"; };
 		B1000000000000000000008C /* RoomHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomHostView.swift; sourceTree = "<group>"; };
 		B1000000000000000000008D /* RoomRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRefreshTests.swift; sourceTree = "<group>"; };
-		B1000000000000000000008E /* RoomSpiritMotionRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSpiritMotionRules.swift; sourceTree = "<group>"; };
-		B1000000000000000000008F /* RoomSpiritMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSpiritMotionTests.swift; sourceTree = "<group>"; };
 		B1000000000000000000006F /* SupabaseAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuthService.swift; sourceTree = "<group>"; };
 		B10000000000000000000070 /* APIBootstrapService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIBootstrapService.swift; sourceTree = "<group>"; };
 		B10000000000000000000071 /* APIHatchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIHatchService.swift; sourceTree = "<group>"; };
-		B10000000000000000000072 /* APIOnboardingChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIOnboardingChatService.swift; sourceTree = "<group>"; };
-		B10000000000000000000073 /* APIOnboardingCompleteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIOnboardingCompleteService.swift; sourceTree = "<group>"; };
 		B10000000000000000000074 /* ChatDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDTO.swift; sourceTree = "<group>"; };
 		B10000000000000000000075 /* OnboardingCompleteDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCompleteDTO.swift; sourceTree = "<group>"; };
 		B10000000000000000000076 /* ChatMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMapper.swift; sourceTree = "<group>"; };
@@ -475,6 +517,7 @@
 		B100000000000000000000A6 /* ChatTypingIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTypingIndicatorView.swift; sourceTree = "<group>"; };
 		B100000000000000000000A7 /* ChatComposerBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComposerBar.swift; sourceTree = "<group>"; };
 		B100000000000000000000F8 /* ChatVoiceRecordingHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVoiceRecordingHUD.swift; sourceTree = "<group>"; };
+		B100000000000000000001A0 /* ChatSpiritSpeechBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSpiritSpeechBar.swift; sourceTree = "<group>"; };
 		B100000000000000000000A8 /* ChatEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatEmptyStateView.swift; sourceTree = "<group>"; };
 		B100000000000000000000A9 /* ChatLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatLayout.swift; sourceTree = "<group>"; };
 		B100000000000000000000AA /* ChatUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatUILayoutTests.swift; sourceTree = "<group>"; };
@@ -518,62 +561,112 @@
 		B100000000000000000000D0 /* MemoryMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMapperTests.swift; sourceTree = "<group>"; };
 		B100000000000000000000D1 /* MemoryCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCacheTests.swift; sourceTree = "<group>"; };
 		B100000000000000000000D2 /* MemoryMutationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMutationTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000D3 /* P12FeedContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P12FeedContractManifest.swift; sourceTree = "<group>"; };
-		B100000000000000000000D4 /* P12FeedContractManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P12FeedContractManifestTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000D5 /* FeedPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedPresentationRules.swift; sourceTree = "<group>"; };
-		B100000000000000000000D6 /* FeedLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedLayout.swift; sourceTree = "<group>"; };
-		B100000000000000000000D7 /* FeedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedViewModel.swift; sourceTree = "<group>"; };
-		B100000000000000000000D8 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
-		B100000000000000000000D9 /* FeedHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedHostView.swift; sourceTree = "<group>"; };
-		B100000000000000000000DA /* FeedLocationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedLocationSheet.swift; sourceTree = "<group>"; };
-		B100000000000000000000DB /* FeedPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedPresentationTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000DC /* FeedUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedUILayoutTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000DD /* Feed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feed.swift; sourceTree = "<group>"; };
-		B100000000000000000000DE /* FeedDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedDTO.swift; sourceTree = "<group>"; };
-		B100000000000000000000DF /* FeedMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedMapper.swift; sourceTree = "<group>"; };
-		B100000000000000000000E0 /* FeedServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedServiceProtocol.swift; sourceTree = "<group>"; };
-		B100000000000000000000E1 /* APIFeedService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIFeedService.swift; sourceTree = "<group>"; };
-		B100000000000000000000E2 /* MockFeedService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFeedService.swift; sourceTree = "<group>"; };
-		B100000000000000000000E3 /* PhotoProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoProcessor.swift; sourceTree = "<group>"; };
-		B100000000000000000000E4 /* SightUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SightUploader.swift; sourceTree = "<group>"; };
-		B100000000000000000000E5 /* FeedClientIDStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedClientIDStore.swift; sourceTree = "<group>"; };
-		B100000000000000000000E6 /* FeedPromiseNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedPromiseNotifier.swift; sourceTree = "<group>"; };
-		B100000000000000000000E7 /* FeedDraftFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedDraftFixtures.swift; sourceTree = "<group>"; };
-		B100000000000000000000E8 /* FeedMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedMapperTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000E9 /* PhotoProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoProcessorTests.swift; sourceTree = "<group>"; };
 		B100000000000000000000EA /* P13GrowthContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P13GrowthContractManifest.swift; sourceTree = "<group>"; };
 		B100000000000000000000EB /* P13GrowthContractManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P13GrowthContractManifestTests.swift; sourceTree = "<group>"; };
 		B100000000000000000000EC /* P14SpeechContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P14SpeechContractManifest.swift; sourceTree = "<group>"; };
 		B100000000000000000000ED /* P14SpeechContractManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P14SpeechContractManifestTests.swift; sourceTree = "<group>"; };
-		B100000000000000000000F9 /* P15PactContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P15PactContractManifest.swift; sourceTree = "<group>"; };
-		B100000000000000000000FA /* P15PactContractManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P15PactContractManifestTests.swift; sourceTree = "<group>"; };
-		B10000000000000000000100 /* PactPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactPresentationRules.swift; sourceTree = "<group>"; };
-		B10000000000000000000101 /* PactDraftFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactDraftFixtures.swift; sourceTree = "<group>"; };
-		B10000000000000000000102 /* PactLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactLayout.swift; sourceTree = "<group>"; };
-		B10000000000000000000103 /* PactViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactViewModel.swift; sourceTree = "<group>"; };
-		B10000000000000000000104 /* PactHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactHostView.swift; sourceTree = "<group>"; };
-		B10000000000000000000105 /* PactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactView.swift; sourceTree = "<group>"; };
-		B10000000000000000000107 /* PactPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactPresentationTests.swift; sourceTree = "<group>"; };
-		B10000000000000000000108 /* PactUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactUILayoutTests.swift; sourceTree = "<group>"; };
-		B10000000000000000000110 /* Pact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pact.swift; sourceTree = "<group>"; };
-		B10000000000000000000111 /* PactDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactDTO.swift; sourceTree = "<group>"; };
-		B10000000000000000000112 /* PactMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactMapper.swift; sourceTree = "<group>"; };
-		B10000000000000000000113 /* PactCacheRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactCacheRules.swift; sourceTree = "<group>"; };
-		B10000000000000000000114 /* PactServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactServiceProtocol.swift; sourceTree = "<group>"; };
-		B10000000000000000000115 /* APIPactService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIPactService.swift; sourceTree = "<group>"; };
-		B10000000000000000000116 /* MockPactService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPactService.swift; sourceTree = "<group>"; };
-		B10000000000000000000117 /* PactContractFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactContractFixtures.swift; sourceTree = "<group>"; };
-		B10000000000000000000118 /* PactClientIDStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactClientIDStore.swift; sourceTree = "<group>"; };
-		B10000000000000000000119 /* PactAnswerQueueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactAnswerQueueStore.swift; sourceTree = "<group>"; };
-		B10000000000000000000120 /* PactMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactMapperTests.swift; sourceTree = "<group>"; };
-		B10000000000000000000121 /* PactCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactCacheTests.swift; sourceTree = "<group>"; };
-		B10000000000000000000122 /* PactAnswerQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PactAnswerQueueTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000130 /* SocialPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialPresentationRules.swift; sourceTree = "<group>"; };
 		B10000000000000000000131 /* SocialDraftFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialDraftFixtures.swift; sourceTree = "<group>"; };
 		B10000000000000000000132 /* SocialLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialLayout.swift; sourceTree = "<group>"; };
 		B10000000000000000000133 /* SocialViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialViewModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000134 /* SocialHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C55 /* CraftHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C56 /* CraftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C57 /* CraftPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C58 /* AskHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C59 /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5A /* AskPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5B /* TeachSkillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachSkillView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5C /* TeachSkillPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachSkillPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5D /* CraftSkillDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSkillDetailView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5E /* AskQuestionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C5F /* AskMatchingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMatchingView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C62 /* AskMatchingPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMatchingPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C63 /* AskReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskReviewView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C64 /* AskReviewPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskReviewPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C65 /* CraftRedeemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftRedeemView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C66 /* AskAnswerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnswerView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C67 /* AskAnswerPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnswerPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C68 /* AskAllQuestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAllQuestionsView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C69 /* AskHistoryPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskHistoryPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6A /* AskQuestionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionDetailView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6B /* AskQuestionDetailPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionDetailPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6C /* AskSpiritDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSpiritDetailView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6D /* AskSpiritDetailPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSpiritDetailPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6E /* CraftSelfTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C6F /* CraftSelfTestPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestPresentation.swift; sourceTree = "<group>"; };
+		B10000000000000000000C70 /* CraftDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftDTO.swift; sourceTree = "<group>"; };
+		B10000000000000000000C71 /* AskDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskDTO.swift; sourceTree = "<group>"; };
+		B10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIEndpoint+V3CraftAsk.swift"; sourceTree = "<group>"; };
+		B10000000000000000000C73 /* V3CraftAskDTOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3CraftAskDTOTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C74 /* V3ClientIDStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3ClientIDStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000C75 /* V3InvalidInputMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3InvalidInputMapping.swift; sourceTree = "<group>"; };
+		B10000000000000000000C76 /* V3WriteMutationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3WriteMutationRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C78 /* V3SpiritGateRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3SpiritGateRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C79 /* V3SpiritRequiredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3SpiritRequiredView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C77 /* V3T02Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T02Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7A /* V3T03Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T03Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7B /* CraftServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftServiceProtocol.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7C /* APICraftService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APICraftService.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7D /* MockCraftService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockCraftService.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7E /* CraftMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftMapper.swift; sourceTree = "<group>"; };
+		B10000000000000000000C7F /* CraftPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftPresentationRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C80 /* CraftViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C81 /* V3T04Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T04Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C82 /* TeachSkillWriteRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachSkillWriteRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C83 /* TeachSkillViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachSkillViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C84 /* V3T05Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T05Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C85 /* V3ClientMutationRetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3ClientMutationRetry.swift; sourceTree = "<group>"; };
+		B10000000000000000000C86 /* CraftSkillDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSkillDetailViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C87 /* CraftSkillDetailHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSkillDetailHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C88 /* V3T06Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T06Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C89 /* CraftSelfTestRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8A /* CraftSelfTestMockReplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestMockReplies.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8B /* CraftSelfTestViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8C /* CraftSelfTestHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSelfTestHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8D /* V3T07Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T07Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8E /* CraftRedeemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftRedeemViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C8F /* CraftRedeemHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftRedeemHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C90 /* V3T08Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T08Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C91 /* AskServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskServiceProtocol.swift; sourceTree = "<group>"; };
+		B10000000000000000000C92 /* APIAskService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIAskService.swift; sourceTree = "<group>"; };
+		B10000000000000000000C93 /* MockAskService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockAskService.swift; sourceTree = "<group>"; };
+		B10000000000000000000C94 /* AskMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMapper.swift; sourceTree = "<group>"; };
+		B10000000000000000000C95 /* AskQuestionRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C96 /* AskMatchingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMatchingViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C97 /* AskMatchingHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMatchingHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C98 /* AskUnmatchedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskUnmatchedView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C99 /* V3T11Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T11Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9A /* AskPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskPresentationRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9B /* AskViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9C /* AskAllQuestionsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAllQuestionsViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9D /* AskAllQuestionsHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAllQuestionsHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9E /* V3T12Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T12Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000C9F /* AskAnswerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnswerViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA0 /* AskAnswerHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnswerHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA1 /* AskQuestionDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionDetailViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA2 /* AskQuestionDetailHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskQuestionDetailHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA3 /* V3T13Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T13Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA4 /* AskReviewViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskReviewViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA5 /* AskReviewHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskReviewHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA6 /* V3T14Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T14Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA7 /* AskSpiritPublicID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSpiritPublicID.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA8 /* AskSpiritDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSpiritDetailViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000CA9 /* AskSpiritDetailHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSpiritDetailHostView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CAA /* V3T15Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V3T15Tests.swift; sourceTree = "<group>"; };
+		B10000000000000000000CAB /* CraftMultilineTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftMultilineTextField.swift; sourceTree = "<group>"; };
+		B10000000000000000000CAE /* CraftEmptyTeachSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftEmptyTeachSection.swift; sourceTree = "<group>"; };
+		B10000000000000000000CAF /* CraftSpiritPortraitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftSpiritPortraitView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftGrimoireBookDrawing.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB1 /* CraftTeachPrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftTeachPrimaryButton.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB2 /* NavigationSwipeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSwipeBack.swift; sourceTree = "<group>"; };
 		B10000000000000000000135 /* SocialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialView.swift; sourceTree = "<group>"; };
+		B100000000000000000001B2 /* LetterCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterCardView.swift; sourceTree = "<group>"; };
+		B100000000000000000001B3 /* ReplyCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyCardView.swift; sourceTree = "<group>"; };
+		B100000000000000000001C1 /* VisitCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitCard.swift; sourceTree = "<group>"; };
+		B100000000000000000001C2 /* VisitCardDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitCardDTO.swift; sourceTree = "<group>"; };
+		B100000000000000000001C3 /* VisitCardMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitCardMapper.swift; sourceTree = "<group>"; };
+		B100000000000000000001C4 /* VisitCardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitCardService.swift; sourceTree = "<group>"; };
 		B10000000000000000000136 /* SocialPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialPresentationTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000137 /* SocialUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialUILayoutTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000140 /* SettingsPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPresentationRules.swift; sourceTree = "<group>"; };
@@ -586,22 +679,13 @@
 		B10000000000000000000147 /* SettingsUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsUILayoutTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000150 /* P16P20ContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P16P20ContractManifest.swift; sourceTree = "<group>"; };
 		B10000000000000000000151 /* Social.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Social.swift; sourceTree = "<group>"; };
-		B10000000000000000000152 /* ReportCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportCard.swift; sourceTree = "<group>"; };
 		B10000000000000000000153 /* SocialDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialDTO.swift; sourceTree = "<group>"; };
 		B10000000000000000000154 /* DeviceDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDTO.swift; sourceTree = "<group>"; };
 		B10000000000000000000155 /* SettingsDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDTO.swift; sourceTree = "<group>"; };
-		B10000000000000000000156 /* ReportDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportDTO.swift; sourceTree = "<group>"; };
 		B10000000000000000000157 /* SocialMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialMapper.swift; sourceTree = "<group>"; };
-		B10000000000000000000158 /* ReportMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportMapper.swift; sourceTree = "<group>"; };
 		B10000000000000000000159 /* DeviceMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMapper.swift; sourceTree = "<group>"; };
 		B10000000000000000000160 /* SocialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialService.swift; sourceTree = "<group>"; };
-		B10000000000000000000161 /* DeviceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceService.swift; sourceTree = "<group>"; };
-		B10000000000000000000162 /* ReportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportService.swift; sourceTree = "<group>"; };
 		B10000000000000000000163 /* SettingsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsService.swift; sourceTree = "<group>"; };
-		B10000000000000000000164 /* ReportPresentationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportPresentationRules.swift; sourceTree = "<group>"; };
-		B10000000000000000000165 /* ReportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportViewModel.swift; sourceTree = "<group>"; };
-		B10000000000000000000166 /* ReportHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportHostView.swift; sourceTree = "<group>"; };
-		B10000000000000000000167 /* ReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
 		B10000000000000000000168 /* P16P20ContractManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P16P20ContractManifestTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000169 /* P16P20ClientIDStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P16P20ClientIDStore.swift; sourceTree = "<group>"; };
 		B100000000000000000000EE /* SpeechDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechDTO.swift; sourceTree = "<group>"; };
@@ -655,6 +739,8 @@
 				G10000000000000000000006 /* Core */,
 				G10000000000000000000007 /* Config */,
 				G10000000000000000000008 /* Components */,
+				B100000000000000000001FF /* Assets.xcassets */,
+				B10000000000000000000200 /* LaunchScreen.storyboard */,
 			);
 			path = Kelin;
 			sourceTree = "<group>";
@@ -669,6 +755,8 @@
 				B1000000000000000000001A /* DateProvider.swift */,
 				B1000000000000000000001F /* AppPhase.swift */,
 				B10000000000000000000020 /* AppState.swift */,
+				B10000000000000000000C52 /* SpiritSession.swift */,
+				B10000000000000000000C53 /* PreRoomFlow.swift */,
 				B1000000000000000000004E /* SessionStore.swift */,
 			);
 			path = App;
@@ -704,7 +792,6 @@
 				B10000000000000000000082 /* RoomLayoutTests.swift */,
 				B10000000000000000000087 /* RoomHotspotTests.swift */,
 				B1000000000000000000008D /* RoomRefreshTests.swift */,
-				B1000000000000000000008F /* RoomSpiritMotionTests.swift */,
 				B10000000000000000000099 /* ChatHistoryTests.swift */,
 				B100000000000000000000A0 /* ChatSendQueueTests.swift */,
 				B100000000000000000000AA /* ChatUILayoutTests.swift */,
@@ -715,21 +802,23 @@
 				B100000000000000000000C3 /* MemoryPresentationTests.swift */,
 				B100000000000000000000C4 /* MemoryUILayoutTests.swift */,
 				B100000000000000000000D0 /* MemoryMapperTests.swift */,
+				B10000000000000000000C73 /* V3CraftAskDTOTests.swift */,
+				B10000000000000000000C77 /* V3T02Tests.swift */,
+				B10000000000000000000C7A /* V3T03Tests.swift */,
+				B10000000000000000000C81 /* V3T04Tests.swift */,
+				B10000000000000000000C84 /* V3T05Tests.swift */,
+				B10000000000000000000C88 /* V3T06Tests.swift */,
+				B10000000000000000000C8D /* V3T07Tests.swift */,
+				B10000000000000000000C90 /* V3T08Tests.swift */,
+				B10000000000000000000C99 /* V3T11Tests.swift */,
+				B10000000000000000000C9E /* V3T12Tests.swift */,
+				B10000000000000000000CA3 /* V3T13Tests.swift */,
+				B10000000000000000000CA6 /* V3T14Tests.swift */,
+				B10000000000000000000CAA /* V3T15Tests.swift */,
 				B100000000000000000000D1 /* MemoryCacheTests.swift */,
 				B100000000000000000000D2 /* MemoryMutationTests.swift */,
-				B100000000000000000000D4 /* P12FeedContractManifestTests.swift */,
-				B100000000000000000000DB /* FeedPresentationTests.swift */,
-				B100000000000000000000DC /* FeedUILayoutTests.swift */,
-				B100000000000000000000E8 /* FeedMapperTests.swift */,
-				B100000000000000000000E9 /* PhotoProcessorTests.swift */,
 				B100000000000000000000EB /* P13GrowthContractManifestTests.swift */,
 				B100000000000000000000ED /* P14SpeechContractManifestTests.swift */,
-				B100000000000000000000FA /* P15PactContractManifestTests.swift */,
-				B10000000000000000000107 /* PactPresentationTests.swift */,
-				B10000000000000000000108 /* PactUILayoutTests.swift */,
-				B10000000000000000000120 /* PactMapperTests.swift */,
-				B10000000000000000000121 /* PactCacheTests.swift */,
-				B10000000000000000000122 /* PactAnswerQueueTests.swift */,
 				B10000000000000000000136 /* SocialPresentationTests.swift */,
 				B10000000000000000000137 /* SocialUILayoutTests.swift */,
 				B10000000000000000000146 /* SettingsPresentationTests.swift */,
@@ -757,6 +846,7 @@
 				B10000000000000000000079 /* KelinLog.swift */,
 				B10000000000000000000008 /* Loadable.swift */,
 				B10000000000000000000009 /* ErrorCopy.swift */,
+				B10000000000000000000CB2 /* NavigationSwipeBack.swift */,
 				B10000000000000000000010 /* Localizable.xcstrings */,
 			);
 			path = Core;
@@ -766,6 +856,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000000000000000000011 /* AppConfig.swift */,
+				B10000000000000000000C54 /* APIServerPreference.swift */,
 				B10000000000000000000057 /* ConsentDocuments.swift */,
 				B10000000000000000000012 /* Debug.xcconfig.example */,
 				B1000000000000000000006E /* Debug.xcconfig */,
@@ -782,6 +873,7 @@
 				B1000000000000000000002E /* KelinLoadingDots.swift */,
 				B1000000000000000000002F /* KelinButtonStyles.swift */,
 				B10000000000000000000030 /* KelinViewModifiers.swift */,
+				B10000000000000000000C79 /* V3SpiritRequiredView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -796,28 +888,42 @@
 				G10000000000000000000014 /* Onboarding */,
 				G10000000000000000000019 /* Chat */,
 				G1000000000000000000001E /* Memory */,
-				G10000000000000000000021 /* Feed */,
-				G10000000000000000000023 /* Pact */,
+				G1000000000000000000002A /* Craft */,
+				G1000000000000000000002B /* Ask */,
+				G10000000000000000000021 /* Recall */,
 				G10000000000000000000025 /* Social */,
 				G10000000000000000000027 /* Settings */,
 				G10000000000000000000029 /* Device */,
-				G1000000000000000000002A /* Report */,
 			);
 			path = Services;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000021 /* Feed */ = {
+		G1000000000000000000002A /* Craft */ = {
 			isa = PBXGroup;
 			children = (
-				B100000000000000000000E0 /* FeedServiceProtocol.swift */,
-				B100000000000000000000E1 /* APIFeedService.swift */,
-				B100000000000000000000E2 /* MockFeedService.swift */,
-				B100000000000000000000E3 /* PhotoProcessor.swift */,
-				B100000000000000000000E4 /* SightUploader.swift */,
-				B100000000000000000000E6 /* FeedPromiseNotifier.swift */,
-				B100000000000000000000E7 /* FeedDraftFixtures.swift */,
+				B10000000000000000000C7B /* CraftServiceProtocol.swift */,
+				B10000000000000000000C7C /* APICraftService.swift */,
+				B10000000000000000000C7D /* MockCraftService.swift */,
 			);
-			path = Feed;
+			path = Craft;
+			sourceTree = "<group>";
+		};
+		G1000000000000000000002B /* Ask */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000C91 /* AskServiceProtocol.swift */,
+				B10000000000000000000C92 /* APIAskService.swift */,
+				B10000000000000000000C93 /* MockAskService.swift */,
+			);
+			path = Ask;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000021 /* Recall */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000C51 /* RecallService.swift */,
+			);
+			path = Recall;
 			sourceTree = "<group>";
 		};
 		G1000000000000000000001E /* Memory */ = {
@@ -853,11 +959,9 @@
 				B10000000000000000000090 /* ChatMessage.swift */,
 				B1000000000000000000009A /* ChatSendContext.swift */,
 				B1000000000000000000004D /* SessionPatch.swift */,
-				B100000000000000000000DD /* Feed.swift */,
 				B100000000000000000000F0 /* Speech.swift */,
-				B10000000000000000000110 /* Pact.swift */,
 				B10000000000000000000151 /* Social.swift */,
-				B10000000000000000000152 /* ReportCard.swift */,
+				B100000000000000000001C1 /* VisitCard.swift */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -868,15 +972,15 @@
 				G10000000000000000000011 /* DTO */,
 				G10000000000000000000012 /* Mappers */,
 				B1000000000000000000003A /* APIErrorMapper.swift */,
+				B10000000000000000000C75 /* V3InvalidInputMapping.swift */,
 				B1000000000000000000003B /* APIEndpoint.swift */,
+				B10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift */,
 				B1000000000000000000003C /* APIClientProtocol.swift */,
 				B1000000000000000000003D /* APIClient.swift */,
 				B1000000000000000000003E /* MockAPIClient.swift */,
 				B100000000000000000000B7 /* P11MemoryContractManifest.swift */,
-				B100000000000000000000D3 /* P12FeedContractManifest.swift */,
 				B100000000000000000000EA /* P13GrowthContractManifest.swift */,
 				B100000000000000000000EC /* P14SpeechContractManifest.swift */,
-				B100000000000000000000F9 /* P15PactContractManifest.swift */,
 				B10000000000000000000150 /* P16P20ContractManifest.swift */,
 			);
 			path = API;
@@ -911,10 +1015,8 @@
 				B10000000000000000000059 /* MockAgreementGateService.swift */,
 				B10000000000000000000063 /* OnboardingChatServiceProtocol.swift */,
 				B10000000000000000000064 /* MockOnboardingChatService.swift */,
-				B10000000000000000000072 /* APIOnboardingChatService.swift */,
 				B1000000000000000000006A /* OnboardingCompleteServiceProtocol.swift */,
 				B1000000000000000000006B /* MockOnboardingCompleteService.swift */,
-				B10000000000000000000073 /* APIOnboardingCompleteService.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -928,14 +1030,14 @@
 				B10000000000000000000094 /* MessagesDTO.swift */,
 				B100000000000000000000AF /* ExtractDTO.swift */,
 				B100000000000000000000C5 /* MemoryDTO.swift */,
-				B100000000000000000000DE /* FeedDTO.swift */,
 				B100000000000000000000EE /* SpeechDTO.swift */,
-				B10000000000000000000111 /* PactDTO.swift */,
 				B10000000000000000000153 /* SocialDTO.swift */,
 				B10000000000000000000154 /* DeviceDTO.swift */,
 				B10000000000000000000155 /* SettingsDTO.swift */,
-				B10000000000000000000156 /* ReportDTO.swift */,
+				B100000000000000000001C2 /* VisitCardDTO.swift */,
 				B10000000000000000000075 /* OnboardingCompleteDTO.swift */,
+				B10000000000000000000C70 /* CraftDTO.swift */,
+				B10000000000000000000C71 /* AskDTO.swift */,
 			);
 			path = DTO;
 			sourceTree = "<group>";
@@ -950,11 +1052,11 @@
 				B10000000000000000000095 /* MessagesMapper.swift */,
 				B100000000000000000000B0 /* ExtractMapper.swift */,
 				B100000000000000000000C6 /* MemoryMapper.swift */,
-				B100000000000000000000DF /* FeedMapper.swift */,
 				B100000000000000000000EF /* SpeechMapper.swift */,
-				B10000000000000000000112 /* PactMapper.swift */,
 				B10000000000000000000157 /* SocialMapper.swift */,
-				B10000000000000000000158 /* ReportMapper.swift */,
+				B100000000000000000001C3 /* VisitCardMapper.swift */,
+				B10000000000000000000C7E /* CraftMapper.swift */,
+				B10000000000000000000C94 /* AskMapper.swift */,
 				B10000000000000000000159 /* DeviceMapper.swift */,
 				B10000000000000000000077 /* OnboardingCompleteMapper.swift */,
 			);
@@ -968,7 +1070,6 @@
 				B10000000000000000000086 /* RoomHotspotRules.swift */,
 				B100000000000000000000B9 /* RoomMoreMenuRules.swift */,
 				B1000000000000000000008B /* RoomRefreshRules.swift */,
-				B1000000000000000000008E /* RoomSpiritMotionRules.swift */,
 				B10000000000000000000092 /* ChatHistoryRules.swift */,
 				B1000000000000000000009C /* ChatOutboundRules.swift */,
 				B100000000000000000000A1 /* ChatTimelineRules.swift */,
@@ -976,13 +1077,18 @@
 				B100000000000000000000C7 /* MemoryCacheRules.swift */,
 				B100000000000000000000C8 /* MemoryCitationRules.swift */,
 				B100000000000000000000C9 /* MemoryMutationRules.swift */,
-				B100000000000000000000D5 /* FeedPresentationRules.swift */,
+				B10000000000000000000C7F /* CraftPresentationRules.swift */,
+				B10000000000000000000C82 /* TeachSkillWriteRules.swift */,
+				B10000000000000000000C89 /* CraftSelfTestRules.swift */,
+				B10000000000000000000C95 /* AskQuestionRules.swift */,
+				B10000000000000000000CA7 /* AskSpiritPublicID.swift */,
+				B10000000000000000000C9A /* AskPresentationRules.swift */,
+				B10000000000000000000C85 /* V3ClientMutationRetry.swift */,
+				B10000000000000000000C76 /* V3WriteMutationRules.swift */,
+				B10000000000000000000C78 /* V3SpiritGateRules.swift */,
 				B100000000000000000000F4 /* VoiceRules.swift */,
-				B10000000000000000000100 /* PactPresentationRules.swift */,
-				B10000000000000000000113 /* PactCacheRules.swift */,
 				B10000000000000000000130 /* SocialPresentationRules.swift */,
 				B10000000000000000000140 /* SettingsPresentationRules.swift */,
-				B10000000000000000000164 /* ReportPresentationRules.swift */,
 			);
 			path = Rules;
 			sourceTree = "<group>";
@@ -1032,6 +1138,7 @@
 				B100000000000000000000A6 /* ChatTypingIndicatorView.swift */,
 				B100000000000000000000A7 /* ChatComposerBar.swift */,
 				B100000000000000000000F8 /* ChatVoiceRecordingHUD.swift */,
+				B100000000000000000001A0 /* ChatSpiritSpeechBar.swift */,
 				B100000000000000000000A8 /* ChatEmptyStateView.swift */,
 			);
 			path = Components;
@@ -1045,56 +1152,12 @@
 				G10000000000000000000017 /* Room */,
 				G1000000000000000000001A /* Chat */,
 				G1000000000000000000001C /* Memory */,
-				G1000000000000000000001F /* Feed */,
-				G10000000000000000000022 /* Pact */,
 				G10000000000000000000024 /* Social */,
 				G10000000000000000000026 /* Settings */,
-				G10000000000000000000028 /* Report */,
+				G10000000000000000000C60 /* Craft */,
+				G10000000000000000000C61 /* Ask */,
 			);
 			path = Features;
-			sourceTree = "<group>";
-		};
-		G1000000000000000000001F /* Feed */ = {
-			isa = PBXGroup;
-			children = (
-				B100000000000000000000D9 /* FeedHostView.swift */,
-				B100000000000000000000D8 /* FeedView.swift */,
-				B100000000000000000000D6 /* FeedLayout.swift */,
-				B100000000000000000000D7 /* FeedViewModel.swift */,
-				G10000000000000000000020 /* Components */,
-			);
-			path = Feed;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000020 /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				B100000000000000000000DA /* FeedLocationSheet.swift */,
-			);
-			path = Components;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000022 /* Pact */ = {
-			isa = PBXGroup;
-			children = (
-				B10000000000000000000104 /* PactHostView.swift */,
-				B10000000000000000000105 /* PactView.swift */,
-				B10000000000000000000102 /* PactLayout.swift */,
-				B10000000000000000000103 /* PactViewModel.swift */,
-			);
-			path = Pact;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000023 /* Pact */ = {
-			isa = PBXGroup;
-			children = (
-				B10000000000000000000101 /* PactDraftFixtures.swift */,
-				B10000000000000000000114 /* PactServiceProtocol.swift */,
-				B10000000000000000000115 /* APIPactService.swift */,
-				B10000000000000000000116 /* MockPactService.swift */,
-				B10000000000000000000117 /* PactContractFixtures.swift */,
-			);
-			path = Pact;
 			sourceTree = "<group>";
 		};
 		G10000000000000000000024 /* Social */ = {
@@ -1102,6 +1165,8 @@
 			children = (
 				B10000000000000000000134 /* SocialHostView.swift */,
 				B10000000000000000000135 /* SocialView.swift */,
+				B100000000000000000001B2 /* LetterCardView.swift */,
+				B100000000000000000001B3 /* ReplyCardView.swift */,
 				B10000000000000000000132 /* SocialLayout.swift */,
 				B10000000000000000000133 /* SocialViewModel.swift */,
 			);
@@ -1113,8 +1178,76 @@
 			children = (
 				B10000000000000000000131 /* SocialDraftFixtures.swift */,
 				B10000000000000000000160 /* SocialService.swift */,
+				B100000000000000000001C4 /* VisitCardService.swift */,
 			);
 			path = Social;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000C61 /* Ask */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000C58 /* AskHostView.swift */,
+				B10000000000000000000C59 /* AskView.swift */,
+				B10000000000000000000C9B /* AskViewModel.swift */,
+				B10000000000000000000C5A /* AskPresentation.swift */,
+				B10000000000000000000C5E /* AskQuestionView.swift */,
+				B10000000000000000000C5F /* AskMatchingView.swift */,
+				B10000000000000000000C62 /* AskMatchingPresentation.swift */,
+				B10000000000000000000C96 /* AskMatchingViewModel.swift */,
+				B10000000000000000000C97 /* AskMatchingHostView.swift */,
+				B10000000000000000000C98 /* AskUnmatchedView.swift */,
+				B10000000000000000000C63 /* AskReviewView.swift */,
+				B10000000000000000000CA4 /* AskReviewViewModel.swift */,
+				B10000000000000000000CA5 /* AskReviewHostView.swift */,
+				B10000000000000000000C64 /* AskReviewPresentation.swift */,
+				B10000000000000000000C66 /* AskAnswerView.swift */,
+				B10000000000000000000C9F /* AskAnswerViewModel.swift */,
+				B10000000000000000000CA0 /* AskAnswerHostView.swift */,
+				B10000000000000000000C67 /* AskAnswerPresentation.swift */,
+				B10000000000000000000C68 /* AskAllQuestionsView.swift */,
+				B10000000000000000000C9C /* AskAllQuestionsViewModel.swift */,
+				B10000000000000000000C9D /* AskAllQuestionsHostView.swift */,
+				B10000000000000000000C69 /* AskHistoryPresentation.swift */,
+				B10000000000000000000C6A /* AskQuestionDetailView.swift */,
+				B10000000000000000000CA1 /* AskQuestionDetailViewModel.swift */,
+				B10000000000000000000CA2 /* AskQuestionDetailHostView.swift */,
+				B10000000000000000000C6B /* AskQuestionDetailPresentation.swift */,
+				B10000000000000000000C6C /* AskSpiritDetailView.swift */,
+				B10000000000000000000CA8 /* AskSpiritDetailViewModel.swift */,
+				B10000000000000000000CA9 /* AskSpiritDetailHostView.swift */,
+				B10000000000000000000C6D /* AskSpiritDetailPresentation.swift */,
+			);
+			path = Ask;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000C60 /* Craft */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000C55 /* CraftHostView.swift */,
+				B10000000000000000000C56 /* CraftView.swift */,
+				B10000000000000000000C80 /* CraftViewModel.swift */,
+				B10000000000000000000C57 /* CraftPresentation.swift */,
+				B10000000000000000000C5B /* TeachSkillView.swift */,
+				B10000000000000000000CAB /* CraftMultilineTextField.swift */,
+				B10000000000000000000CAE /* CraftEmptyTeachSection.swift */,
+				B10000000000000000000CAF /* CraftSpiritPortraitView.swift */,
+				B10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift */,
+				B10000000000000000000CB1 /* CraftTeachPrimaryButton.swift */,
+				B10000000000000000000C83 /* TeachSkillViewModel.swift */,
+				B10000000000000000000C5C /* TeachSkillPresentation.swift */,
+				B10000000000000000000C5D /* CraftSkillDetailView.swift */,
+				B10000000000000000000C86 /* CraftSkillDetailViewModel.swift */,
+				B10000000000000000000C87 /* CraftSkillDetailHostView.swift */,
+				B10000000000000000000C6E /* CraftSelfTestView.swift */,
+				B10000000000000000000C6F /* CraftSelfTestPresentation.swift */,
+				B10000000000000000000C8A /* CraftSelfTestMockReplies.swift */,
+				B10000000000000000000C8B /* CraftSelfTestViewModel.swift */,
+				B10000000000000000000C8C /* CraftSelfTestHostView.swift */,
+				B10000000000000000000C65 /* CraftRedeemView.swift */,
+				B10000000000000000000C8E /* CraftRedeemViewModel.swift */,
+				B10000000000000000000C8F /* CraftRedeemHostView.swift */,
+			);
+			path = Craft;
 			sourceTree = "<group>";
 		};
 		G10000000000000000000026 /* Settings */ = {
@@ -1137,30 +1270,11 @@
 			path = Settings;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000028 /* Report */ = {
-			isa = PBXGroup;
-			children = (
-				B10000000000000000000166 /* ReportHostView.swift */,
-				B10000000000000000000167 /* ReportView.swift */,
-				B10000000000000000000165 /* ReportViewModel.swift */,
-			);
-			path = Report;
-			sourceTree = "<group>";
-		};
 		G10000000000000000000029 /* Device */ = {
 			isa = PBXGroup;
 			children = (
-				B10000000000000000000161 /* DeviceService.swift */,
 			);
 			path = Device;
-			sourceTree = "<group>";
-		};
-		G1000000000000000000002A /* Report */ = {
-			isa = PBXGroup;
-			children = (
-				B10000000000000000000162 /* ReportService.swift */,
-			);
-			path = Report;
 			sourceTree = "<group>";
 		};
 		G1000000000000000000001C /* Memory */ = {
@@ -1202,11 +1316,10 @@
 			children = (
 				B10000000000000000000081 /* RoomDockView.swift */,
 				B10000000000000000000083 /* RoomHomeEnvironmentView.swift */,
+				B1000000000000000000008F /* RoomAwayEnvironmentView.swift */,
 				B10000000000000000000084 /* RoomSpiritEntityView.swift */,
 				B10000000000000000000085 /* RoomMoreMenuSheet.swift */,
 				B10000000000000000000088 /* RoomPaperNoteSheet.swift */,
-				B10000000000000000000089 /* RoomMarkOriginSheet.swift */,
-				B1000000000000000000008A /* RoomSightMemorySheet.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -1230,7 +1343,6 @@
 				B10000000000000000000060 /* EggSelectionView.swift */,
 				B10000000000000000000065 /* IncubatingEggView.swift */,
 				B10000000000000000000066 /* OnboardingMessageBubble.swift */,
-				B10000000000000000000067 /* OnboardingConversationView.swift */,
 				B1000000000000000000006C /* HatchTransitionOverlay.swift */,
 			);
 			path = Hatch;
@@ -1244,10 +1356,8 @@
 				B10000000000000000000069 /* OnboardingConversationCodec.swift */,
 				B100000000000000000000B5 /* ExtractClientIDStore.swift */,
 				B100000000000000000000CB /* MemoryClientIDStore.swift */,
-				B100000000000000000000E5 /* FeedClientIDStore.swift */,
-				B10000000000000000000118 /* PactClientIDStore.swift */,
+				B10000000000000000000C74 /* V3ClientIDStore.swift */,
 				B10000000000000000000169 /* P16P20ClientIDStore.swift */,
-				B10000000000000000000119 /* PactAnswerQueueStore.swift */,
 				B100000000000000000000CA /* MemoryCodec.swift */,
 				B10000000000000000000091 /* MessageCodec.swift */,
 				B1000000000000000000009B /* ChatSendPayloadCodec.swift */,
@@ -1356,6 +1466,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000008 /* Localizable.xcstrings in Resources */,
+				A100000000000000000001FF /* Assets.xcassets in Resources */,
+				A10000000000000000000200 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1380,7 +1492,9 @@
 				A10000000000000000000079 /* KelinLog.swift in Sources */,
 				A10000000000000000000006 /* Loadable.swift in Sources */,
 				A10000000000000000000007 /* ErrorCopy.swift in Sources */,
+				A10000000000000000000CB2 /* NavigationSwipeBack.swift in Sources */,
 				A10000000000000000000009 /* AppConfig.swift in Sources */,
+				A10000000000000000000C54 /* APIServerPreference.swift in Sources */,
 				A1000000000000000000000A /* KelinStatusCard.swift in Sources */,
 				A10000000000000000000024 /* KelinLoadingDots.swift in Sources */,
 				A10000000000000000000025 /* KelinButtonStyles.swift in Sources */,
@@ -1394,14 +1508,14 @@
 				A1000000000000000000006C /* SupabaseAuthService.swift in Sources */,
 				A1000000000000000000006D /* APIBootstrapService.swift in Sources */,
 				A1000000000000000000006E /* APIHatchService.swift in Sources */,
-				A1000000000000000000006F /* APIOnboardingChatService.swift in Sources */,
-				A10000000000000000000070 /* APIOnboardingCompleteService.swift in Sources */,
 				A10000000000000000000071 /* ChatDTO.swift in Sources */,
 				A10000000000000000000072 /* OnboardingCompleteDTO.swift in Sources */,
 				A10000000000000000000073 /* ChatMapper.swift in Sources */,
 				A10000000000000000000074 /* OnboardingCompleteMapper.swift in Sources */,
 				A10000000000000000000015 /* AppPhase.swift in Sources */,
 				A10000000000000000000016 /* AppState.swift in Sources */,
+				A10000000000000000000C52 /* SpiritSession.swift in Sources */,
+				A10000000000000000000C53 /* PreRoomFlow.swift in Sources */,
 				A10000000000000000000044 /* SessionStore.swift in Sources */,
 				A10000000000000000000017 /* LaunchGateView.swift in Sources */,
 				A1000000000000000000001A /* PersistenceEnums.swift in Sources */,
@@ -1453,7 +1567,6 @@
 				A10000000000000000000062 /* MockOnboardingChatService.swift in Sources */,
 				A10000000000000000000063 /* IncubatingEggView.swift in Sources */,
 				A10000000000000000000064 /* OnboardingMessageBubble.swift in Sources */,
-				A10000000000000000000065 /* OnboardingConversationView.swift in Sources */,
 				A10000000000000000000067 /* OnboardingConversationCodec.swift in Sources */,
 				A10000000000000000000068 /* OnboardingCompleteServiceProtocol.swift in Sources */,
 				A10000000000000000000069 /* MockOnboardingCompleteService.swift in Sources */,
@@ -1462,18 +1575,16 @@
 				A1000000000000000000007C /* RoomRules.swift in Sources */,
 				A10000000000000000000086 /* RoomHotspotRules.swift in Sources */,
 				A1000000000000000000008B /* RoomRefreshRules.swift in Sources */,
-				A1000000000000000000008E /* RoomSpiritMotionRules.swift in Sources */,
 				A1000000000000000000007E /* RoomView.swift in Sources */,
 				A1000000000000000000008C /* RoomHostView.swift in Sources */,
 				A1000000000000000000007F /* RoomViewModel.swift in Sources */,
 				A10000000000000000000080 /* RoomSceneStack.swift in Sources */,
 				A10000000000000000000081 /* RoomDockView.swift in Sources */,
 				A10000000000000000000083 /* RoomHomeEnvironmentView.swift in Sources */,
+				A1000000000000000000008F /* RoomAwayEnvironmentView.swift in Sources */,
 				A10000000000000000000084 /* RoomSpiritEntityView.swift in Sources */,
 				A10000000000000000000085 /* RoomMoreMenuSheet.swift in Sources */,
 				A10000000000000000000088 /* RoomPaperNoteSheet.swift in Sources */,
-				A10000000000000000000089 /* RoomMarkOriginSheet.swift in Sources */,
-				A1000000000000000000008A /* RoomSightMemorySheet.swift in Sources */,
 				A10000000000000000000090 /* ChatMessage.swift in Sources */,
 				A10000000000000000000091 /* MessageCodec.swift in Sources */,
 				A10000000000000000000092 /* ChatHistoryRules.swift in Sources */,
@@ -1507,6 +1618,7 @@
 				A100000000000000000000A6 /* ChatTypingIndicatorView.swift in Sources */,
 				A100000000000000000000A7 /* ChatComposerBar.swift in Sources */,
 				A100000000000000000000F8 /* ChatVoiceRecordingHUD.swift in Sources */,
+				A100000000000000000001A0 /* ChatSpiritSpeechBar.swift in Sources */,
 				A100000000000000000000A8 /* ChatEmptyStateView.swift in Sources */,
 				A100000000000000000000A9 /* ChatLayout.swift in Sources */,
 				A100000000000000000000B7 /* P11MemoryContractManifest.swift in Sources */,
@@ -1521,59 +1633,107 @@
 				A100000000000000000000C2 /* MemoryDetailSheet.swift in Sources */,
 				A100000000000000000000C5 /* MemoryDTO.swift in Sources */,
 				A100000000000000000000C6 /* MemoryMapper.swift in Sources */,
+				A10000000000000000000C7E /* CraftMapper.swift in Sources */,
+				A10000000000000000000C94 /* AskMapper.swift in Sources */,
 				A100000000000000000000C7 /* MemoryCacheRules.swift in Sources */,
 				A100000000000000000000C8 /* MemoryCitationRules.swift in Sources */,
 				A100000000000000000000C9 /* MemoryMutationRules.swift in Sources */,
+				A10000000000000000000C7F /* CraftPresentationRules.swift in Sources */,
+				A10000000000000000000C82 /* TeachSkillWriteRules.swift in Sources */,
+				A10000000000000000000C89 /* CraftSelfTestRules.swift in Sources */,
+				A10000000000000000000C95 /* AskQuestionRules.swift in Sources */,
+				A10000000000000000000CA7 /* AskSpiritPublicID.swift in Sources */,
+				A10000000000000000000C9A /* AskPresentationRules.swift in Sources */,
+				A10000000000000000000C85 /* V3ClientMutationRetry.swift in Sources */,
 				A100000000000000000000CA /* MemoryCodec.swift in Sources */,
 				A100000000000000000000CB /* MemoryClientIDStore.swift in Sources */,
 				A100000000000000000000CC /* MemoryServiceProtocol.swift in Sources */,
 				A100000000000000000000CD /* APIMemoryService.swift in Sources */,
+				A10000000000000000000C7B /* CraftServiceProtocol.swift in Sources */,
+				A10000000000000000000C7C /* APICraftService.swift in Sources */,
+				A10000000000000000000C91 /* AskServiceProtocol.swift in Sources */,
+				A10000000000000000000C92 /* APIAskService.swift in Sources */,
+				A10000000000000000000C93 /* MockAskService.swift in Sources */,
+				A10000000000000000000C7D /* MockCraftService.swift in Sources */,
 				A100000000000000000000CE /* MockMemoryService.swift in Sources */,
 				A100000000000000000000CF /* MemoryDraftFixtures.swift in Sources */,
-				A100000000000000000000D3 /* P12FeedContractManifest.swift in Sources */,
-				A100000000000000000000D5 /* FeedPresentationRules.swift in Sources */,
-				A100000000000000000000D6 /* FeedLayout.swift in Sources */,
-				A100000000000000000000D7 /* FeedViewModel.swift in Sources */,
-				A100000000000000000000D8 /* FeedView.swift in Sources */,
-				A100000000000000000000D9 /* FeedHostView.swift in Sources */,
-				A100000000000000000000DA /* FeedLocationSheet.swift in Sources */,
-				A100000000000000000000DD /* Feed.swift in Sources */,
-				A100000000000000000000DE /* FeedDTO.swift in Sources */,
-				A100000000000000000000DF /* FeedMapper.swift in Sources */,
-				A100000000000000000000E0 /* FeedServiceProtocol.swift in Sources */,
-				A100000000000000000000E1 /* APIFeedService.swift in Sources */,
-				A100000000000000000000E2 /* MockFeedService.swift in Sources */,
-				A100000000000000000000E3 /* PhotoProcessor.swift in Sources */,
-				A100000000000000000000E4 /* SightUploader.swift in Sources */,
-				A100000000000000000000E5 /* FeedClientIDStore.swift in Sources */,
-				A100000000000000000000E6 /* FeedPromiseNotifier.swift in Sources */,
-				A100000000000000000000E7 /* FeedDraftFixtures.swift in Sources */,
 				A100000000000000000000EA /* P13GrowthContractManifest.swift in Sources */,
 				A100000000000000000000EC /* P14SpeechContractManifest.swift in Sources */,
-				A100000000000000000000F9 /* P15PactContractManifest.swift in Sources */,
-				A10000000000000000000100 /* PactPresentationRules.swift in Sources */,
-				A10000000000000000000101 /* PactDraftFixtures.swift in Sources */,
-				A10000000000000000000102 /* PactLayout.swift in Sources */,
-				A10000000000000000000103 /* PactViewModel.swift in Sources */,
-				A10000000000000000000104 /* PactHostView.swift in Sources */,
-				A10000000000000000000105 /* PactView.swift in Sources */,
-				A10000000000000000000110 /* Pact.swift in Sources */,
-				A10000000000000000000111 /* PactDTO.swift in Sources */,
-				A10000000000000000000112 /* PactMapper.swift in Sources */,
-				A10000000000000000000113 /* PactCacheRules.swift in Sources */,
-				A10000000000000000000114 /* PactServiceProtocol.swift in Sources */,
-				A10000000000000000000115 /* APIPactService.swift in Sources */,
-				A10000000000000000000116 /* MockPactService.swift in Sources */,
-				A10000000000000000000117 /* PactContractFixtures.swift in Sources */,
-				A10000000000000000000118 /* PactClientIDStore.swift in Sources */,
 				A10000000000000000000169 /* P16P20ClientIDStore.swift in Sources */,
-				A10000000000000000000119 /* PactAnswerQueueStore.swift in Sources */,
+				A10000000000000000000C51 /* RecallService.swift in Sources */,
 				A10000000000000000000130 /* SocialPresentationRules.swift in Sources */,
 				A10000000000000000000131 /* SocialDraftFixtures.swift in Sources */,
 				A10000000000000000000132 /* SocialLayout.swift in Sources */,
 				A10000000000000000000133 /* SocialViewModel.swift in Sources */,
 				A10000000000000000000134 /* SocialHostView.swift in Sources */,
+				A10000000000000000000C55 /* CraftHostView.swift in Sources */,
+				A10000000000000000000C56 /* CraftView.swift in Sources */,
+				A10000000000000000000C80 /* CraftViewModel.swift in Sources */,
+				A10000000000000000000C57 /* CraftPresentation.swift in Sources */,
+				A10000000000000000000C58 /* AskHostView.swift in Sources */,
+				A10000000000000000000C59 /* AskView.swift in Sources */,
+				A10000000000000000000C9B /* AskViewModel.swift in Sources */,
+				A10000000000000000000C5A /* AskPresentation.swift in Sources */,
+				A10000000000000000000C5B /* TeachSkillView.swift in Sources */,
+				A10000000000000000000CAB /* CraftMultilineTextField.swift in Sources */,
+				A10000000000000000000CAE /* CraftEmptyTeachSection.swift in Sources */,
+				A10000000000000000000CAF /* CraftSpiritPortraitView.swift in Sources */,
+				A10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift in Sources */,
+				A10000000000000000000CB1 /* CraftTeachPrimaryButton.swift in Sources */,
+				A10000000000000000000C83 /* TeachSkillViewModel.swift in Sources */,
+				A10000000000000000000C5C /* TeachSkillPresentation.swift in Sources */,
+				A10000000000000000000C5D /* CraftSkillDetailView.swift in Sources */,
+				A10000000000000000000C86 /* CraftSkillDetailViewModel.swift in Sources */,
+				A10000000000000000000C87 /* CraftSkillDetailHostView.swift in Sources */,
+				A10000000000000000000C5E /* AskQuestionView.swift in Sources */,
+				A10000000000000000000C5F /* AskMatchingView.swift in Sources */,
+				A10000000000000000000C96 /* AskMatchingViewModel.swift in Sources */,
+				A10000000000000000000C97 /* AskMatchingHostView.swift in Sources */,
+				A10000000000000000000C98 /* AskUnmatchedView.swift in Sources */,
+				A10000000000000000000C62 /* AskMatchingPresentation.swift in Sources */,
+				A10000000000000000000C63 /* AskReviewView.swift in Sources */,
+				A10000000000000000000CA4 /* AskReviewViewModel.swift in Sources */,
+				A10000000000000000000CA5 /* AskReviewHostView.swift in Sources */,
+				A10000000000000000000C64 /* AskReviewPresentation.swift in Sources */,
+				A10000000000000000000C65 /* CraftRedeemView.swift in Sources */,
+				A10000000000000000000C8E /* CraftRedeemViewModel.swift in Sources */,
+				A10000000000000000000C8F /* CraftRedeemHostView.swift in Sources */,
+				A10000000000000000000C66 /* AskAnswerView.swift in Sources */,
+				A10000000000000000000C9F /* AskAnswerViewModel.swift in Sources */,
+				A10000000000000000000CA0 /* AskAnswerHostView.swift in Sources */,
+				A10000000000000000000C67 /* AskAnswerPresentation.swift in Sources */,
+				A10000000000000000000C68 /* AskAllQuestionsView.swift in Sources */,
+				A10000000000000000000C9C /* AskAllQuestionsViewModel.swift in Sources */,
+				A10000000000000000000C9D /* AskAllQuestionsHostView.swift in Sources */,
+				A10000000000000000000C69 /* AskHistoryPresentation.swift in Sources */,
+				A10000000000000000000C6A /* AskQuestionDetailView.swift in Sources */,
+				A10000000000000000000CA1 /* AskQuestionDetailViewModel.swift in Sources */,
+				A10000000000000000000CA2 /* AskQuestionDetailHostView.swift in Sources */,
+				A10000000000000000000C6B /* AskQuestionDetailPresentation.swift in Sources */,
+				A10000000000000000000C6C /* AskSpiritDetailView.swift in Sources */,
+				A10000000000000000000CA8 /* AskSpiritDetailViewModel.swift in Sources */,
+				A10000000000000000000CA9 /* AskSpiritDetailHostView.swift in Sources */,
+				A10000000000000000000C6D /* AskSpiritDetailPresentation.swift in Sources */,
+				A10000000000000000000C6E /* CraftSelfTestView.swift in Sources */,
+				A10000000000000000000C6F /* CraftSelfTestPresentation.swift in Sources */,
+				A10000000000000000000C8A /* CraftSelfTestMockReplies.swift in Sources */,
+				A10000000000000000000C8B /* CraftSelfTestViewModel.swift in Sources */,
+				A10000000000000000000C8C /* CraftSelfTestHostView.swift in Sources */,
+				A10000000000000000000C70 /* CraftDTO.swift in Sources */,
+				A10000000000000000000C71 /* AskDTO.swift in Sources */,
+				A10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift in Sources */,
+				A10000000000000000000C74 /* V3ClientIDStore.swift in Sources */,
+				A10000000000000000000C75 /* V3InvalidInputMapping.swift in Sources */,
+				A10000000000000000000C76 /* V3WriteMutationRules.swift in Sources */,
+				A10000000000000000000C78 /* V3SpiritGateRules.swift in Sources */,
+				A10000000000000000000C79 /* V3SpiritRequiredView.swift in Sources */,
 				A10000000000000000000135 /* SocialView.swift in Sources */,
+				A100000000000000000001B2 /* LetterCardView.swift in Sources */,
+				A100000000000000000001B3 /* ReplyCardView.swift in Sources */,
+				A100000000000000000001C1 /* VisitCard.swift in Sources */,
+				A100000000000000000001C2 /* VisitCardDTO.swift in Sources */,
+				A100000000000000000001C3 /* VisitCardMapper.swift in Sources */,
+				A100000000000000000001C4 /* VisitCardService.swift in Sources */,
 				A10000000000000000000140 /* SettingsPresentationRules.swift in Sources */,
 				A10000000000000000000141 /* SettingsDraftFixtures.swift in Sources */,
 				A10000000000000000000142 /* SettingsLayout.swift in Sources */,
@@ -1582,22 +1742,13 @@
 				A10000000000000000000145 /* SettingsView.swift in Sources */,
 				A10000000000000000000150 /* P16P20ContractManifest.swift in Sources */,
 				A10000000000000000000151 /* Social.swift in Sources */,
-				A10000000000000000000152 /* ReportCard.swift in Sources */,
 				A10000000000000000000153 /* SocialDTO.swift in Sources */,
 				A10000000000000000000154 /* DeviceDTO.swift in Sources */,
 				A10000000000000000000155 /* SettingsDTO.swift in Sources */,
-				A10000000000000000000156 /* ReportDTO.swift in Sources */,
 				A10000000000000000000157 /* SocialMapper.swift in Sources */,
-				A10000000000000000000158 /* ReportMapper.swift in Sources */,
 				A10000000000000000000159 /* DeviceMapper.swift in Sources */,
 				A10000000000000000000160 /* SocialService.swift in Sources */,
-				A10000000000000000000161 /* DeviceService.swift in Sources */,
-				A10000000000000000000162 /* ReportService.swift in Sources */,
 				A10000000000000000000163 /* SettingsService.swift in Sources */,
-				A10000000000000000000164 /* ReportPresentationRules.swift in Sources */,
-				A10000000000000000000165 /* ReportViewModel.swift in Sources */,
-				A10000000000000000000166 /* ReportHostView.swift in Sources */,
-				A10000000000000000000167 /* ReportView.swift in Sources */,
 				A100000000000000000000EE /* SpeechDTO.swift in Sources */,
 				A100000000000000000000EF /* SpeechMapper.swift in Sources */,
 				A100000000000000000000F0 /* Speech.swift in Sources */,
@@ -1641,7 +1792,6 @@
 				A10000000000000000000082 /* RoomLayoutTests.swift in Sources */,
 				A10000000000000000000087 /* RoomHotspotTests.swift in Sources */,
 				A1000000000000000000008D /* RoomRefreshTests.swift in Sources */,
-				A1000000000000000000008F /* RoomSpiritMotionTests.swift in Sources */,
 				A10000000000000000000099 /* ChatHistoryTests.swift in Sources */,
 				A100000000000000000000A0 /* ChatSendQueueTests.swift in Sources */,
 				A100000000000000000000AA /* ChatUILayoutTests.swift in Sources */,
@@ -1652,21 +1802,23 @@
 				A100000000000000000000C3 /* MemoryPresentationTests.swift in Sources */,
 				A100000000000000000000C4 /* MemoryUILayoutTests.swift in Sources */,
 				A100000000000000000000D0 /* MemoryMapperTests.swift in Sources */,
+				A10000000000000000000C73 /* V3CraftAskDTOTests.swift in Sources */,
+				A10000000000000000000C77 /* V3T02Tests.swift in Sources */,
+				A10000000000000000000C7A /* V3T03Tests.swift in Sources */,
+				A10000000000000000000C81 /* V3T04Tests.swift in Sources */,
+				A10000000000000000000C84 /* V3T05Tests.swift in Sources */,
+				A10000000000000000000C88 /* V3T06Tests.swift in Sources */,
+				A10000000000000000000C8D /* V3T07Tests.swift in Sources */,
+				A10000000000000000000C90 /* V3T08Tests.swift in Sources */,
+				A10000000000000000000C99 /* V3T11Tests.swift in Sources */,
+				A10000000000000000000C9E /* V3T12Tests.swift in Sources */,
+				A10000000000000000000CA3 /* V3T13Tests.swift in Sources */,
+				A10000000000000000000CA6 /* V3T14Tests.swift in Sources */,
+				A10000000000000000000CAA /* V3T15Tests.swift in Sources */,
 				A100000000000000000000D1 /* MemoryCacheTests.swift in Sources */,
 				A100000000000000000000D2 /* MemoryMutationTests.swift in Sources */,
-				A100000000000000000000D4 /* P12FeedContractManifestTests.swift in Sources */,
-				A100000000000000000000DB /* FeedPresentationTests.swift in Sources */,
-				A100000000000000000000DC /* FeedUILayoutTests.swift in Sources */,
-				A100000000000000000000E8 /* FeedMapperTests.swift in Sources */,
-				A100000000000000000000E9 /* PhotoProcessorTests.swift in Sources */,
 				A100000000000000000000EB /* P13GrowthContractManifestTests.swift in Sources */,
 				A100000000000000000000ED /* P14SpeechContractManifestTests.swift in Sources */,
-				A100000000000000000000FA /* P15PactContractManifestTests.swift in Sources */,
-				A10000000000000000000107 /* PactPresentationTests.swift in Sources */,
-				A10000000000000000000108 /* PactUILayoutTests.swift in Sources */,
-				A10000000000000000000120 /* PactMapperTests.swift in Sources */,
-				A10000000000000000000121 /* PactCacheTests.swift in Sources */,
-				A10000000000000000000122 /* PactAnswerQueueTests.swift in Sources */,
 				A10000000000000000000136 /* SocialPresentationTests.swift in Sources */,
 				A10000000000000000000137 /* SocialUILayoutTests.swift in Sources */,
 				A10000000000000000000146 /* SettingsPresentationTests.swift in Sources */,
@@ -1802,6 +1954,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = B1000000000000000000006E /* Debug.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
@@ -1814,11 +1967,12 @@
 				INFOPLIST_KEY_API_BASE_URL = "$(API_BASE_URL)";
 				INFOPLIST_KEY_APP_ENV = "$(APP_ENV)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存鉴定图片时需要写入相册。";
 				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
 				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1840,6 +1994,7 @@
 		L10000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
@@ -1850,11 +2005,12 @@
 				INFOPLIST_KEY_API_BASE_URL = "$(API_BASE_URL)";
 				INFOPLIST_KEY_APP_ENV = "$(APP_ENV)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存鉴定图片时需要写入相册。";
 				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
 				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

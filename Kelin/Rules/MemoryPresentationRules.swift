@@ -2,23 +2,20 @@ import Foundation
 
 enum MemoryFilter: String, CaseIterable, Equatable, Sendable {
     case all
-    case relationship
+    case preference
     case knowledge
-    case speech
-    case sight
+    case relationship
 
     var title: String {
         switch self {
         case .all:
             String(localized: "全部")
-        case .relationship:
-            String(localized: "偏好与关系")
+        case .preference:
+            String(localized: "偏好")
         case .knowledge:
             String(localized: "知识")
-        case .speech:
-            String(localized: "口癖")
-        case .sight:
-            String(localized: "见闻")
+        case .relationship:
+            String(localized: "关系")
         }
     }
 }
@@ -69,19 +66,17 @@ struct MemoryDayGroup: Equatable, Sendable, Identifiable {
 }
 
 enum MemoryPresentationRules {
-    static let relationshipTypes: Set<String> = ["preference", "relation", "emotion"]
+    static let listTypes: Set<String> = ["preference", "knowledge", "relationship"]
 
     static func matches(_ memory: MemorySummary, filter: MemoryFilter) -> Bool {
-        guard isListable(memory) else {
+        guard isListable(memory), listTypes.contains(memory.type) else {
             return false
         }
 
         switch filter {
         case .all:
             return true
-        case .relationship:
-            return relationshipTypes.contains(memory.type)
-        case .knowledge, .speech, .sight:
+        case .preference, .knowledge, .relationship:
             return memory.type == filter.rawValue
         }
     }
@@ -173,16 +168,10 @@ enum MemoryPresentationRules {
         switch type {
         case "preference":
             (String(localized: "偏好"), String(localized: "称呼"), "diamond.fill", .cold)
-        case "relation":
-            (String(localized: "关系"), String(localized: "关系"), "person.2.fill", .accent)
-        case "emotion":
-            (String(localized: "心情"), String(localized: "心情"), "heart.fill", .accent)
         case "knowledge":
-            (String(localized: "知识"), String(localized: "共学书架"), "sparkles", .success)
-        case "speech":
-            (String(localized: "口癖"), String(localized: "说话方式"), "text.quote", .accent)
-        case "sight":
-            (String(localized: "见闻"), String(localized: "窗台摆件"), "eye.fill", .warm)
+            (String(localized: "知识"), String(localized: "知识"), "sparkles", .success)
+        case "relationship":
+            (String(localized: "关系"), String(localized: "关系"), "person.2.fill", .warm)
         default:
             (type, String(localized: "痕迹"), "circle.fill", .secondary)
         }

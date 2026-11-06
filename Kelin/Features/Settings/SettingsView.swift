@@ -55,21 +55,6 @@ struct SettingsView: View {
                         )
                         rowDivider()
                         toggleRow(
-                            title: SettingsPresentationRules.notificationTitle(),
-                            isOn: viewModel.effectivePushOn,
-                            set: viewModel.setPushOn
-                        )
-                        rowDivider()
-                        navigationRow(
-                            title: SettingsPresentationRules.dndTitle(),
-                            value: viewModel.dndDisplay
-                        ) {
-                            viewModel.draftDNDStart = SettingsPresentationRules.date(fromHHMM: viewModel.dndStart)
-                            viewModel.draftDNDEnd = SettingsPresentationRules.date(fromHHMM: viewModel.dndEnd)
-                            viewModel.presentedSheet = .dnd
-                        }
-                        rowDivider()
-                        toggleRow(
                             title: SettingsPresentationRules.locationWeatherTitle(),
                             isOn: viewModel.effectiveLocationWeatherOn,
                             set: viewModel.setLocationWeatherOn
@@ -117,6 +102,17 @@ struct SettingsView: View {
                         }
                     }
 
+                    if viewModel.showsServerSwitch {
+                        group(title: SettingsPresentationRules.serverGroupTitle()) {
+                            ForEach(APIServerPreset.allCases, id: \.self) { preset in
+                                serverRow(preset)
+                                if preset != APIServerPreset.allCases.last {
+                                    rowDivider()
+                                }
+                            }
+                        }
+                    }
+
                     group(title: SettingsPresentationRules.aboutGroupTitle()) {
                         navigationRow(title: SettingsPresentationRules.aiDisclosureTitle()) {
                             viewModel.presentedSheet = .aiDisclosure
@@ -161,7 +157,7 @@ struct SettingsView: View {
             Text(viewModel.pendingDanger.map(SettingsPresentationRules.confirmMessage(for:)) ?? "")
         }
         .alert(
-            ErrorCopy.app(.permissionDenied(viewModel.pendingPermission ?? .notifications)).title,
+            ErrorCopy.app(.permissionDenied(viewModel.pendingPermission ?? .location)).title,
             isPresented: $viewModel.showsPermissionHelp
         ) {
             Button(SettingsPresentationRules.laterTitle(), role: .cancel) {}
@@ -169,14 +165,12 @@ struct SettingsView: View {
                 openSystemSettings()
             }
         } message: {
-            Text(ErrorCopy.app(.permissionDenied(viewModel.pendingPermission ?? .notifications)).message)
+            Text(ErrorCopy.app(.permissionDenied(viewModel.pendingPermission ?? .location)).message)
         }
         .sheet(item: $viewModel.presentedSheet) { sheet in
             switch sheet {
             case .rename:
                 renameSheet
-            case .dnd:
-                dndSheet
             case .aiDisclosure:
                 aiDisclosureSheet
             }
@@ -292,6 +286,33 @@ struct SettingsView: View {
         .accessibilityValue(value ?? "")
     }
 
+    private func serverRow(_ preset: APIServerPreset) -> some View {
+        let selected = viewModel.serverPreset == preset
+        return Button {
+            viewModel.selectServer(preset)
+        } label: {
+            HStack {
+                Text(preset.title)
+                    .kelinTypography(KelinTypography.body)
+                Spacer(minLength: 12)
+                Text(preset.endpointLabel)
+                    .font(.system(size: 13, design: .monospaced))
+                    .foregroundStyle(KelinColor.textSecondary)
+                Image(systemName: selected ? "checkmark" : "circle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(selected ? KelinColor.primaryTint : KelinColor.textSecondary.opacity(0.45))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, KelinSpacing.standard)
+            .frame(minHeight: SettingsLayout.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(preset.title)
+        .accessibilityValue(preset.endpointLabel)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private func staticRow(title: String, value: String, monospaced: Bool = false) -> some View {
         HStack {
             Text(title)
@@ -339,45 +360,6 @@ struct SettingsView: View {
                     .accessibilityLabel(SettingsPresentationRules.renameTitle())
 
                 Button(String(localized: "保存"), action: viewModel.commitRename)
-                    .buttonStyle(.kelinPrimary)
-
-                Button(String(localized: "取消")) {
-                    viewModel.presentedSheet = nil
-                }
-                .buttonStyle(.kelinSecondary)
-
-                Spacer()
-            }
-            .padding(KelinSpacing.pageHorizontal)
-            .kelinScreenBackground()
-            .toolbar(.hidden, for: .navigationBar)
-        }
-        .presentationDetents([.medium])
-    }
-
-    private var dndSheet: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: KelinSpacing.section) {
-                Text(SettingsPresentationRules.dndTitle())
-                    .kelinTypography(KelinTypography.pageTitle)
-
-                DatePicker(
-                    String(localized: "开始"),
-                    selection: $viewModel.draftDNDStart,
-                    displayedComponents: .hourAndMinute
-                )
-                .tint(KelinColor.accent)
-                .frame(minHeight: SettingsLayout.rowHeight)
-
-                DatePicker(
-                    String(localized: "结束"),
-                    selection: $viewModel.draftDNDEnd,
-                    displayedComponents: .hourAndMinute
-                )
-                .tint(KelinColor.accent)
-                .frame(minHeight: SettingsLayout.rowHeight)
-
-                Button(String(localized: "保存"), action: viewModel.commitDND)
                     .buttonStyle(.kelinPrimary)
 
                 Button(String(localized: "取消")) {
@@ -454,7 +436,6 @@ extension SettingsSheet: Identifiable {
     var id: String {
         switch self {
         case .rename: "rename"
-        case .dnd: "dnd"
         case .aiDisclosure: "aiDisclosure"
         }
     }

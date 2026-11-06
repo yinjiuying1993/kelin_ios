@@ -138,11 +138,6 @@ struct RoomMoreMenuSheet: View {
                         .foregroundStyle(KelinColor.accent)
                         .lineLimit(1)
                 }
-                Text(model.identityLine)
-                    .font(.system(size: 12))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
         }

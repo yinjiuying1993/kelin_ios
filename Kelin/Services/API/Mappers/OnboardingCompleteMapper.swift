@@ -8,7 +8,7 @@ enum OnboardingCompleteMapper {
 
         return OnboardingCompleteResult(
             onboarding: BootstrapMapper.mapOnboarding(onboardingDTO),
-            room: dto.patch.room.map(BootstrapMapper.mapRoom),
+            room: try BootstrapMapper.mapRoom(dto.patch.room),
             snapshotVersion: dto.patch.snapshotVersion
         )
     }

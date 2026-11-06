@@ -23,10 +23,10 @@ actor APISpeechService: SpeechServiceProtocol {
         allowInProgressRetry: Bool
     ) async throws -> TranscriptResult {
         guard SpeechMapper.isAllowedAudioMIME(clip.mimeType) else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         guard (1...P14SpeechContractManifest.specMaxAudioBytes).contains(clip.data.count) else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         let multipart = SpeechMapper.makeMultipartBody(
@@ -66,7 +66,7 @@ actor APISpeechService: SpeechServiceProtocol {
             )
             return try SpeechMapper.mapSpeechAudio(
                 result.payload,
-                apiBaseURL: apiBaseURL,
+                apiBaseURL: APIServerPreference.baseURL(fallback: apiBaseURL),
                 serverTime: result.serverTime
             )
         } catch AppError.idempotencyInProgress where allowInProgressRetry {

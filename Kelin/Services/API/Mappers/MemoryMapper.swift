@@ -12,9 +12,7 @@ enum MemoryMapper {
     }
 
     static func mapPublic(_ dto: MemoryPublicDTO) throws -> MemorySummary {
-        guard P11MemoryContractManifest.memoryPublicTypeValues.contains(dto.type) else {
-            throw AppError.decoding
-        }
+        try V1PublicContract.requireMemoryType(dto.type)
         guard P11MemoryContractManifest.memoryPublicStatusValues.contains(dto.status) else {
             throw AppError.decoding
         }

@@ -12,9 +12,12 @@ enum ExtractMapper {
 
         return ExtractResult(
             status: status,
-            memories: dto.resource.memories.map(BootstrapMapper.mapMemory),
+            memories: try dto.resource.memories.map(BootstrapMapper.mapMemory),
             patch: try SessionPatchMapper.attachingQuotas(
-                try SessionPatchMapper.map(dto.patch, serverTime: serverTime),
+                try SessionPatchMapper.map(
+                    dto.patch,
+                    serverTime: serverTime
+                ),
                 from: dto.quotas
             )
         )

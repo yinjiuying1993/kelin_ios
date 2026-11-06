@@ -13,7 +13,7 @@ final class EggSelectionTests: XCTestCase {
         let requests = await hatch.recordedRequests()
         XCTAssertEqual(requests.count, 1)
         XCTAssertEqual(requests.first?.egg, .wild)
-        XCTAssertEqual(appState.phase, .needsFirstConversation(step: 1))
+        XCTAssertEqual(appState.phase, .ready)
         XCTAssertEqual(appState.sessionStore.snapshot?.spirit?.egg, .wild)
     }
 
@@ -48,7 +48,7 @@ final class EggSelectionTests: XCTestCase {
         XCTAssertEqual(allRequests.count, 2)
         XCTAssertEqual(allRequests[0].clientID, clientID)
         XCTAssertEqual(allRequests[1].clientID, clientID)
-        XCTAssertEqual(appState.phase, .needsFirstConversation(step: 1))
+        XCTAssertEqual(appState.phase, .ready)
     }
 
     func testConcurrentSubmitIsIgnored() async throws {
@@ -61,6 +61,28 @@ final class EggSelectionTests: XCTestCase {
 
         let requests = await hatch.recordedRequests()
         XCTAssertEqual(requests.count, 1)
+    }
+
+    func testMainPathVisitsChatMemoryFeedAndRecallWithoutFiveSentences() async throws {
+        let hatch = MockHatchService(mode: .success(.warm))
+        let (appState, _) = try await makeAppStateAtEggSelection(hatch: hatch)
+
+        await appState.createSpirit(selectedOption: .warm)
+
+        XCTAssertEqual(appState.phase, .ready)
+        XCTAssertEqual(appState.sessionStore.snapshot?.onboarding.totalSteps, 0)
+        XCTAssertFalse(appState.sessionStore.snapshot?.onboarding.required ?? true)
+        XCTAssertNotEqual(appState.phase, .needsFirstConversation(step: 0))
+
+        let router = AppRouter()
+        router.push(.chat)
+        router.push(.memory)
+        router.push(.feed)
+        XCTAssertEqual(router.path, [.chat, .memory, .feed])
+
+        XCTAssertFalse(ChatPresenceRules.allowsNormalChat(.lost))
+        XCTAssertEqual(LostRecallGuide.foodButton, String(localized: "叫它回来"))
+        XCTAssertFalse(LostRecallGuide.message.contains("五句"))
     }
 
     func testCreateSpiritRequiresPendingConsents() async throws {
@@ -122,7 +144,7 @@ final class EggSelectionTests: XCTestCase {
         let retryRequests = await retryHatch.recordedRequests()
         XCTAssertEqual(retryRequests.count, 1)
         XCTAssertEqual(retryRequests.first?.clientID, persistedID)
-        XCTAssertEqual(relaunch.phase, .needsFirstConversation(step: 1))
+        XCTAssertEqual(relaunch.phase, .ready)
     }
 
     func testCreateSpiritConflictRefreshesBootstrap() async throws {
@@ -134,9 +156,9 @@ final class EggSelectionTests: XCTestCase {
         await appState.createSpirit(selectedOption: .warm)
 
         XCTAssertNil(appState.hatchError)
-        XCTAssertEqual(appState.phase, .needsFirstConversation(step: 4))
+        XCTAssertEqual(appState.phase, .ready)
         XCTAssertNotNil(appState.sessionStore.snapshot?.spirit)
-        XCTAssertEqual(appState.sessionStore.snapshot?.room?.weather, "cloudy")
+        XCTAssertEqual(appState.sessionStore.snapshot?.room?.stageImageKey, "whelp_image")
     }
 
     func testReturnToAgreementRestoresPreviousPhase() async throws {

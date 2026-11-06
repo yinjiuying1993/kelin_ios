@@ -31,10 +31,24 @@ struct ErrorCopy: Equatable, Sendable {
                 message: String(localized: "这次没有及时回应。"),
                 recoveryActionTitle: String(localized: "再试一次")
             )
-        case .invalidInput:
+        case let .invalidInput(craftFieldKey):
+            if let field = craftFieldKey.flatMap(CraftWriteInvalidField.init(apiField:)) {
+                ErrorCopy(
+                    title: String(localized: "内容不太对"),
+                    message: field.localizedValidationHint,
+                    recoveryActionTitle: nil
+                )
+            } else {
+                ErrorCopy(
+                    title: String(localized: "内容不太对"),
+                    message: String(localized: "检查后再试一次。"),
+                    recoveryActionTitle: nil
+                )
+            }
+        case .askClosed:
             ErrorCopy(
-                title: String(localized: "内容不太对"),
-                message: String(localized: "检查后再试一次。"),
+                title: String(localized: "这场问艺已结束"),
+                message: String(localized: "已经评过分，不能再追问。"),
                 recoveryActionTitle: nil
             )
         case .invalidCursor:
@@ -103,12 +117,6 @@ struct ErrorCopy: Equatable, Sendable {
                 message: String(localized: "账号正在删除，不要换一次再提。"),
                 recoveryActionTitle: nil
             )
-        case .reportLineUnavailable:
-            ErrorCopy(
-                title: String(localized: "签名句还没写好"),
-                message: String(localized: "签名句暂时写不了，可稍后再试。"),
-                recoveryActionTitle: String(localized: "再试一次")
-            )
         case .spiritNotLost:
             ErrorCopy(
                 title: String(localized: "现在不用找回"),
@@ -118,19 +126,37 @@ struct ErrorCopy: Equatable, Sendable {
         case .recallSourceInvalid:
             ErrorCopy(
                 title: String(localized: "这次带不回来"),
-                message: String(localized: "换食物找回，或换一条可用见闻。"),
-                recoveryActionTitle: nil
-            )
-        case .sightUploadUnavailable:
-            ErrorCopy(
-                title: String(localized: "见闻还没传上去"),
-                message: String(localized: "服务端给的上传地址这台设备到不了，先用地点见闻，或等存储签发可访问的地址。"),
+                message: String(localized: "这次叫不回来。"),
                 recoveryActionTitle: nil
             )
         case .idempotencyConflict:
             ErrorCopy(
                 title: String(localized: "这次请求对不上"),
                 message: String(localized: "同一操作换了内容，稍后再试。"),
+                recoveryActionTitle: nil
+            )
+        case .cardTextRejected:
+            ErrorCopy(
+                title: String(localized: "这句不能带去"),
+                message: String(localized: "这句不能带去"),
+                recoveryActionTitle: nil
+            )
+        case .cardVoiceRejected:
+            ErrorCopy(
+                title: String(localized: "这段语音不能带去"),
+                message: String(localized: "这段语音不能带去"),
+                recoveryActionTitle: nil
+            )
+        case .cardImageRejected:
+            ErrorCopy(
+                title: String(localized: "这张图不能带去"),
+                message: String(localized: "这张图不能带去"),
+                recoveryActionTitle: nil
+            )
+        case .visitCardClosed:
+            ErrorCopy(
+                title: String(localized: "这张卡不能再改"),
+                message: String(localized: "官方来访不能回，已经回家的行程也不要改。"),
                 recoveryActionTitle: nil
             )
         case .idempotencyInProgress:

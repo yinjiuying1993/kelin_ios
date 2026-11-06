@@ -1,13 +1,26 @@
 import Foundation
 
 @MainActor
+protocol SnapshotVersionReading: AnyObject {
+    var snapshotVersion: Int { get }
+}
+
+@MainActor
 @Observable
-final class SessionStore {
+final class SessionStore: SnapshotVersionReading {
     private(set) var snapshot: BootstrapSnapshot?
     private(set) var needsBootstrapRefresh = false
+    private(set) var memoryClearCount = 0
+    private(set) var unavailableMemoryIDs: Set<UUID> = []
+
+    var snapshotVersion: Int {
+        snapshot?.snapshotVersion ?? 0
+    }
 
     func replace(with snapshot: BootstrapSnapshot) {
         self.snapshot = snapshot
+        let activeIDs = Set(snapshot.latestMemories.filter(MemoryPresentationRules.isListable).map(\.id))
+        unavailableMemoryIDs.subtract(activeIDs)
         needsBootstrapRefresh = false
     }
 
@@ -24,24 +37,31 @@ final class SessionStore {
             )
         }
 
+        let previousMemoryIDs = Set(current.latestMemories.map(\.id))
         snapshot = merge(current: current, patch: patch)
+        recordUnavailableMemories(in: patch, previousMemoryIDs: previousMemoryIDs)
+        if patch.clearsAllMemories {
+            memoryClearCount += 1
+        }
         needsBootstrapRefresh = false
     }
 
-    private func mergeQuotas(current: [QuotaEntry], incoming: [QuotaEntry]?) -> [QuotaEntry] {
-        guard let incoming, !incoming.isEmpty else {
-            return current
+    private func recordUnavailableMemories(in patch: SessionPatch, previousMemoryIDs: Set<UUID>) {
+        if patch.clearsAllMemories {
+            unavailableMemoryIDs.formUnion(previousMemoryIDs)
         }
-
-        var merged = current
-        for entry in incoming {
-            if let index = merged.firstIndex(where: { $0.capability == entry.capability }) {
-                merged[index] = entry
+        unavailableMemoryIDs.formUnion(patch.memoryTombstones.map(\.id))
+        for memory in patch.memoriesUpsert {
+            if MemoryPresentationRules.isListable(memory) {
+                unavailableMemoryIDs.remove(memory.id)
             } else {
-                merged.append(entry)
+                unavailableMemoryIDs.insert(memory.id)
             }
         }
-        return merged
+    }
+
+    private func mergeQuotas(current: [QuotaEntry], incoming: [QuotaEntry]?) -> [QuotaEntry] {
+        incoming ?? current
     }
 
     private func mergeMemories(
@@ -73,35 +93,22 @@ final class SessionStore {
         }
     }
 
-    func replaceReport(_ report: ReportSnapshot) {
-        guard let current = snapshot else { return }
-        snapshot = BootstrapSnapshot(
-            schemaVersion: current.schemaVersion,
-            snapshotVersion: current.snapshotVersion,
-            apiVersion: current.apiVersion,
-            spirit: current.spirit,
-            room: current.room,
-            onboarding: current.onboarding,
-            latestMemories: current.latestMemories,
-            unreadPostcards: current.unreadPostcards,
-            activePact: current.activePact,
-            report: report,
-            quotas: current.quotas,
-            featureFlags: current.featureFlags,
-            serverTime: current.serverTime
-        )
-    }
-
     func clear() {
         snapshot = nil
         needsBootstrapRefresh = false
+        unavailableMemoryIDs = []
+        memoryClearCount = 0
     }
 
     private func merge(current: BootstrapSnapshot, patch: SessionPatch) -> BootstrapSnapshot {
         var updatedSpirit = current.spirit
 
         if let spirit = patch.spirit {
-            updatedSpirit = spirit
+            var next = spirit
+            if patch.preferences == nil, let existing = current.spirit, existing.id == spirit.id {
+                next.preferences = existing.preferences
+            }
+            updatedSpirit = next
         }
 
         if let preferences = patch.preferences, var spirit = updatedSpirit {
@@ -114,7 +121,7 @@ final class SessionStore {
             snapshotVersion: patch.snapshotVersion,
             apiVersion: current.apiVersion,
             spirit: updatedSpirit,
-            room: patch.room ?? current.room,
+            room: roomAfterPatch(current: current.room, patch: patch),
             onboarding: patch.onboarding ?? current.onboarding,
             latestMemories: mergeMemories(
                 current.latestMemories,
@@ -123,11 +130,13 @@ final class SessionStore {
                 clearsAll: patch.clearsAllMemories
             ),
             unreadPostcards: current.unreadPostcards,
-            activePact: patch.pact ?? current.activePact,
-            report: patch.report ?? current.report,
             quotas: mergeQuotas(current: current.quotas, incoming: patch.quotas),
             featureFlags: current.featureFlags,
             serverTime: patch.serverTime ?? current.serverTime
         )
+    }
+
+    private func roomAfterPatch(current: RoomSnapshot?, patch: SessionPatch) -> RoomSnapshot? {
+        patch.room ?? current
     }
 }

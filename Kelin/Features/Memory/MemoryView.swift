@@ -19,6 +19,10 @@ struct MemoryView: View {
                 errorBanner(loadError)
             }
 
+            if let mutationError = viewModel.mutationError {
+                errorBanner(mutationError)
+            }
+
             if viewModel.isEmpty {
                 MemoryEmptyStateView(spiritName: viewModel.spiritName, onTalk: onTalk)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -53,7 +57,7 @@ struct MemoryView: View {
                 Task { await viewModel.submitClearAll() }
             }
         } message: {
-            Text(String(localized: "口癖、偏好、见闻和知识都会消失。"))
+            Text(MemoryMutationRules.clearAllConfirmMessage())
         }
     }
 

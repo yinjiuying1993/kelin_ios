@@ -2,11 +2,8 @@ import Foundation
 
 enum PendingOperationKind: String, Codable, CaseIterable, Sendable {
     case chat
-    case feedFood
-    case feedEmotion
     case memorySeal
     case memoryDelete
-    case pactAnswer
 }
 
 enum PendingOperationState: String, Codable, CaseIterable, Sendable {
@@ -18,18 +15,12 @@ enum PendingOperationState: String, Codable, CaseIterable, Sendable {
 
 enum DraftKind: String, Codable, CaseIterable, Sendable {
     case chat
-    case knowledge
-    case emotion
-    case promise
-    case sight
     case onboardingConversation
     case onboardingStableIDs
     case extractStableIDs
     case memoryStableIDs
-    case feedStableIDs
-    case pactStableIDs
-    case pactAnswerQueue
     case p16p20StableIDs
+    case v3StableIDs
 }
 
 enum CachedMessageSendState: String, Codable, CaseIterable, Sendable {

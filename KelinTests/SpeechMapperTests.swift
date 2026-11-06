@@ -73,6 +73,17 @@ final class SpeechMapperTests: XCTestCase {
         XCTAssertNotEqual(result.playbackURL.host, "kelin.invalid")
     }
 
+    func testObjectPathRewritesLocalhostToAPIHost() {
+        let remote = URL(string: "http://127.0.0.1:8000/object/kelin-tts/tts/owner/msg/default.m4a?exp=1&sig=abc")!
+        let playback = VoiceRules.rewrittenPlaybackURL(
+            remote,
+            apiBaseURL: URL(string: "http://192.168.100.212:8000")!
+        )
+        XCTAssertEqual(playback.host, "192.168.100.212")
+        XCTAssertEqual(playback.port, 8000)
+        XCTAssertEqual(playback.query, "exp=1&sig=abc")
+    }
+
     func testCacheHitKeepsUsedAtOne() throws {
         let envelope = try APIDecoding.makeJSONDecoder().decode(
             APIEnvelope<SynthesizeMutationResultDTO>.self,
@@ -229,6 +240,32 @@ final class VoiceRulesTests: XCTestCase {
         XCTAssertEqual(
             VoiceComposerPresentation.outcome(for: .networkUnavailable),
             .status("连不上，房间还在")
+        )
+    }
+
+    func testPlaybackDurationFormatsWholeSeconds() {
+        XCTAssertEqual(VoiceRules.formattedPlaybackDuration(milliseconds: 4720), "0:04")
+        XCTAssertEqual(VoiceRules.formattedPlaybackDuration(milliseconds: 999), "0:00")
+        XCTAssertEqual(VoiceRules.formattedPlaybackDuration(milliseconds: 1), "0:00")
+    }
+
+    func testTTSQuotaExhaustedOnlyWhenUsedReachesLimit() {
+        let resetAt = Date(timeIntervalSince1970: 1_700_400_000)
+        XCTAssertFalse(VoiceRules.isTTSQuotaExhausted(nil))
+        XCTAssertFalse(
+            VoiceRules.isTTSQuotaExhausted([
+                QuotaEntry(capability: .chat, used: 2, limit: 100, resetAt: resetAt),
+            ])
+        )
+        XCTAssertFalse(
+            VoiceRules.isTTSQuotaExhausted([
+                QuotaEntry(capability: .tts, used: 19, limit: 20, resetAt: resetAt),
+            ])
+        )
+        XCTAssertTrue(
+            VoiceRules.isTTSQuotaExhausted([
+                QuotaEntry(capability: .tts, used: 20, limit: 20, resetAt: resetAt),
+            ])
         )
     }
 }

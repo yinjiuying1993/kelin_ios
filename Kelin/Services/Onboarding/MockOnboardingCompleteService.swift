@@ -63,14 +63,12 @@ actor MockOnboardingCompleteService: OnboardingCompleteServiceProtocol {
         )
     }
 
-    private static func defaultRoom(updatedAt: Date) -> RoomSnapshot {
+    private static func defaultRoom(updatedAt _: Date) -> RoomSnapshot {
         RoomSnapshot(
-            weather: "clear",
-            layers: [RoomLayer(key: "floor", variant: "default")],
-            letter: nil,
-            pendingSightID: nil,
-            unreadFootprintCount: 0,
-            updatedAt: updatedAt
+            stageImageKey: "whelp_image",
+            letterKey: nil,
+            textStatus: "在家",
+            status: .home
         )
     }
 }

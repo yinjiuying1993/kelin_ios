@@ -13,9 +13,20 @@ final class ChatViewModel {
     private(set) var voicePhase: VoiceComposerPhase = .idle
     private(set) var voiceStatusMessage: String?
     private(set) var isTTSPlaying = false
+    private(set) var playingSpeechMessageID: UUID?
+    private(set) var speechAudioByMessageID: [UUID: ChatInlineSpeechAudio] = [:]
     private(set) var showsMicrophonePermissionPrompt = false
     private(set) var isVoiceQuotaBlocked = false
+    private(set) var isTTSQuotaBlocked = false
+    private(set) var ttsQuotaText: String?
+    private(set) var presence: SpiritStatus = .home
+    private(set) var sessionOverlay = ChatSessionOverlay.empty
     var draftText = ""
+    private(set) var sendFailureMessage: String?
+
+    var snapshotVersion: Int {
+        snapshotVersionSource?.snapshotVersion ?? 0
+    }
 
     var blocksChatChrome: Bool {
         VoiceComposerPresentation.blocksChrome(voicePhase)
@@ -39,24 +50,45 @@ final class ChatViewModel {
     }
 
     private(set) var hiddenMemoryIDs: Set<UUID> = []
+    private var sessionHiddenMemoryIDs: Set<UUID> = []
 
     var timelineItems: [ChatTimelineItem] {
         ChatTimelineRules.timelineItems(
-            from: MemoryCitationRules.strippingHidden(from: messages, hiddenMemoryIDs: hiddenMemoryIDs),
+            from: MemoryCitationRules.strippingHidden(
+                from: messages,
+                hiddenMemoryIDs: hiddenMemoryIDs.union(sessionHiddenMemoryIDs)
+            ),
             now: now()
         )
+    }
+
+    func applyPresence(_ status: SpiritStatus) {
+        presence = status
+        if ChatPresenceRules.allowsNormalChat(status) {
+            scheduleSendPump()
+        }
+    }
+
+    func applyQuotas(_ quotas: [QuotaEntry]) {
+        ttsQuotaText = QuotaPresentation.text(for: .tts, from: quotas)
+        isTTSQuotaBlocked = VoiceRules.isTTSQuotaExhausted(quotas)
+    }
+
+    func applyUnavailableMemories(_ ids: Set<UUID>) {
+        let restored = sessionHiddenMemoryIDs.subtracting(ids)
+        sessionHiddenMemoryIDs = ids
+        hiddenMemoryIDs.subtract(restored)
     }
 
     private let chatService: any ChatServiceProtocol
     private let speechService: (any SpeechServiceProtocol)?
     private let messagesService: (any MessagesServiceProtocol)?
-    private let extractService: (any ExtractServiceProtocol)?
-    private let extractClientIDs: ExtractClientIDStore?
     private let historyCache: ChatHistoryCache
     private let localStore: LocalStore
     private let syncCoordinator: SyncCoordinator?
     private let accountUserID: UUID
     private let makeContext: () -> ChatSendContext
+    private let snapshotVersionSource: (any SnapshotVersionReading)?
     private let onPatch: ((SessionPatch) -> Void)?
     private let now: () -> Date
     private let recorder = VoiceRecorder()
@@ -71,6 +103,7 @@ final class ChatViewModel {
     private var ttsPlaybackRetryUsed = false
 
     private var sendPumpTask: Task<Void, Never>?
+    private var overlayForClientID: [UUID: ChatSessionOverlay] = [:]
     private var nextCursor: String?
     private var historySnapshotAt: Date?
 
@@ -81,25 +114,25 @@ final class ChatViewModel {
         accountUserID: UUID,
         speechService: (any SpeechServiceProtocol)? = nil,
         messagesService: (any MessagesServiceProtocol)? = nil,
-        extractService: (any ExtractServiceProtocol)? = nil,
-        extractClientIDs: ExtractClientIDStore? = nil,
         syncCoordinator: SyncCoordinator? = nil,
         makeContext: @escaping () -> ChatSendContext = { ChatSendContext.make(weather: nil) },
+        snapshotVersionSource: (any SnapshotVersionReading)? = nil,
         onPatch: ((SessionPatch) -> Void)? = nil,
+        isAutoTTSEnabled: @escaping () -> Bool = { false },
         now: @escaping () -> Date = Date.init
     ) {
         self.chatService = chatService
         self.speechService = speechService
         self.messagesService = messagesService
-        self.extractService = extractService
-        self.extractClientIDs = extractClientIDs
         self.historyCache = historyCache
         self.localStore = localStore
         self.syncCoordinator = syncCoordinator
         self.accountUserID = accountUserID
         self.makeContext = makeContext
+        self.snapshotVersionSource = snapshotVersionSource
         self.onPatch = onPatch
         self.now = now
+        _ = isAutoTTSEnabled
         audioSession.onInterrupt = { [weak self] in
             self?.handleAudioInterruption()
         }
@@ -118,18 +151,20 @@ final class ChatViewModel {
     }
 
     func submitDraft() async throws {
-        let text = draftText
+        try await submit(text: draftText, source: .text)
         draftText = ""
-        try await submit(text: text, source: .text)
     }
 
     func submit(text: String, source: ChatMessage.Source = .text) async throws {
         let content = try ChatOutboundRules.validateContent(text)
-        guard canSubmit else {
-            throw AppError.invalidInput
+        guard canSubmit, ChatPresenceRules.allowsNormalChat(presence) else {
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         let clientMessageID = UUID()
+        let ridingOverlay = sessionOverlay
+        sessionOverlay = ChatOverlayRules.applying(content, to: sessionOverlay)
+        overlayForClientID[clientMessageID] = ridingOverlay
         let createdAt = now()
         let outbound = ChatOutboundRules.makeOutboundUserMessage(
             clientMessageID: clientMessageID,
@@ -150,7 +185,7 @@ final class ChatViewModel {
 
         let current = messages[index]
         guard current.status == .failed else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         messages[index] = current.with(status: .queued)
@@ -164,7 +199,7 @@ final class ChatViewModel {
             throw AppError.notFound
         }
         guard message.status == .queued else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         messages.removeAll { $0.clientID == clientMessageID && $0.role == .user }
@@ -269,7 +304,7 @@ final class ChatViewModel {
         } catch {
             recorder.cancel()
             voicePhase = .idle
-            voiceStatusMessage = ErrorCopy.app(.invalidInput).message
+            voiceStatusMessage = ErrorCopy.app(.invalidInput(craftFieldKey: nil)).message
         }
     }
 
@@ -307,6 +342,7 @@ final class ChatViewModel {
             stopTTS()
             return
         }
+        guard !isTTSQuotaBlocked else { return }
 
         guard let speechService else { return }
         guard let message = messages.last(where: { $0.role == .spirit && $0.status == .generated }) else {
@@ -320,15 +356,29 @@ final class ChatViewModel {
             voicePhase = .idle
         }
 
-        let clientID = synthesizeClientIDs[message.id] ?? UUID()
-        synthesizeClientIDs[message.id] = clientID
-        ttsPlaybackRetryUsed = false
-        await playSynthesized(clientID: clientID, messageID: message.id)
+        await playSpeech(for: message.id)
     }
 
     func stopTTS() {
         player.stop()
         isTTSPlaying = false
+        playingSpeechMessageID = nil
+    }
+
+    func showsSpeechBar(for message: ChatMessage) -> Bool {
+        message.role == .spirit && message.status == .generated && message.speechDurationMs != nil
+    }
+
+    func isPlayingSpeech(for messageID: UUID) -> Bool {
+        isTTSPlaying && playingSpeechMessageID == messageID
+    }
+
+    func toggleSpeechBar(messageID: UUID) async {
+        if isPlayingSpeech(for: messageID) {
+            stopTTS()
+            return
+        }
+        await playSpeech(for: messageID)
     }
 
     private func playSynthesized(clientID: UUID, messageID: UUID) async {
@@ -341,11 +391,27 @@ final class ChatViewModel {
                 await retryTTSPlayback(clientID: clientID, messageID: messageID)
                 return
             }
-            player.play(url: result.playbackURL) { [weak self] in
-                Task { await self?.retryTTSPlayback(clientID: clientID, messageID: messageID) }
-            }
+            speechAudioByMessageID[messageID] = ChatInlineSpeechAudio(
+                audioURL: result.audioURL,
+                playbackURL: result.playbackURL,
+                mime: result.mime,
+                durationMs: result.durationMs,
+                expiresAt: result.expiresAt,
+                cacheHit: result.cacheHit
+            )
+            await persistSpeechDurationIfNeeded(messageID: messageID, durationMs: result.durationMs)
+            playingSpeechMessageID = messageID
             isTTSPlaying = true
             voiceStatusMessage = nil
+            await player.play(
+                url: result.playbackURL,
+                onFailed: { [weak self] in
+                    Task { await self?.retryTTSPlayback(clientID: clientID, messageID: messageID) }
+                },
+                onFinished: { [weak self] in
+                    self?.stopTTS()
+                }
+            )
         } catch let error as AppError {
             isTTSPlaying = false
             voiceStatusMessage = ErrorCopy.app(error).message
@@ -353,6 +419,12 @@ final class ChatViewModel {
             isTTSPlaying = false
             voiceStatusMessage = ErrorCopy.app(.unknown(requestID: "")).message
         }
+    }
+
+    private func retryTTSPlayback(messageID: UUID) async {
+        let clientID = synthesizeClientIDs[messageID] ?? UUID()
+        synthesizeClientIDs[messageID] = clientID
+        await retryTTSPlayback(clientID: clientID, messageID: messageID)
     }
 
     private func retryTTSPlayback(clientID: UUID, messageID: UUID) async {
@@ -421,13 +493,13 @@ final class ChatViewModel {
         } catch {
             recorder.cancel()
             voicePhase = .idle
-            voiceStatusMessage = ErrorCopy.app(.invalidInput).message
+            voiceStatusMessage = ErrorCopy.app(.invalidInput(craftFieldKey: nil)).message
             return
         }
 
         if clip.data.count > VoiceRules.maxAudioBytes {
             voicePhase = .idle
-            voiceStatusMessage = ErrorCopy.app(.invalidInput).message
+            voiceStatusMessage = ErrorCopy.app(.invalidInput(craftFieldKey: nil)).message
             return
         }
 
@@ -445,7 +517,15 @@ final class ChatViewModel {
             currentTranscribeClientID = nil
             voicePhase = .idle
             voiceStatusMessage = nil
-            try await submit(text: result.text, source: .voice)
+            let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                applyVoiceFailure(.asrEmptyResult)
+                return
+            }
+            guard ChatPresenceRules.allowsNormalChat(presence) else {
+                return
+            }
+            try await submit(text: text, source: .voice)
         } catch is CancellationError {
             guard currentTranscribeClientID == clientID else { return }
             applyVoiceFailure(.cancelled)
@@ -496,11 +576,16 @@ final class ChatViewModel {
         }
 
         while !Task.isCancelled {
+            guard ChatPresenceRules.allowsNormalChat(presence) else {
+                generationState = .idle
+                return
+            }
             guard let next = ChatOutboundRules.nextSendableMessage(in: messages) else {
                 generationState = .idle
                 return
             }
 
+            sendFailureMessage = nil
             await markMessage(clientID: next.clientID, status: .sending)
             generationState = .generating(clientMessageID: next.clientID)
 
@@ -511,23 +596,23 @@ final class ChatViewModel {
                 content: next.content,
                 context: context
             )
+            let overlay = overlayForClientID[next.clientID] ?? .empty
 
             do {
                 let result = try await chatService.sendMessage(
                     clientMessageID: next.clientID,
                     content: next.content,
                     context: context,
-                    source: next.source
+                    source: next.source,
+                    overlay: overlay
                 )
                 usesStubProvider = result.usesStubProvider
                 KelinLog.api.info(
-                    "chat_turn source=\(result.usesStubProvider ? "stub" : "provider") extract=\(result.shouldExtract)"
+                    "chat_turn request_source=\(next.source.rawValue) generation=\(result.usesStubProvider ? "stub" : "provider") extract=\(result.shouldExtract) speech=\(result.speechAudio == nil ? "absent" : "inline")"
                 )
                 onPatch?(result.patch)
                 await applyTurnResult(result, forClientMessageID: next.clientID)
-                if result.shouldExtract {
-                    await runExtractIfNeeded(windowID: result.conversationWindowID)
-                }
+                await attachSpeechBar(from: result, source: next.source)
             } catch let error as AppError where error == .networkUnavailable {
                 await markOfflineQueued(payload: payload, createdAt: next.createdAt)
                 generationState = .idle
@@ -538,10 +623,78 @@ final class ChatViewModel {
                 return
             } catch {
                 await markMessage(clientID: next.clientID, status: .failed)
+                let appError = error as? AppError ?? .unknown(requestID: "")
+                sendFailureMessage = ErrorCopy.app(appError).message
                 generationState = .idle
                 continue
             }
         }
+    }
+
+    private func attachSpeechBar(from result: ChatTurnResult, source: ChatMessage.Source) async {
+        if let audio = result.speechAudio {
+            speechAudioByMessageID[result.spiritMessage.id] = audio
+            await persistSpeechDurationIfNeeded(
+                messageID: result.spiritMessage.id,
+                durationMs: audio.durationMs
+            )
+            return
+        }
+        if source == .voice, VoiceRules.isTTSQuotaExhausted(result.patch.quotas) {
+            voiceStatusMessage = ErrorCopy.ttsQuotaExceeded
+        }
+    }
+
+    private func persistSpeechDurationIfNeeded(messageID: UUID, durationMs: Int) async {
+        guard let index = messages.firstIndex(where: { $0.id == messageID }) else {
+            return
+        }
+        if messages[index].speechDurationMs == durationMs {
+            return
+        }
+        messages[index] = messages[index].with(speechDurationMs: durationMs)
+        try? await historyCache.persistMessages(messages, accountUserID: accountUserID)
+    }
+
+    private func playSpeech(for messageID: UUID) async {
+        if let audio = speechAudioByMessageID[messageID] {
+            await playInlineSpeech(audio, spiritMessageID: messageID)
+            return
+        }
+        await playSynthesizedForSpiritMessage(id: messageID)
+    }
+
+    private func playInlineSpeech(_ audio: ChatInlineSpeechAudio, spiritMessageID: UUID) async {
+        recorder.cancel()
+        if case .recording = voicePhase {
+            currentTranscribeClientID = nil
+            voicePhase = .idle
+        }
+        if VoiceRules.isPlaybackExpired(audio.expiresAt, now: now()) {
+            await playSynthesizedForSpiritMessage(id: spiritMessageID)
+            return
+        }
+
+        ttsPlaybackRetryUsed = false
+        playingSpeechMessageID = spiritMessageID
+        isTTSPlaying = true
+        voiceStatusMessage = nil
+        await player.play(
+            url: audio.playbackURL,
+            onFailed: { [weak self] in
+                Task { await self?.retryTTSPlayback(messageID: spiritMessageID) }
+            },
+            onFinished: { [weak self] in
+                self?.stopTTS()
+            }
+        )
+    }
+
+    private func playSynthesizedForSpiritMessage(id messageID: UUID) async {
+        let clientID = synthesizeClientIDs[messageID] ?? UUID()
+        synthesizeClientIDs[messageID] = clientID
+        ttsPlaybackRetryUsed = false
+        await playSynthesized(clientID: clientID, messageID: messageID)
     }
 
     private func applyTurnResult(_ result: ChatTurnResult, forClientMessageID clientMessageID: UUID) async {
@@ -555,7 +708,8 @@ final class ChatViewModel {
             status: .accepted
         )
         messages[index] = accepted
-        messages = ChatHistoryRules.presentableMessages(from: messages + [result.spiritMessage])
+        let reply = ChatHistoryRules.replyFollowing(result.spiritMessage, sent: accepted)
+        messages = ChatHistoryRules.presentableMessages(from: messages + [reply])
         generationState = .idle
 
         do {
@@ -629,28 +783,6 @@ final class ChatViewModel {
             ).union(Set(tombstoned.map(\.id)))
         } catch {
             return
-        }
-    }
-
-    private func runExtractIfNeeded(windowID: UUID) async {
-        guard let extractService, let extractClientIDs else {
-            return
-        }
-
-        do {
-            let clientID = try await extractClientIDs.clientID(for: windowID, accountUserID: accountUserID)
-            let result = try await extractService.extract(
-                clientID: clientID,
-                conversationWindowID: windowID
-            )
-            KelinLog.api.info("extract_ok status=\(result.status.rawValue)")
-            if result.status == .extracted {
-                onPatch?(result.patch)
-            }
-        } catch let error as AppError {
-            KelinLog.api.error("extract_failed error_code=\(error.diagnosticCode)")
-        } catch {
-            KelinLog.api.error("extract_failed error_code=UNKNOWN")
         }
     }
 

@@ -26,7 +26,7 @@ final class StateAndErrorTests: XCTestCase {
             "它这会儿说不出话"
         )
         XCTAssertEqual(
-            ErrorCopy.app(.quotaExceeded(.food, resetAt: nil)).message,
+            ErrorCopy.app(.quotaExceeded(.chat, resetAt: nil)).message,
             "今天的使用次数已经用完。"
         )
         XCTAssertEqual(
@@ -34,7 +34,7 @@ final class StateAndErrorTests: XCTestCase {
             "今天先看字吧"
         )
         let resetAt = APIDecoding.parseDate("2026-09-12T16:00:00Z")
-        let quotaCopy = ErrorCopy.app(.quotaExceeded(.food, resetAt: resetAt))
+        let quotaCopy = ErrorCopy.app(.quotaExceeded(.chat, resetAt: resetAt))
         XCTAssertTrue(quotaCopy.message.contains("今天的使用次数已经用完。"))
         XCTAssertTrue(quotaCopy.message.contains("下次重置时间："))
         XCTAssertEqual(quotaCopy.title, "今天先到这里吧")

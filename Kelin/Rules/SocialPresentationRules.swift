@@ -14,8 +14,75 @@ enum SocialScreenPhase: Equatable, Sendable {
 enum SocialPresentationRules {
     static let sampleInviteCode = "ABCD2345"
 
+    static func publicStatusLine(_ status: SpiritStatus) -> String {
+        switch status {
+        case .home:
+            String(localized: "在家")
+        case .study:
+            String(localized: "求知")
+        case .away:
+            String(localized: "串门")
+        case .lost:
+            String(localized: "走丢")
+        }
+    }
+
+    static func publicStageLine(_ stage: SpiritStage) -> String {
+        switch stage {
+        case .whelp:
+            String(localized: "幼年")
+        case .formed:
+            String(localized: "成形")
+        case .awake:
+            String(localized: "觉醒")
+        }
+    }
+
+    static func publicProfileLine(stage: SpiritStage, status: SpiritStatus) -> String {
+        "\(publicStageLine(stage)) · \(publicStatusLine(status))"
+    }
+
     static func screenTitle() -> String {
         String(localized: "足迹")
+    }
+
+    static func inboundTabTitle() -> String {
+        String(localized: "来访的留言")
+    }
+
+    static func outboundTabTitle() -> String {
+        String(localized: "它访问过的")
+    }
+
+    static func outgoingCardTitle() -> String {
+        String(localized: "待出门的留言卡")
+    }
+
+    static func outgoingCardSubtitle() -> String {
+        String(localized: "准备好心意 · 下次出门会自动捎上")
+    }
+
+    static func writeCardTitle() -> String {
+        String(localized: "写一张")
+    }
+
+    static func replyCardTitle() -> String {
+        String(localized: "回一张卡")
+    }
+
+    static func footprintFooter() -> String {
+        String(localized: "每次串门都是一次独立的遇见 · 静候回音")
+    }
+
+    static func footprintStageBadge(_ stage: SpiritStage) -> String {
+        switch stage {
+        case .whelp:
+            String(localized: "幼灵")
+        case .formed:
+            String(localized: "成形")
+        case .awake:
+            String(localized: "觉醒")
+        }
     }
 
     static func inviteLabel() -> String {
@@ -59,10 +126,10 @@ enum SocialPresentationRules {
     static func validateInviteCode(_ raw: String, selfCode: String) throws -> String {
         let normalized = normalizeInviteCode(raw)
         guard !normalized.isEmpty else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         guard normalized != normalizeInviteCode(selfCode) else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         return normalized
     }

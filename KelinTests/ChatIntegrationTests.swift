@@ -108,7 +108,8 @@ final class ChatIntegrationTests: XCTestCase {
               },
               "conversation_window_id": "40000000-0000-4000-8000-000000000001",
               "should_extract": true,
-              "usage": { "input_units": 12, "output_units": 8 }
+              "usage": { "input_units": 12, "output_units": 8 },
+              "speech_audio": null
             },
             "patch": {
               "snapshot_version": 9,
@@ -137,6 +138,7 @@ final class ChatIntegrationTests: XCTestCase {
         XCTAssertEqual(result.userMessage.clientID.uuidString, "20000000-0000-4000-8000-000000000001")
         XCTAssertNil(result.patch.room)
         XCTAssertNil(result.patch.quotas)
+        XCTAssertNil(result.speechAudio)
     }
 
     func testChatMapperReadsSiblingQuotasWithoutClearingNullRoom() throws {
@@ -157,7 +159,8 @@ final class ChatIntegrationTests: XCTestCase {
               },
               "conversation_window_id": "40000000-0000-4000-8000-000000000001",
               "should_extract": false,
-              "usage": { "input_units": 12, "output_units": 8 }
+              "usage": { "input_units": 12, "output_units": 8 },
+              "speech_audio": null
             },
             "patch": {
               "snapshot_version": 11,
@@ -189,6 +192,7 @@ final class ChatIntegrationTests: XCTestCase {
         )
 
         XCTAssertNil(result.patch.room)
+        XCTAssertNil(result.speechAudio)
         XCTAssertEqual(result.patch.quotas?.first?.capability, .chat)
         XCTAssertEqual(result.patch.quotas?.first?.used, 2)
         XCTAssertEqual(result.patch.quotas?.first?.limit, 100)

@@ -3,6 +3,7 @@ import Foundation
 actor MockSpeechService: SpeechServiceProtocol {
     var transcriptText = "亮着。今天还下雨了。"
     var error: AppError?
+    private(set) var synthesizeCallCount = 0
 
     func transcribe(clientID: UUID, clip: VoiceClip) async throws -> TranscriptResult {
         if let error {
@@ -25,6 +26,7 @@ actor MockSpeechService: SpeechServiceProtocol {
     }
 
     func synthesize(clientID: UUID, messageID: UUID) async throws -> SpeechAudioResult {
+        synthesizeCallCount += 1
         if let error {
             throw error
         }

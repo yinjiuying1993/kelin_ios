@@ -97,7 +97,7 @@ final class SupabaseAuthErrorMapperTests: XCTestCase {
             underlyingResponse: response
         )
 
-        XCTAssertEqual(SupabaseAuthErrorMapper.map(error), .invalidInput)
+        XCTAssertEqual(SupabaseAuthErrorMapper.map(error), .invalidInput(craftFieldKey: nil))
         XCTAssertEqual(
             SupabaseAuthErrorMapper.diagnosticDetail(error),
             "supabase_code=anonymous_provider_disabled http_status=422"

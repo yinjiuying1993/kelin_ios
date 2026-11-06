@@ -6,9 +6,9 @@ enum P14SpeechContractManifest {
     static let capturedAt = "2026-09-12T11:30:00+08:00"
 
     static let liveOpenAPIURL = "http://192.168.100.212:8000/openapi.json"
-    static let liveOpenAPISHA256 = "75f505f062674495cde0a3401ef82dcab3e278a4223119ca9e84b64863059bbd"
-    static let documentReviewedSHA256 = "cdb52009a4ec253303a483f7a706d0439bc3fae8c728f146bbb7fa89fec71ae2"
-    static let previousReviewedSHA256 = "84f1849d536485ea819e0863adc86b1e9a213229d7dd6dd81f0f3ca7cd2abc95"
+    static let liveOpenAPISHA256 = "98d1c74287949966df83779e5188f90eb408ec50bef6ee472ea707472fbdc0af"
+    static let documentReviewedSHA256 = "98d1c74287949966df83779e5188f90eb408ec50bef6ee472ea707472fbdc0af"
+    static let previousReviewedSHA256 = "75f505f062674495cde0a3401ef82dcab3e278a4223119ca9e84b64863059bbd"
 
     static let isLocked = true
     static let allowsAppleSpeech = false
@@ -94,6 +94,7 @@ enum P14SpeechContractManifest {
     static let specCancelDistancePoints = 80
     static let specASRClientTimeoutSeconds = 28
     static let specTTSClientTimeoutSeconds = 23
+    static let specChatPOSTTimeoutSeconds = 48
     static let specASRDailyLimit = 60
     static let specTTSDailyLimit = 20
     static let specTTSCacheHours = 24

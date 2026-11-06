@@ -24,7 +24,7 @@ struct MemoryEmptyStateView: View {
                 .kelinTypography(KelinTypography.pageTitle)
                 .padding(.top, 20)
 
-            Text(String(localized: "与\(spiritName)日常对话、投喂或共学后，会逐渐在身上留下相处的记忆与痕迹。"))
+            Text(String(localized: "与\(spiritName)日常对话后，会逐渐在身上留下相处的记忆与痕迹。"))
                 .font(.system(size: 14))
                 .foregroundStyle(KelinColor.textSecondary)
                 .multilineTextAlignment(.center)

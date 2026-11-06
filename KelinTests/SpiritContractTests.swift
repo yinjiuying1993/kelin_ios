@@ -28,6 +28,62 @@ final class SpiritContractTests: XCTestCase {
         XCTAssertTrue(json.contains("\"warm\""))
     }
 
+    func testCreateResultWithoutOnboardingStillMapsSpirit() throws {
+        let json = """
+        {
+          "ok": true,
+          "data": {
+            "resource": {
+              "type": "spirit",
+              "id": "00000000-0000-0000-0000-000000000101",
+              "version": 1
+            },
+            "patch": {
+              "snapshot_version": 1,
+              "spirit": {
+                "id": "00000000-0000-0000-0000-000000000101",
+                "name": "未名",
+                "egg": "warm",
+                "invite_code": "ABCD2345",
+                "closeness": 65,
+                "curiosity": 55,
+                "sharpness": 35,
+                "nocturnal": 40,
+                "stubborn": 40,
+                "hunger": 80,
+                "energy": 80,
+                "mood": 60,
+                "bond": 0,
+                "stage": "whelp",
+                "status": "home",
+                "version": 1,
+                "hatched_at": "2026-10-12T03:00:00Z",
+                "created_at": "2026-10-12T03:00:00Z"
+              },
+              "room": {
+                "stage_image_key": "whelp_image",
+                "primary_emotion_label": "平静",
+                "letter_key": null,
+                "text_status": "home",
+                "status": "home"
+              }
+            }
+          },
+          "error": null,
+          "request_id": "req-create-no-onboarding",
+          "server_time": "2026-10-12T03:00:00Z"
+        }
+        """
+
+        let envelope: APIEnvelope<MutationResultDTO> = try decode(json)
+        let result = try SpiritMapper.mapCreateSpiritResult(try XCTUnwrap(envelope.data))
+
+        XCTAssertEqual(result.spirit.egg, .warm)
+        XCTAssertFalse(result.onboarding.required)
+        XCTAssertNil(result.room?.letterKey)
+        XCTAssertEqual(result.snapshotVersion, 1)
+    }
+
     func testSuccessFixtureDecodesWarmColdWildTraits() throws {
         for egg in EggType.allCases {
             let envelope: APIEnvelope<MutationResultDTO> = try decode(
@@ -40,7 +96,6 @@ final class SpiritContractTests: XCTestCase {
             XCTAssertEqual(result.spirit.egg, egg)
             XCTAssertEqual(result.onboarding.step, 0)
             XCTAssertEqual(result.snapshotVersion, 1)
-            assertInitialTraits(result.spirit.traits, for: egg)
         }
     }
 
@@ -68,7 +123,7 @@ final class SpiritContractTests: XCTestCase {
         XCTAssertEqual(envelope.error?.details?["consents.data_notice.displayed"], "Input should be true")
         XCTAssertEqual(
             APIErrorMapper.map(try XCTUnwrap(envelope.error), requestID: envelope.requestID),
-            .invalidInput
+            .invalidInput(craftFieldKey: nil)
         )
     }
 
@@ -98,7 +153,6 @@ final class SpiritContractTests: XCTestCase {
         let result = try await service.createSpirit(sampleCreateRequest(egg: .cold))
 
         XCTAssertEqual(result.spirit.egg, .cold)
-        assertInitialTraits(result.spirit.traits, for: .cold)
 
         let requests = await service.recordedRequests()
         XCTAssertEqual(requests.count, 1)
@@ -140,26 +194,4 @@ final class SpiritContractTests: XCTestCase {
         )
     }
 
-    private func assertInitialTraits(_ traits: TraitValues, for egg: EggType) {
-        switch egg {
-        case .warm:
-            XCTAssertEqual(traits.closeness, 65)
-            XCTAssertEqual(traits.curiosity, 55)
-            XCTAssertEqual(traits.sharpness, 35)
-            XCTAssertEqual(traits.nocturnal, 40)
-            XCTAssertEqual(traits.stubborn, 40)
-        case .cold:
-            XCTAssertEqual(traits.closeness, 35)
-            XCTAssertEqual(traits.curiosity, 45)
-            XCTAssertEqual(traits.sharpness, 70)
-            XCTAssertEqual(traits.nocturnal, 60)
-            XCTAssertEqual(traits.stubborn, 55)
-        case .wild:
-            XCTAssertEqual(traits.closeness, 50)
-            XCTAssertEqual(traits.curiosity, 50)
-            XCTAssertEqual(traits.sharpness, 50)
-            XCTAssertEqual(traits.nocturnal, 50)
-            XCTAssertEqual(traits.stubborn, 50)
-        }
-    }
 }

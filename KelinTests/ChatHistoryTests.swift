@@ -31,6 +31,62 @@ final class ChatHistoryRulesTests: XCTestCase {
         XCTAssertEqual(sorted.map(\.id), [first.id, tieBreakA.id, tieBreakB.id, second.id])
     }
 
+    func testEqualTimestampShowsSentMessageBeforeReply() {
+        let createdAt = Date(timeIntervalSince1970: 1_700_000_050)
+        let sent = ChatMessage(
+            id: UUID(uuidString: "30000000-0000-4000-8000-000000000011")!,
+            clientID: UUID(uuidString: "f0000000-0000-4000-8000-000000000011")!,
+            role: .user,
+            content: "发出去",
+            source: .text,
+            status: .accepted,
+            createdAt: createdAt
+        )
+        let reply = ChatMessage(
+            id: UUID(uuidString: "30000000-0000-4000-8000-000000000012")!,
+            clientID: UUID(uuidString: "10000000-0000-4000-8000-000000000012")!,
+            role: .spirit,
+            content: "收到了",
+            source: .text,
+            status: .generated,
+            createdAt: createdAt
+        )
+
+        let sorted = ChatHistoryRules.stableSort([reply, sent])
+
+        XCTAssertEqual(sorted.map(\.role), [.user, .spirit])
+    }
+
+    func testReplyTimestampStaysAfterSentMessageWhenServerClockIsBehind() {
+        let sentAt = Date(timeIntervalSince1970: 1_700_000_080)
+        let serverTime = sentAt.addingTimeInterval(-30)
+        let sent = ChatMessage(
+            id: UUID(uuidString: "30000000-0000-4000-8000-000000000021")!,
+            clientID: UUID(uuidString: "30000000-0000-4000-8000-000000000021")!,
+            role: .user,
+            content: "发出去",
+            source: .text,
+            status: .accepted,
+            createdAt: sentAt
+        )
+        let reply = ChatMessage(
+            id: UUID(uuidString: "30000000-0000-4000-8000-000000000022")!,
+            clientID: UUID(uuidString: "30000000-0000-4000-8000-000000000022")!,
+            role: .spirit,
+            content: "收到了",
+            source: .text,
+            status: .generated,
+            createdAt: serverTime
+        )
+
+        let ordered = ChatHistoryRules.presentableMessages(
+            from: [ChatHistoryRules.replyFollowing(reply, sent: sent), sent]
+        )
+
+        XCTAssertEqual(ordered.map(\.role), [.user, .spirit])
+        XCTAssertGreaterThan(ordered[1].createdAt, ordered[0].createdAt)
+    }
+
     func testMergeRemotePageDoesNotDuplicateExistingIDs() {
         let shared = MessagesDraftFixtures.sampleMessage(index: 10)
         let cached = [
@@ -161,6 +217,64 @@ final class ChatHistoryRulesTests: XCTestCase {
         XCTAssertTrue(page.hasMore)
         XCTAssertEqual(page.nextCursor, "cursor-page-1")
         XCTAssertEqual(page.items.map(\.role), [.spirit, .user])
+    }
+
+    func testMergeKeepsLocalSpeechDurationWhenRemoteOmitsIt() {
+        let createdAt = Date(timeIntervalSince1970: 1_700_000_400)
+        let spiritID = UUID(uuidString: "10000000-0000-4000-8000-000000000077")!
+        let local = ChatMessage(
+            id: spiritID,
+            clientID: spiritID,
+            role: .spirit,
+            content: "嗯。",
+            source: .text,
+            status: .generated,
+            createdAt: createdAt,
+            speechDurationMs: 1820
+        )
+        let remote = ChatMessage(
+            id: spiritID,
+            clientID: spiritID,
+            role: .spirit,
+            content: "嗯。",
+            source: .text,
+            status: .generated,
+            createdAt: createdAt
+        )
+
+        let merged = ChatHistoryRules.merge(existing: [local], remote: [remote])
+
+        XCTAssertEqual(merged.count, 1)
+        XCTAssertEqual(merged[0].speechDurationMs, 1820)
+    }
+
+    func testMessageCodecDecodesLegacyPayloadWithoutSpeechDuration() throws {
+        let legacy = """
+        {"id":"10000000-0000-4000-8000-000000000001","clientID":"20000000-0000-4000-8000-000000000001","role":"user","content":"hello","source":"text","status":"accepted","sourceRefs":[],"createdAt":"2026-09-10T08:00:00Z"}
+        """
+
+        let message = try MessageCodec.decode(Data(legacy.utf8))
+
+        XCTAssertEqual(message.content, "hello")
+        XCTAssertNil(message.speechDurationMs)
+    }
+
+    func testMessageCodecRoundTripsSpeechDuration() throws {
+        let original = ChatMessage(
+            id: UUID(uuidString: "10000000-0000-4000-8000-000000000078")!,
+            clientID: UUID(uuidString: "10000000-0000-4000-8000-000000000078")!,
+            role: .spirit,
+            content: "嗯。",
+            source: .text,
+            status: .generated,
+            createdAt: Date(timeIntervalSince1970: 1_700_000_500),
+            speechDurationMs: 4720
+        )
+
+        let decoded = try MessageCodec.decode(try MessageCodec.encode(original))
+
+        XCTAssertEqual(decoded.speechDurationMs, 4720)
+        XCTAssertEqual(decoded, original)
     }
 }
 

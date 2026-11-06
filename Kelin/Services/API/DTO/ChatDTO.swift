@@ -14,18 +14,16 @@ struct ChatContextDTO: Codable, Sendable, Equatable {
     }
 }
 
-struct ChatRequestDTO: Codable, Sendable, Equatable {
+struct ChatRequestDTO: Encodable, Sendable, Equatable {
     let clientMessageID: UUID
     let content: String
     let source: String
-    let onboarding: Bool
     let context: ChatContextDTO
 
     enum CodingKeys: String, CodingKey {
         case clientMessageID = "client_message_id"
         case content
         case source
-        case onboarding
         case context
     }
 }
@@ -70,6 +68,7 @@ struct ChatTurnResourceDTO: Decodable, Sendable, Equatable {
     let shouldExtract: Bool
     let usage: ChatUsageDTO
     let generationSource: String?
+    let speechAudio: SpeechAudioResourceDTO?
 
     enum CodingKeys: String, CodingKey {
         case type
@@ -79,6 +78,24 @@ struct ChatTurnResourceDTO: Decodable, Sendable, Equatable {
         case shouldExtract = "should_extract"
         case usage
         case generationSource = "generation_source"
+        case speechAudio = "speech_audio"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        type = try container.decode(String.self, forKey: .type)
+        userMessage = try container.decode(ChatMessageDTO.self, forKey: .userMessage)
+        spiritMessage = try container.decode(ChatMessageDTO.self, forKey: .spiritMessage)
+        conversationWindowID = try container.decode(UUID.self, forKey: .conversationWindowID)
+        shouldExtract = try container.decode(Bool.self, forKey: .shouldExtract)
+        usage = try container.decode(ChatUsageDTO.self, forKey: .usage)
+        generationSource = try container.decodeIfPresent(String.self, forKey: .generationSource)
+        if container.contains(.speechAudio) {
+            speechAudio = try container.decode(SpeechAudioResourceDTO?.self, forKey: .speechAudio)
+        } else {
+            speechAudio = nil
+            KelinLog.api.info("chat_speech_audio_absent")
+        }
     }
 }
 
@@ -86,4 +103,25 @@ struct ChatMutationResultDTO: Decodable, Sendable, Equatable {
     let resource: ChatTurnResourceDTO
     let patch: SessionPatchDTO
     let quotas: [QuotaEntryDTO]?
+    let events: [MutationEventDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case resource
+        case patch
+        case quotas
+        case events
+        case notificationActions = "notification_actions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try MutationEnvelopeCoding.rejectNotificationActions(
+            in: container,
+            key: .notificationActions
+        )
+        resource = try container.decode(ChatTurnResourceDTO.self, forKey: .resource)
+        patch = try container.decode(SessionPatchDTO.self, forKey: .patch)
+        quotas = try container.decodeIfPresent([QuotaEntryDTO].self, forKey: .quotas)
+        events = try container.decodeIfPresent([MutationEventDTO].self, forKey: .events) ?? []
+    }
 }

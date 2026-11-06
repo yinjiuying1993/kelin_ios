@@ -41,7 +41,7 @@ actor MockMessagesService: MessagesServiceProtocol {
                   let pageNumber = Int(cursor.dropFirst("cursor-page-".count)),
                   pageNumber > 0,
                   pageNumber < configuration.pages.count else {
-                throw AppError.invalidInput
+                throw AppError.invalidInput(craftFieldKey: nil)
             }
             return configuration.pages[pageNumber]
         }

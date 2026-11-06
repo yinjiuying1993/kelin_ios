@@ -27,11 +27,11 @@ final class P14SpeechContractManifestTests: XCTestCase {
     func testDocumentAndLiveSHAAreBothRecorded() {
         XCTAssertEqual(
             P14SpeechContractManifest.documentReviewedSHA256,
-            "cdb52009a4ec253303a483f7a706d0439bc3fae8c728f146bbb7fa89fec71ae2"
+            "98d1c74287949966df83779e5188f90eb408ec50bef6ee472ea707472fbdc0af"
         )
         XCTAssertEqual(
             P14SpeechContractManifest.liveOpenAPISHA256,
-            "75f505f062674495cde0a3401ef82dcab3e278a4223119ca9e84b64863059bbd"
+            "98d1c74287949966df83779e5188f90eb408ec50bef6ee472ea707472fbdc0af"
         )
         XCTAssertTrue(P14SpeechContractManifest.presentPaths.contains("POST /api/v1/transcribe"))
         XCTAssertTrue(P14SpeechContractManifest.presentPaths.contains("POST /api/v1/synthesize"))
@@ -47,6 +47,8 @@ final class P14SpeechContractManifestTests: XCTestCase {
         XCTAssertTrue(P14SpeechContractManifest.allowedAudioMIMETypes.contains("audio/mp4"))
         XCTAssertEqual(P14SpeechContractManifest.specASRDailyLimit, 60)
         XCTAssertEqual(P14SpeechContractManifest.specTTSDailyLimit, 20)
+        XCTAssertEqual(P14SpeechContractManifest.specChatPOSTTimeoutSeconds, 48)
+        XCTAssertEqual(APIEndpoint.chatPOSTTimeout, 48)
         XCTAssertFalse(P14SpeechContractManifest.specSynthesizeRequestKeys.contains("text"))
     }
 }

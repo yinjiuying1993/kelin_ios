@@ -1,7 +1,10 @@
 import Foundation
 
 enum SessionPatchMapper {
-    static func map(_ dto: SessionPatchDTO, serverTime: Date? = nil) throws -> SessionPatch {
+    static func map(
+        _ dto: SessionPatchDTO,
+        serverTime: Date? = nil
+    ) throws -> SessionPatch {
         let spirit = try dto.spirit.map { spiritDTO in
             try SpiritMapper.mapSpirit(
                 spiritDTO,
@@ -20,14 +23,12 @@ enum SessionPatchMapper {
             snapshotVersion: dto.snapshotVersion,
             spirit: spirit,
             preferences: preferences,
-            room: dto.room.map(BootstrapMapper.mapRoom),
+            room: try BootstrapMapper.mapRoom(dto.room),
             onboarding: dto.onboarding.map(BootstrapMapper.mapOnboarding),
-            memoriesUpsert: dto.memoriesUpsert.map(BootstrapMapper.mapMemory),
+            memoriesUpsert: try dto.memoriesUpsert.map(BootstrapMapper.mapMemory),
             memoryTombstones: try dto.memoryTombstones.map(MemoryMapper.mapTombstone),
-            pact: try dto.pact.map(PactMapper.mapPact),
             social: try dto.social.map(SocialMapper.mapSocialPatch),
             postcardsUpsert: try dto.postcardsUpsert.map(SocialMapper.mapPostcard),
-            report: try dto.report.map(ReportMapper.mapSnapshot),
             serverTime: serverTime
         )
     }
@@ -46,17 +47,18 @@ enum SessionPatchMapper {
             memoriesUpsert: patch.memoriesUpsert,
             memoryTombstones: patch.memoryTombstones,
             clearsAllMemories: patch.clearsAllMemories,
-            quotas: try dtos.map(BootstrapMapper.mapQuota),
-            pact: patch.pact,
+            quotas: dtos.compactMap(BootstrapMapper.mapQuota),
             social: patch.social,
             postcardsUpsert: patch.postcardsUpsert,
-            report: patch.report,
             serverTime: patch.serverTime
         )
     }
 
     static func map(_ mutation: MutationResultDTO, serverTime: Date? = nil) throws -> SessionPatch {
-        var patch = try map(mutation.patch, serverTime: serverTime)
+        var patch = try attachingQuotas(
+            try map(mutation.patch, serverTime: serverTime),
+            from: mutation.quotas
+        )
         if mutation.resource.type == "memory_clear" {
             patch = SessionPatch(
                 snapshotVersion: patch.snapshotVersion,
@@ -67,10 +69,9 @@ enum SessionPatchMapper {
                 memoriesUpsert: patch.memoriesUpsert,
                 memoryTombstones: patch.memoryTombstones,
                 clearsAllMemories: true,
-                pact: patch.pact,
+                quotas: patch.quotas,
                 social: patch.social,
                 postcardsUpsert: patch.postcardsUpsert,
-                report: patch.report,
                 serverTime: patch.serverTime
             )
         }
@@ -80,10 +81,10 @@ enum SessionPatchMapper {
     private static func mapPreferences(_ dto: PreferencesDTO) -> SpiritPreferences {
         SpiritPreferences(
             ttsOn: dto.ttsOn,
-            pushOn: dto.pushOn,
+            pushOn: false,
             visitOn: dto.visitOn,
-            dndStart: dto.dndStart,
-            dndEnd: dto.dndEnd,
+            dndStart: "23:00",
+            dndEnd: "08:00",
             timezone: dto.timezone,
             defaultCity: dto.defaultCity,
             locationWeatherOn: dto.locationWeatherOn,
@@ -94,10 +95,7 @@ enum SessionPatchMapper {
     private static func defaultPreferences() -> PreferencesDTO {
         PreferencesDTO(
             ttsOn: false,
-            pushOn: false,
             visitOn: true,
-            dndStart: "23:00",
-            dndEnd: "08:00",
             timezone: "Asia/Shanghai",
             defaultCity: nil,
             locationWeatherOn: false,

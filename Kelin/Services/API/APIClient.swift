@@ -25,7 +25,7 @@ actor APIClient: APIClientProtocol {
     }
 
     func checkHealthLive() async throws -> String {
-        var base = config.apiBaseURL.absoluteString
+        var base = resolvedBaseURL().absoluteString
         if base.hasSuffix("/") {
             base.removeLast()
         }
@@ -225,7 +225,7 @@ actor APIClient: APIClientProtocol {
             throw AppError.decoding
         }
 
-        var base = config.apiBaseURL.absoluteString
+        var base = resolvedBaseURL().absoluteString
         if base.hasSuffix("/") {
             base.removeLast()
         }
@@ -235,6 +235,10 @@ actor APIClient: APIClientProtocol {
         }
 
         return url
+    }
+
+    private func resolvedBaseURL() -> URL {
+        APIServerPreference.baseURL(fallback: config.apiBaseURL)
     }
 }
 

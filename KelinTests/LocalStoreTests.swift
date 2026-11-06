@@ -71,6 +71,58 @@ final class LocalStoreTests: XCTestCase {
         XCTAssertNotNil(remainingBootstrap)
     }
 
+    func testClearAccountsKeepsOnlyTheCurrentAccount() async throws {
+        let messageA = UUID(uuidString: "00000000-0000-0000-0000-0000000000C1")!
+        let messageB = UUID(uuidString: "00000000-0000-0000-0000-0000000000C2")!
+        let draftA = UUID(uuidString: "00000000-0000-0000-0000-0000000000D1")!
+        let draftB = UUID(uuidString: "00000000-0000-0000-0000-0000000000D2")!
+        try await store.upsertMessage(
+            CachedMessageRecord(
+                id: messageA,
+                accountUserID: accountA,
+                clientID: messageA,
+                payloadData: Data("房间A".utf8),
+                sendState: .sent,
+                createdAt: Date(timeIntervalSince1970: 10)
+            )
+        )
+        try await store.upsertMessage(
+            CachedMessageRecord(
+                id: messageB,
+                accountUserID: accountB,
+                clientID: messageB,
+                payloadData: Data("房间B".utf8),
+                sendState: .sent,
+                createdAt: Date(timeIntervalSince1970: 11)
+            )
+        )
+        try await store.upsertDraft(
+            DraftRecord(
+                id: draftA,
+                accountUserID: accountA,
+                kind: .chat,
+                payloadData: Data("草稿A".utf8),
+                updatedAt: Date(timeIntervalSince1970: 12)
+            )
+        )
+        try await store.upsertDraft(
+            DraftRecord(
+                id: draftB,
+                accountUserID: accountB,
+                kind: .chat,
+                payloadData: Data("草稿B".utf8),
+                updatedAt: Date(timeIntervalSince1970: 13)
+            )
+        )
+
+        try await store.clearAccounts(except: accountB)
+
+        XCTAssertTrue(try await store.fetchMessages(accountUserID: accountA).isEmpty)
+        XCTAssertTrue(try await store.fetchDrafts(accountUserID: accountA).isEmpty)
+        XCTAssertEqual(try await store.fetchMessages(accountUserID: accountB).map(\.id), [messageB])
+        XCTAssertEqual(try await store.fetchDrafts(accountUserID: accountB).map(\.id), [draftB])
+    }
+
     func testMessageLimitKeepsQueuedMessagesAndTrimsSentHistory() async throws {
         let queuedID = UUID(uuidString: "00000000-0000-0000-0000-0000000000C1")!
         let baseTime = Date(timeIntervalSince1970: 1_700_000_000)

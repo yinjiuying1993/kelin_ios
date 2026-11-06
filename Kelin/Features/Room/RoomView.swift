@@ -6,9 +6,7 @@ struct RoomView: View {
 
     @State private var showMoreMenu = false
     @State private var showPaperNote = false
-    @State private var showSightMemory = false
-    @State private var selectedMark: RoomMarkKind?
-    @State private var recallBlockedMessage: String?
+    @State private var showsRecallGuide = false
     @State private var crossfadeProgress = 1.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -16,6 +14,8 @@ struct RoomView: View {
         VStack(spacing: 0) {
             RoomTopBar(
                 subtitle: viewModel.topBarSubtitle,
+                snapshotVersion: viewModel.snapshotVersion,
+                isAway: viewModel.scene.primaryState == .away,
                 onMoreTap: { applyHotspot(.more) }
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
@@ -56,30 +56,34 @@ struct RoomView: View {
                         .clipShape(Capsule())
                 }
 
-                Text(viewModel.footerStatusLine)
-                    .font(.system(size: 14))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .frame(maxWidth: .infinity)
+                if let recallMessage = viewModel.recallMessage {
+                    Text(recallMessage)
+                        .kelinTypography(KelinTypography.label, color: KelinColor.accentWarm)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+
+                if let presenceLine = PresenceShortCopy.line(for: viewModel.scene.primaryState),
+                   viewModel.scene.primaryState != .away {
+                    Text(presenceLine)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(KelinColor.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity)
+                }
             }
             .padding(.horizontal, KelinSpacing.pageHorizontal)
-            .padding(.vertical, KelinSpacing.small)
+            .padding(.vertical, viewModel.scene.primaryState == .away ? 0 : KelinSpacing.small)
 
             RoomDockView(
                 primaryAction: viewModel.scene.primaryDockAction,
                 onPrimary: { handlePrimaryDockAction(viewModel.scene.primaryDockAction) },
-                onFeed: { router.push(.feed) },
-                onFootprints: { router.push(.social) }
+                onCraft: { router.select(.craft) },
+                onAsk: { router.select(.ask) }
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
             .padding(.bottom, KelinSpacing.standard)
-
-            Capsule()
-                .fill(Color.white.opacity(0.2))
-                .frame(width: 134, height: 5)
-                .padding(.bottom, KelinSpacing.small)
         }
         .kelinScreenBackground()
         .kelinConstrainedContentWidth()
@@ -95,36 +99,21 @@ struct RoomView: View {
             }
         }
         .sheet(isPresented: $showPaperNote) {
-            RoomPaperNoteSheet(letter: viewModel.scene.letter) {
+            let letter = viewModel.scene.letter ?? RoomLetter(
+                titleKey: "away_visit",
+                displayTitle: "去看看守灯的那只，天亮前回来。"
+            )
+            RoomPaperNoteSheet(letter: letter) {
                 showPaperNote = false
             }
         }
-        .sheet(item: $selectedMark) { kind in
-            RoomMarkOriginSheet(kind: kind) {
-                selectedMark = nil
+        .alert(LostRecallGuide.title, isPresented: $showsRecallGuide) {
+            Button(LostRecallGuide.foodButton) {
+                viewModel.submitFoodRecall()
             }
-        }
-        .alert(
-            String(localized: "现在还叫不回来"),
-            isPresented: Binding(
-                get: { recallBlockedMessage != nil },
-                set: { if !$0 { recallBlockedMessage = nil } }
-            )
-        ) {
-            Button(String(localized: "好"), role: .cancel) {
-                recallBlockedMessage = nil
-            }
+            Button(String(localized: "先不用"), role: .cancel) {}
         } message: {
-            Text(recallBlockedMessage ?? "")
-        }
-        .sheet(isPresented: $showSightMemory) {
-            RoomSightMemorySheet(
-                onOpenGallery: {
-                    showSightMemory = false
-                    router.push(.memory)
-                },
-                onDismiss: { showSightMemory = false }
-            )
+            Text(LostRecallGuide.message)
         }
     }
 
@@ -136,15 +125,13 @@ struct RoomView: View {
         RoomSceneStack(
             scene: scene,
             spiritName: viewModel.spiritName,
-            scholarMarks: viewModel.scholarMarks,
             dialogueLine: viewModel.dialogueLine,
             onSpiritTap: { applyHotspot(.spirit) },
-            onEyeMarkTap: { applyHotspot(.eyeMark) },
-            onScholarRuneTap: { applyHotspot(.scholarRune) },
-            onFootprintTap: { applyHotspot(.footprint) },
             onBookshelfTap: { applyHotspot(.bookshelf) },
-            onArtifactTap: { applyHotspot(.artifact) },
-            onPaperNoteTap: { applyHotspot(.paperNote) }
+            onPaperNoteTap: {
+                showPaperNote = true
+            },
+            onTripTap: { router.push(.social) }
         )
         .padding(.horizontal, KelinSpacing.pageHorizontal)
     }
@@ -162,18 +149,18 @@ struct RoomView: View {
             }
         case .openChat:
             router.push(.chat)
-        case let .showMarkOrigin(kind):
-            selectedMark = kind
+        case .openRecallGuide:
+            showsRecallGuide = true
         case .showPaperNote:
             showPaperNote = true
         case .openSocial:
             router.push(.social)
-        case .showSightMemory:
-            showSightMemory = true
-        case .openPact:
-            router.push(.pact)
+        case .openMemory:
+            router.push(.memory)
         case .showMoreMenu:
             showMoreMenu = true
+        case .none:
+            break
         }
     }
 
@@ -182,13 +169,7 @@ struct RoomView: View {
         case .chat:
             router.push(.chat)
         case .recall:
-            if P16P20ContractManifest.liveHasRecallRoute {
-                recallBlockedMessage = String(localized: "找回先等服务端契约对齐，现在不会改成在家。")
-            } else {
-                recallBlockedMessage = String(localized: "找回接口尚未开通，它仍是走失状态。")
-            }
-        case .pact:
-            router.push(.pact)
+            showsRecallGuide = true
         case .social:
             router.push(.social)
         case .history:
@@ -199,16 +180,37 @@ struct RoomView: View {
 
 private struct RoomTopBar: View {
     let subtitle: String
+    let snapshotVersion: Int
+    var isAway: Bool = false
     let onMoreTap: () -> Void
 
     var body: some View {
         HStack {
-            Text(subtitle)
-                .font(.system(size: 13))
-                .foregroundStyle(KelinColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                if !subtitle.isEmpty {
+                    HStack(spacing: 6) {
+                        if isAway {
+                            Circle()
+                                .fill(KelinColor.accentCold)
+                                .frame(width: 6, height: 6)
+                                .shadow(color: KelinColor.accentCold, radius: 4)
+                        }
+
+                        Text(subtitle)
+                            .font(.system(size: 13))
+                            .foregroundStyle(KelinColor.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    }
+                }
+                #if DEBUG
+                Text("snapshot \(snapshotVersion)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(KelinColor.textSecondary.opacity(0.8))
+                    .accessibilityIdentifier("room.snapshotVersion")
+                #endif
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(action: onMoreTap) {
                 Image(systemName: "ellipsis")
@@ -252,11 +254,8 @@ enum RoomPreviewFactory {
             name: "雾生",
             egg: .warm,
             inviteCode: "ABCD2345",
-            traits: TraitValues(closeness: 65, curiosity: 55, sharpness: 35, nocturnal: 40, stubborn: 40),
-            vitals: VitalValues(hunger: 80, energy: 80, mood: 60, bond: 0),
             stage: .whelp,
             status: status,
-            scholarMarks: ["reader"],
             preferences: SpiritPreferences(
                 ttsOn: false,
                 pushOn: false,
@@ -279,16 +278,10 @@ enum RoomPreviewFactory {
 
     private static func previewRoom(status: SpiritStatus) -> RoomSnapshot {
         RoomSnapshot(
-            weather: "cloudy",
-            layers: [
-                RoomLayer(key: "bookshelf", variant: "default"),
-                RoomLayer(key: "door", variant: "default"),
-                RoomLayer(key: "window", variant: "default"),
-            ],
-            letter: status == .lost ? "room.letter.lost" : nil,
-            pendingSightID: nil,
-            unreadFootprintCount: status == .home ? 2 : 0,
-            updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
+            stageImageKey: "whelp_image",
+            letterKey: status == .lost ? "room.letter.lost" : nil,
+            textStatus: "在家",
+            status: status
         )
     }
 }

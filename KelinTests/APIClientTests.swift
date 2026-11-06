@@ -209,7 +209,7 @@ final class APIClientTests: XCTestCase {
                 "code": "QUOTA_EXCEEDED",
                 "message": "quota exceeded",
                 "retryable": false,
-                "details": {"quota": "food", "reset_at": "2026-09-12T16:00:00Z"}
+                "details": {"quota": "chat", "reset_at": "2026-09-12T16:00:00Z"}
               },
               "request_id": "req-quota-reset",
               "server_time": "2026-09-11T09:00:00Z"
@@ -231,7 +231,7 @@ final class APIClientTests: XCTestCase {
             XCTAssertEqual(
                 error,
                 .quotaExceeded(
-                    .food,
+                    .chat,
                     resetAt: APIDecoding.parseDate("2026-09-12T16:00:00Z")
                 )
             )

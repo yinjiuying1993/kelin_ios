@@ -20,6 +20,17 @@ struct MemoryHostView: View {
         .task {
             await viewModel.loadInitial()
         }
+        .onChange(of: appState.sessionStore.memoryClearCount) { _, _ in
+            viewModel.applyClearedMemories()
+        }
+        .onChange(of: appState.sessionStore.snapshot?.latestMemories) { _, memories in
+            guard let memories else { return }
+            viewModel.applySnapshotUpdate(
+                memories: memories,
+                spiritName: viewModel.spiritName,
+                isOffline: appState.isOffline
+            )
+        }
         .onChange(of: appState.sessionStore.snapshot?.spirit?.name) { _, name in
             viewModel.applySnapshotUpdate(
                 spiritName: name ?? viewModel.spiritName,
@@ -31,6 +42,9 @@ struct MemoryHostView: View {
                 spiritName: viewModel.spiritName,
                 isOffline: offline
             )
+            if !offline {
+                Task { await viewModel.flushQueuedRemovals() }
+            }
         }
     }
 }

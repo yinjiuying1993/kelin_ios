@@ -37,9 +37,12 @@ final class MemoryViewModel {
     private let localStore: LocalStore?
     private let clientIDs: MemoryClientIDStore?
     private let accountUserID: UUID?
+    private let snapshotVersionSource: (any SnapshotVersionReading)?
     private let onPatch: ((SessionPatch) -> Void)?
     private var nextCursor: String?
+    private var hiddenIDs: Set<UUID> = []
     private var didRetryInvalidCursor = false
+    private var isFlushingRemovals = false
 
     init(
         memories: [MemorySummary],
@@ -49,6 +52,7 @@ final class MemoryViewModel {
         localStore: LocalStore? = nil,
         clientIDs: MemoryClientIDStore? = nil,
         accountUserID: UUID? = nil,
+        snapshotVersionSource: (any SnapshotVersionReading)? = nil,
         onPatch: ((SessionPatch) -> Void)? = nil
     ) {
         self.memories = memories
@@ -58,7 +62,12 @@ final class MemoryViewModel {
         self.localStore = localStore
         self.clientIDs = clientIDs
         self.accountUserID = accountUserID
+        self.snapshotVersionSource = snapshotVersionSource
         self.onPatch = onPatch
+    }
+
+    var snapshotVersion: Int {
+        snapshotVersionSource?.snapshotVersion ?? 0
     }
 
     var groups: [MemoryDayGroup] {
@@ -111,13 +120,28 @@ final class MemoryViewModel {
         correctionDraft = ""
     }
 
+    func applyClearedMemories() {
+        hiddenIDs.formUnion(memories.map(\.id))
+        memories = []
+        nextCursor = nil
+        hasMore = false
+    }
+
     func applySnapshotUpdate(
         memories: [MemorySummary]? = nil,
         spiritName: String,
         isOffline: Bool
     ) {
         if let memories {
-            self.memories = MemoryCacheRules.rejectResurrection(memories, hiddenIDs: [])
+            let incoming = filter == .all
+                ? memories
+                : memories.filter { $0.type == filter.rawValue }
+            self.memories = MemoryCacheRules.merge(
+                existing: self.memories,
+                incoming: incoming,
+                tombstones: [],
+                previouslyHidden: hiddenIDs
+            )
         }
         self.spiritName = spiritName
         self.isOffline = isOffline
@@ -168,24 +192,45 @@ final class MemoryViewModel {
     }
 
     func submitSeal() async {
-        guard let memory = selectedMemory else { return }
-        await submitSimpleMutation(key: MemoryClientIDStore.sealKey(memory.id)) { clientID in
-            try await memoryService.seal(
-                id: memory.id,
-                expectedVersion: memory.version,
-                clientID: clientID
-            )
-        }
+        await submitRemoval(.seal)
     }
 
     func submitDelete() async {
-        guard let memory = selectedMemory else { return }
-        await submitSimpleMutation(key: MemoryClientIDStore.deleteKey(memory.id)) { clientID in
-            try await memoryService.delete(
-                id: memory.id,
-                expectedVersion: memory.version,
-                clientID: clientID
-            )
+        await submitRemoval(.delete)
+    }
+
+    func flushQueuedRemovals() async {
+        guard !isOffline, !isFlushingRemovals, let localStore, let accountUserID else { return }
+        isFlushingRemovals = true
+        defer { isFlushingRemovals = false }
+
+        let pending: [PendingOperationRecord]
+        do {
+            pending = try await localStore.fetchPendingOperations(accountUserID: accountUserID)
+        } catch {
+            return
+        }
+
+        for operation in pending where operation.kind == .memorySeal || operation.kind == .memoryDelete {
+            if operation.lastErrorCode?.hasPrefix("PERMANENT:") == true {
+                continue
+            }
+            guard let payload = try? MemoryRemovalPayloadCodec.decode(operation.payloadData) else {
+                continue
+            }
+            if let memory = memories.first(where: { $0.id == payload.memoryID }) {
+                await hideRemoval(memory)
+            } else {
+                hiddenIDs.insert(payload.memoryID)
+            }
+            do {
+                let mutation = try await performRemoval(payload, clientID: operation.clientID)
+                await finishRemoval(mutation, key: removalKey(payload.action, memoryID: payload.memoryID), clientID: operation.clientID)
+            } catch let error as AppError {
+                await handleRemovalFailure(error, payload: payload, clientID: operation.clientID)
+            } catch {
+                await handleRemovalFailure(.unknown(requestID: ""), payload: payload, clientID: operation.clientID)
+            }
         }
     }
 
@@ -196,6 +241,220 @@ final class MemoryViewModel {
         }
         await submitSimpleMutation(key: MemoryClientIDStore.clearKey) { clientID in
             try await memoryService.clearAll(clientID: clientID)
+        }
+    }
+
+    private func submitRemoval(_ action: MemoryRemovalAction) async {
+        guard let memory = selectedMemory else { return }
+        let key = removalKey(action, memoryID: memory.id)
+        let clientID = await removalClientID(for: key)
+        let payload = MemoryRemovalPayload(
+            memoryID: memory.id,
+            expectedVersion: memory.version,
+            action: action,
+            memory: memory
+        )
+
+        if isOffline {
+            guard await enqueueRemoval(payload, clientID: clientID) else {
+                mutationError = .networkUnavailable
+                return
+            }
+            await hideRemoval(memory)
+            confirm = nil
+            dismissDetail()
+            mutationError = nil
+            return
+        }
+
+        _ = await enqueueRemoval(payload, clientID: clientID)
+        await hideRemoval(memory)
+        confirm = nil
+        dismissDetail()
+
+        do {
+            let mutation = try await performRemoval(payload, clientID: clientID)
+            await finishRemoval(mutation, key: key, clientID: clientID)
+        } catch let error as AppError {
+            await handleRemovalFailure(error, payload: payload, clientID: clientID)
+        } catch {
+            await handleRemovalFailure(.unknown(requestID: ""), payload: payload, clientID: clientID)
+        }
+    }
+
+    private func removalClientID(for key: String) async -> UUID {
+        if let clientIDs, let accountUserID, let clientID = try? await clientIDs.clientID(for: key, accountUserID: accountUserID) {
+            return clientID
+        }
+        return UUID()
+    }
+
+    private func removalKey(_ action: MemoryRemovalAction, memoryID: UUID) -> String {
+        switch action {
+        case .seal:
+            MemoryClientIDStore.sealKey(memoryID)
+        case .delete:
+            MemoryClientIDStore.deleteKey(memoryID)
+        }
+    }
+
+    private func performRemoval(_ payload: MemoryRemovalPayload, clientID: UUID) async throws -> MemoryMutation {
+        switch payload.action {
+        case .seal:
+            try await memoryService.seal(
+                id: payload.memoryID,
+                expectedVersion: payload.expectedVersion,
+                clientID: clientID
+            )
+        case .delete:
+            try await memoryService.delete(
+                id: payload.memoryID,
+                expectedVersion: payload.expectedVersion,
+                clientID: clientID
+            )
+        }
+    }
+
+    private func finishRemoval(_ mutation: MemoryMutation, key: String, clientID: UUID) async {
+        for memory in mutation.patch.memoriesUpsert where MemoryPresentationRules.isListable(memory) {
+            hiddenIDs.remove(memory.id)
+        }
+        hiddenIDs.formUnion(mutation.patch.memoryTombstones.map(\.id))
+        memories = MemoryCacheRules.merge(
+            existing: memories,
+            incoming: mutation.patch.memoriesUpsert,
+            tombstones: mutation.patch.memoryTombstones,
+            previouslyHidden: hiddenIDs
+        )
+        onPatch?(mutation.patch)
+        await persist(mutation: mutation)
+        if let localStore, let accountUserID {
+            try? await localStore.deletePendingOperation(id: clientID, accountUserID: accountUserID)
+        }
+        if let clientIDs, let accountUserID {
+            try? await clientIDs.forget(key: key, accountUserID: accountUserID)
+        }
+        mutationError = nil
+    }
+
+    private func handleRemovalFailure(
+        _ error: AppError,
+        payload: MemoryRemovalPayload,
+        clientID: UUID
+    ) async {
+        if MemoryMutationRules.removalFailure(for: error) == .retryable,
+           await enqueueRemoval(payload, clientID: clientID) {
+            mutationError = nil
+            return
+        }
+
+        await restoreRemoval(payload.memory)
+        if let localStore, let accountUserID {
+            let failed = PendingOperationRecord(
+                id: clientID,
+                accountUserID: accountUserID,
+                kind: payload.action == .seal ? .memorySeal : .memoryDelete,
+                clientID: clientID,
+                payloadData: (try? MemoryRemovalPayloadCodec.encode(payload)) ?? Data(),
+                createdAt: Date(),
+                attemptCount: 1,
+                nextRetryAt: nil,
+                lastErrorCode: "PERMANENT:\(error.diagnosticCode)",
+                state: .failed
+            )
+            try? await localStore.upsertPendingOperation(failed)
+        }
+        if let clientIDs, let accountUserID {
+            try? await clientIDs.forget(key: removalKey(payload.action, memoryID: payload.memoryID), accountUserID: accountUserID)
+        }
+        mutationError = error
+    }
+
+    private func hideRemoval(_ memory: MemorySummary) async {
+        let deletedAt = Date()
+        hiddenIDs.insert(memory.id)
+        memories.removeAll { $0.id == memory.id }
+        guard let localStore, let accountUserID else {
+            onPatch?(removalTombstonePatch(memory.id, deletedAt: deletedAt))
+            return
+        }
+        let payload = (try? MemoryCodec.encode(memory)) ?? Data()
+        try? await localStore.upsertMemory(
+            CachedMemoryRecord(
+                id: memory.id,
+                accountUserID: accountUserID,
+                payloadData: payload,
+                isTombstone: true,
+                updatedAt: deletedAt
+            )
+        )
+        onPatch?(removalTombstonePatch(memory.id, deletedAt: deletedAt))
+    }
+
+    private func removalTombstonePatch(_ id: UUID, deletedAt: Date) -> SessionPatch {
+        SessionPatch(
+            snapshotVersion: snapshotVersion,
+            spirit: nil,
+            preferences: nil,
+            room: nil,
+            onboarding: nil,
+            memoryTombstones: [MemoryTombstone(id: id, deletedAt: deletedAt)],
+            serverTime: nil
+        )
+    }
+
+    private func restoreRemoval(_ memory: MemorySummary) async {
+        hiddenIDs.remove(memory.id)
+        memories = MemoryCacheRules.merge(
+            existing: memories,
+            incoming: [memory],
+            tombstones: [],
+            previouslyHidden: hiddenIDs
+        )
+        if let localStore, let accountUserID {
+            let payload = (try? MemoryCodec.encode(memory)) ?? Data()
+            try? await localStore.upsertMemory(
+                CachedMemoryRecord(
+                    id: memory.id,
+                    accountUserID: accountUserID,
+                    payloadData: payload,
+                    isTombstone: false,
+                    updatedAt: Date()
+                )
+            )
+        }
+        onPatch?(
+            SessionPatch(
+                snapshotVersion: snapshotVersion,
+                spirit: nil,
+                preferences: nil,
+                room: nil,
+                onboarding: nil,
+                memoriesUpsert: [memory],
+                serverTime: nil
+            )
+        )
+    }
+
+    private func enqueueRemoval(_ payload: MemoryRemovalPayload, clientID: UUID) async -> Bool {
+        guard let localStore, let accountUserID else { return false }
+        do {
+            let record = PendingOperationRecord(
+                id: clientID,
+                accountUserID: accountUserID,
+                kind: payload.action == .seal ? .memorySeal : .memoryDelete,
+                clientID: clientID,
+                payloadData: try MemoryRemovalPayloadCodec.encode(payload),
+                createdAt: Date(),
+                attemptCount: 0,
+                nextRetryAt: nil,
+                lastErrorCode: nil,
+                state: .pending
+            )
+            try await localStore.upsertPendingOperation(record)
+            return true
+        } catch {
+            return false
         }
     }
 
@@ -240,7 +499,19 @@ final class MemoryViewModel {
         }
 
         let mutation = try await work(clientID)
-        memories = MemoryCacheRules.applyMutation(existing: memories, mutation: mutation)
+        if mutation.patch.clearsAllMemories || mutation.resourceType == "memory_clear" {
+            hiddenIDs.formUnion(memories.map(\.id))
+        }
+        hiddenIDs.formUnion(mutation.patch.memoryTombstones.map(\.id))
+        memories = MemoryCacheRules.merge(
+            existing: memories,
+            incoming: mutation.patch.memoriesUpsert,
+            tombstones: mutation.patch.memoryTombstones,
+            previouslyHidden: hiddenIDs
+        )
+        if mutation.patch.clearsAllMemories || mutation.resourceType == "memory_clear" {
+            memories = []
+        }
         onPatch?(mutation.patch)
         await persist(mutation: mutation)
         if let clientIDs, let accountUserID {
@@ -255,6 +526,8 @@ final class MemoryViewModel {
             return
         }
 
+        await flushQueuedRemovals()
+
         isLoading = true
         defer { isLoading = false }
 
@@ -264,17 +537,16 @@ final class MemoryViewModel {
                 cursor: reset ? nil : nextCursor,
                 limit: 30
             )
-            if reset {
-                memories = MemoryCacheRules.merge(existing: [], incoming: page.items, tombstones: page.tombstones)
-            } else {
-                memories = MemoryCacheRules.merge(
-                    existing: memories,
-                    incoming: page.items,
-                    tombstones: page.tombstones
-                )
-            }
+            let hidden = hiddenIDs.union(page.tombstones.map(\.id))
+            memories = MemoryCacheRules.merge(
+                existing: reset ? [] : memories,
+                incoming: page.items,
+                tombstones: page.tombstones,
+                previouslyHidden: hidden
+            )
+            hiddenIDs = hidden
             nextCursor = page.nextCursor
-            hasMore = page.hasMore
+            hasMore = page.hasMore && page.nextCursor?.isEmpty == false
             loadError = nil
             await persist(page: page, replace: reset)
         } catch AppError.invalidCursor {

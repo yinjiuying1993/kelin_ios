@@ -3,9 +3,7 @@ import SwiftUI
 struct RoomHomeEnvironmentView: View {
     let scene: RoomSceneModel
     let canvasSize: CGSize
-    var onFootprintTap: (() -> Void)?
     var onBookshelfTap: (() -> Void)?
-    var onArtifactTap: (() -> Void)?
     var onPaperNoteTap: (() -> Void)?
 
     var body: some View {
@@ -14,11 +12,8 @@ struct RoomHomeEnvironmentView: View {
             doorway
             bookshelf
             windowsillArtifact
-            if scene.unreadFootprints > 0 {
-                doorwayFootprint
-            }
-            if scene.letter != nil || scene.primaryState == .home {
-                paperNote
+            if let letter = scene.letter {
+                paperNote(letter)
             }
         }
         .allowsHitTesting(scene.primaryState == .home)
@@ -46,7 +41,7 @@ struct RoomHomeEnvironmentView: View {
                 .frame(width: canvasSize.width * 0.16, height: 1)
         }
         .frame(width: canvasSize.width * 0.27, height: canvasSize.height * 0.34)
-        .position(x: canvasSize.width * 0.22, y: canvasSize.height * 0.22)
+        .position(x: canvasSize.width * 0.14, y: canvasSize.height * 0.22)
     }
 
     private var bookshelf: some View {
@@ -76,14 +71,13 @@ struct RoomHomeEnvironmentView: View {
         )
         .frame(width: canvasSize.width * 0.31)
         .contentShape(Rectangle())
-        .position(x: canvasSize.width * 0.2, y: canvasSize.height * 0.58)
+        .position(x: canvasSize.width * 0.2, y: canvasSize.height * 0.78)
         .accessibilityLabel(RoomHotspotRules.accessibilityLabel(for: .bookshelf))
         .accessibilityHint(RoomHotspotRules.accessibilityHint(for: .bookshelf))
     }
 
     private var windowsillArtifact: some View {
-        Button(action: { onArtifactTap?() }) {
-            ZStack {
+        ZStack {
                 Circle()
                     .fill(KelinColor.accentWarm.opacity(0.15))
                     .blur(radius: 9)
@@ -117,17 +111,9 @@ struct RoomHomeEnvironmentView: View {
                         .fill(Color.white.opacity(0.2))
                         .frame(width: 28, height: 2)
                 }
-            }
         }
-        .buttonStyle(.plain)
-        .frame(
-            minWidth: RoomHotspotRules.minimumTouchTarget,
-            minHeight: RoomHotspotRules.minimumTouchTarget
-        )
-        .contentShape(Rectangle())
-        .position(x: canvasSize.width * 0.26, y: canvasSize.height * 0.42)
-        .accessibilityLabel(RoomHotspotRules.accessibilityLabel(for: .artifact))
-        .accessibilityHint(RoomHotspotRules.accessibilityHint(for: .artifact))
+        .accessibilityHidden(true)
+        .position(x: canvasSize.width * 0.18, y: canvasSize.height * 0.42)
     }
 
     private var doorway: some View {
@@ -148,40 +134,7 @@ struct RoomHomeEnvironmentView: View {
             .position(x: canvasSize.width * 0.88, y: canvasSize.height * 0.42)
     }
 
-    private var doorwayFootprint: some View {
-        Button(action: { onFootprintTap?() }) {
-            VStack(spacing: 4) {
-                ZStack {
-                    Ellipse()
-                        .fill(KelinColor.accent.opacity(0.25))
-                        .frame(width: 32, height: 16)
-                        .overlay {
-                            Ellipse()
-                                .stroke(KelinColor.accent.opacity(0.4), lineWidth: 1)
-                        }
-                        .rotationEffect(.degrees(-18))
-                        .shadow(color: KelinColor.accent.opacity(0.4), radius: 7)
-                    Circle()
-                        .fill(KelinColor.accent.opacity(0.5))
-                        .frame(width: 10, height: 10)
-                        .offset(x: 8, y: -8)
-                }
-                Text(String(localized: "门口足迹"))
-                    .kelinTypography(KelinTypography.label, color: KelinColor.textSecondary.opacity(0.6))
-            }
-        }
-        .buttonStyle(.plain)
-        .frame(
-            minWidth: RoomHotspotRules.minimumTouchTarget,
-            minHeight: RoomHotspotRules.minimumTouchTarget
-        )
-        .contentShape(Rectangle())
-        .position(x: canvasSize.width * 0.78, y: canvasSize.height * 0.72)
-        .accessibilityLabel(RoomHotspotRules.accessibilityLabel(for: .footprint))
-        .accessibilityHint(RoomHotspotRules.accessibilityHint(for: .footprint))
-    }
-
-    private var paperNote: some View {
+    private func paperNote(_ letter: RoomLetter) -> some View {
         Button(action: { onPaperNoteTap?() }) {
             VStack(spacing: 6) {
                 ZStack(alignment: .topTrailing) {
@@ -207,8 +160,10 @@ struct RoomHomeEnvironmentView: View {
                         .shadow(color: KelinColor.accentWarm.opacity(0.8), radius: 3)
                         .offset(x: 4, y: -4)
                 }
-                Text(String(localized: "地上字条"))
+                Text(letter.displayTitle)
                     .kelinTypography(KelinTypography.label, color: KelinColor.textSecondary.opacity(0.7))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
             }
         }
         .buttonStyle(.plain)
@@ -218,7 +173,7 @@ struct RoomHomeEnvironmentView: View {
         )
         .contentShape(Rectangle())
         .position(x: canvasSize.width * 0.5, y: canvasSize.height * 0.82)
-        .accessibilityLabel(scene.letter?.displayTitle ?? RoomHotspotRules.accessibilityLabel(for: .paperNote))
+        .accessibilityLabel(letter.displayTitle)
         .accessibilityHint(RoomHotspotRules.accessibilityHint(for: .paperNote))
     }
 

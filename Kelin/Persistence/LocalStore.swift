@@ -37,6 +37,14 @@ actor LocalStore {
         return try modelContext.fetch(descriptor).first.map(Self.bootstrapRecord)
     }
 
+    func fetchLatestBootstrap() throws -> CachedBootstrapRecord? {
+        var descriptor = FetchDescriptor<CachedBootstrap>(
+            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first.map(Self.bootstrapRecord)
+    }
+
     func upsertMessage(_ record: CachedMessageRecord) throws {
         try upsertMessageModel(record)
         try enforceMessageLimits(accountUserID: record.accountUserID)
@@ -143,32 +151,36 @@ actor LocalStore {
         return try modelContext.fetch(descriptor).map(Self.postcardRecord)
     }
 
-    func upsertPact(_ record: CachedPactRecord) throws {
-        try upsertPactModel(record)
-        try modelContext.save()
-    }
-
-    func fetchPacts(accountUserID: UUID) throws -> [CachedPactRecord] {
-        let targetAccountUserID = accountUserID
-        let descriptor = FetchDescriptor<CachedPact>(
-            predicate: #Predicate { $0.accountUserID == targetAccountUserID },
-            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
-        )
-        return try modelContext.fetch(descriptor).map(Self.pactRecord)
-    }
-
     func upsertDraft(_ record: DraftRecord) throws {
         try upsertDraftModel(record)
         try modelContext.save()
     }
 
     func fetchDrafts(accountUserID: UUID) throws -> [DraftRecord] {
+        try discardRetiredFeedRecords()
         let targetAccountUserID = accountUserID
         let descriptor = FetchDescriptor<Draft>(
             predicate: #Predicate { $0.accountUserID == targetAccountUserID },
             sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
         )
         return try modelContext.fetch(descriptor).map(Self.draftRecord)
+    }
+
+    private func discardRetiredFeedRecords() throws {
+        let retiredDrafts: Set<String> = ["knowledge", "emotion", "promise", "sight", "feedStableIDs"]
+        let retiredPending: Set<String> = ["feedFood", "feedEmotion"]
+        var changed = false
+        for draft in try modelContext.fetch(FetchDescriptor<Draft>()) where retiredDrafts.contains(draft.kindRawValue) {
+            modelContext.delete(draft)
+            changed = true
+        }
+        for operation in try modelContext.fetch(FetchDescriptor<PendingOperation>()) where retiredPending.contains(operation.kindRawValue) {
+            modelContext.delete(operation)
+            changed = true
+        }
+        if changed {
+            try modelContext.save()
+        }
     }
 
     func deleteDraft(id: UUID, accountUserID: UUID) throws {
@@ -193,6 +205,7 @@ actor LocalStore {
     }
 
     func fetchPendingOperations(accountUserID: UUID) throws -> [PendingOperationRecord] {
+        try discardRetiredFeedRecords()
         let targetAccountUserID = accountUserID
         let descriptor = FetchDescriptor<PendingOperation>(
             predicate: #Predicate { $0.accountUserID == targetAccountUserID },
@@ -252,14 +265,6 @@ actor LocalStore {
             modelContext.delete(postcard)
         }
 
-        for pact in try modelContext.fetch(
-            FetchDescriptor<CachedPact>(
-                predicate: #Predicate { $0.accountUserID == targetAccountUserID }
-            )
-        ) {
-            modelContext.delete(pact)
-        }
-
         for draft in try modelContext.fetch(
             FetchDescriptor<Draft>(
                 predicate: #Predicate { $0.accountUserID == targetAccountUserID }
@@ -273,6 +278,31 @@ actor LocalStore {
                 predicate: #Predicate { $0.accountUserID == targetAccountUserID }
             )
         ) {
+            modelContext.delete(operation)
+        }
+
+        try modelContext.save()
+    }
+
+    func clearAccounts(except keptAccountUserID: UUID?) throws {
+        let kept = keptAccountUserID
+
+        for bootstrap in try modelContext.fetch(FetchDescriptor<CachedBootstrap>()) where bootstrap.accountUserID != kept {
+            modelContext.delete(bootstrap)
+        }
+        for message in try modelContext.fetch(FetchDescriptor<CachedMessage>()) where message.accountUserID != kept {
+            modelContext.delete(message)
+        }
+        for memory in try modelContext.fetch(FetchDescriptor<CachedMemory>()) where memory.accountUserID != kept {
+            modelContext.delete(memory)
+        }
+        for postcard in try modelContext.fetch(FetchDescriptor<CachedPostcard>()) where postcard.accountUserID != kept {
+            modelContext.delete(postcard)
+        }
+        for draft in try modelContext.fetch(FetchDescriptor<Draft>()) where draft.accountUserID != kept {
+            modelContext.delete(draft)
+        }
+        for operation in try modelContext.fetch(FetchDescriptor<PendingOperation>()) where operation.accountUserID != kept {
             modelContext.delete(operation)
         }
 
@@ -362,31 +392,6 @@ actor LocalStore {
         }
     }
 
-    private func upsertPactModel(_ record: CachedPactRecord) throws {
-        let recordID = record.id
-        let accountUserID = record.accountUserID
-        var descriptor = FetchDescriptor<CachedPact>(
-            predicate: #Predicate { pact in
-                pact.id == recordID && pact.accountUserID == accountUserID
-            }
-        )
-        descriptor.fetchLimit = 1
-
-        if let existing = try modelContext.fetch(descriptor).first {
-            existing.payloadData = record.payloadData
-            existing.updatedAt = record.updatedAt
-        } else {
-            modelContext.insert(
-                CachedPact(
-                    id: record.id,
-                    accountUserID: record.accountUserID,
-                    payloadData: record.payloadData,
-                    updatedAt: record.updatedAt
-                )
-            )
-        }
-    }
-
     private func upsertDraftModel(_ record: DraftRecord) throws {
         let recordID = record.id
         let accountUserID = record.accountUserID
@@ -426,7 +431,9 @@ actor LocalStore {
 
         if let existing = try modelContext.fetch(descriptor).first {
             existing.kind = record.kind
-            existing.clientID = record.clientID
+            if existing.clientID == PendingOperationRecord.missingClientID {
+                existing.clientID = record.clientID
+            }
             existing.payloadData = record.payloadData
             existing.createdAt = record.createdAt
             existing.attemptCount = record.attemptCount
@@ -545,15 +552,6 @@ private extension LocalStore {
             payloadData: model.payloadData,
             isRead: model.isRead,
             createdAt: model.createdAt
-        )
-    }
-
-    static func pactRecord(from model: CachedPact) -> CachedPactRecord {
-        CachedPactRecord(
-            id: model.id,
-            accountUserID: model.accountUserID,
-            payloadData: model.payloadData,
-            updatedAt: model.updatedAt
         )
     }
 

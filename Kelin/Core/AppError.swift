@@ -11,20 +11,16 @@ enum QuotaKind: String, CaseIterable, Equatable, Sendable, Codable {
     case chat
     case asr
     case tts
-    case sight
     case search
     case visit
-    case pact
-    case food
-    case knowledge
-    case emotion
 }
 
 enum AppError: Error, Equatable, Sendable {
     case unauthenticated
     case networkUnavailable
     case timedOut
-    case invalidInput
+    case invalidInput(craftFieldKey: String?)
+    case askClosed
     case invalidCursor
     case permissionDenied(PermissionKind)
     case rateLimited
@@ -36,12 +32,14 @@ enum AppError: Error, Equatable, Sendable {
     case conflict
     case selfFriendNotAllowed
     case accountDeletePending
-    case reportLineUnavailable
     case spiritNotLost
     case recallSourceInvalid
-    case sightUploadUnavailable
     case idempotencyConflict
     case idempotencyInProgress
+    case cardTextRejected
+    case cardVoiceRejected
+    case cardImageRejected
+    case visitCardClosed
     case decoding
     case cancelled
     case unknown(requestID: String)
@@ -56,6 +54,8 @@ enum AppError: Error, Equatable, Sendable {
             "TIMED_OUT"
         case .invalidInput:
             "INVALID_INPUT"
+        case .askClosed:
+            "ASK_CLOSED"
         case .invalidCursor:
             "INVALID_CURSOR"
         case let .permissionDenied(kind):
@@ -78,18 +78,22 @@ enum AppError: Error, Equatable, Sendable {
             "SELF_FRIEND_NOT_ALLOWED"
         case .accountDeletePending:
             "ACCOUNT_DELETE_PENDING"
-        case .reportLineUnavailable:
-            "REPORT_LINE_UNAVAILABLE"
         case .spiritNotLost:
             "SPIRIT_NOT_LOST"
         case .recallSourceInvalid:
             "RECALL_SOURCE_INVALID"
-        case .sightUploadUnavailable:
-            "SIGHT_UPLOAD_UNAVAILABLE"
         case .idempotencyConflict:
             "IDEMPOTENCY_CONFLICT"
         case .idempotencyInProgress:
             "IDEMPOTENCY_IN_PROGRESS"
+        case .cardTextRejected:
+            "CARD_TEXT_REJECTED"
+        case .cardVoiceRejected:
+            "CARD_VOICE_REJECTED"
+        case .cardImageRejected:
+            "CARD_IMAGE_REJECTED"
+        case .visitCardClosed:
+            "VISIT_CARD_CLOSED"
         case .decoding:
             "DECODING"
         case .cancelled:

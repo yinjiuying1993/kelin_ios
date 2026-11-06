@@ -32,7 +32,7 @@ actor MockAgreementGateService: AgreementGateServiceProtocol {
         try Task.checkCancellation()
 
         guard consents.aiDisclosure.explicitlyAccepted else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
 
         if let error = configuration.error {

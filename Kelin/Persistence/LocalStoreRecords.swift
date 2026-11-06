@@ -32,13 +32,6 @@ struct CachedPostcardRecord: Equatable, Sendable, Identifiable {
     let createdAt: Date
 }
 
-struct CachedPactRecord: Equatable, Sendable, Identifiable {
-    let id: UUID
-    let accountUserID: UUID
-    let payloadData: Data
-    let updatedAt: Date
-}
-
 struct DraftRecord: Equatable, Sendable, Identifiable {
     let id: UUID
     let accountUserID: UUID
@@ -48,6 +41,13 @@ struct DraftRecord: Equatable, Sendable, Identifiable {
 }
 
 struct PendingOperationRecord: Equatable, Sendable, Identifiable {
+    /// A stored write with no idempotency id. The queue must not replay it.
+    static let missingClientID = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
+
+    var replaysAutomatically: Bool {
+        clientID != Self.missingClientID
+    }
+
     let id: UUID
     let accountUserID: UUID
     let kind: PendingOperationKind

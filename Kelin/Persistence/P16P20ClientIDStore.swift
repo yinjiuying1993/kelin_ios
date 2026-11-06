@@ -68,12 +68,9 @@ struct P16P20ClientIDStore: Sendable {
     static let settingsVisitKey = "settings.visit_on"
     static let settingsLocationKey = "settings.location_weather_on"
     static let settingsSearchKey = "settings.remote_search_on"
-    static let settingsDNDKey = "settings.dnd"
     static let settingsDeleteAccountKey = "settings.delete_account"
-
-    static func reportLineKey(_ reportID: UUID) -> String {
-        "report.line:\(reportID.uuidString.lowercased())"
-    }
+    static let memoryClearKey = "memory.clear"
+    static let recallKey = "recall"
 
     private func persist(_ ids: P16P20StableIDs, accountUserID: UUID) async throws {
         let existing = try await loadDraft(accountUserID: accountUserID)

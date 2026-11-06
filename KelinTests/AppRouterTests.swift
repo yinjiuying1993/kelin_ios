@@ -27,13 +27,26 @@ final class AppRouterTests: XCTestCase {
         XCTAssertNil(router.sheet)
     }
 
+    func testSelectingARoomTabDoesNotEnterChat() {
+        let router = AppRouter()
+
+        router.select(.craft)
+        router.select(.ask)
+        router.select(.speak)
+
+        XCTAssertEqual(router.roomTab, .speak)
+        XCTAssertTrue(router.path.isEmpty)
+    }
+
     func testResetClearsPathAndSheet() {
         let router = AppRouter()
+        router.select(.craft)
         router.push(.settings)
         router.present(.addFriend)
 
         router.reset()
 
+        XCTAssertEqual(router.roomTab, .speak)
         XCTAssertTrue(router.path.isEmpty)
         XCTAssertNil(router.sheet)
     }

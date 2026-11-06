@@ -10,8 +10,7 @@ enum P16P20ContractManifest {
 
     static let liveHasFriendsRoutes = true
     static let liveHasPostcardRoutes = true
-    static let liveHasDeviceRoute = true
-    static let liveHasReportRoutes = true
+    static let liveHasDeviceRoute = false
     static let liveHasSpiritPatch = true
     static let liveHasAccountDelete = true
     static let liveHasRecallRoute = false
@@ -30,11 +29,16 @@ enum P16P20ContractManifest {
         "DELETE /api/v1/friends/{friend_id}",
         "GET /api/v1/postcards",
         "PATCH /api/v1/postcards/{postcard_id}/read",
-        "POST /api/v1/devices",
-        "GET /api/v1/report",
-        "POST /api/v1/report/line",
         "PATCH /api/v1/spirit",
         "DELETE /api/v1/account",
+    ]
+
+    static let removedPaths: [String] = [
+        "POST /api/v1/devices",
+        "POST /api/v1/moderate-sight",
+        "POST /api/v1/onboarding/complete",
+        "GET /api/v1/report",
+        "POST /api/v1/report/line",
     ]
 
     static let missingDocumentPaths: [String] = [

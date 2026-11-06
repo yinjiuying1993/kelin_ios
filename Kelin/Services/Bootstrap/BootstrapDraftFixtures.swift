@@ -1,8 +1,18 @@
 import Foundation
 
 
+enum V1ContractLock {
+    /// SHA-256 of `GET http://192.168.100.212:8000/openapi.json` on 2026-10-12.
+    static let fetchedOpenAPISHA256 = "4dabb779f4ba0c63a824112f1e86384a8c98036dffd4b11db9181c2566503068"
+    /// Digest printed in `1_plan/phases/ios-handoff.md`. It does not match the fetched bytes.
+    static let handoffDocumentSHA256 = "d688d428886a79e3f1d6b50a2ccf332191643ba497863412e7f2a7c35d6d0c7e"
+    /// P16 live OpenAPI. Historical only; current fixtures must not use it as the lock.
+    static let v0OpenAPISHA256 = "614c0fd78437ce625aa5f184088736b27388369aba40835bf8326b92cc18fb70"
+}
+
 enum BootstrapDraftFixtures {
-    // Source: kelin_server_technical_spec.md §9.2 (draft, Mock-only; OpenAPI SHA pending)
+    // Fields follow the fetched OpenAPI `BootstrapSnapshot` / `SpiritPublic` / `RoomPublic`.
+    // There is no onboarding object and no five-round hatching snapshot.
 
     static let newUserEnvelope = """
     {
@@ -13,12 +23,6 @@ enum BootstrapDraftFixtures {
         "api_version": "v1",
         "spirit": null,
         "room": null,
-        "onboarding": {
-          "required": true,
-          "step": 0,
-          "total_steps": 5,
-          "completed_at": null
-        },
         "latest_memories": [],
         "unread_postcards": [],
         "active_pact": null,
@@ -37,8 +41,7 @@ enum BootstrapDraftFixtures {
         },
         "quotas": [],
         "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
+          "remote_search": true
         }
       },
       "error": null,
@@ -47,6 +50,7 @@ enum BootstrapDraftFixtures {
     }
     """
 
+    /// Just-created spirit. The old name remains so existing mocks keep compiling.
     static let onboardingUserEnvelope = """
     {
       "ok": true,
@@ -56,7 +60,6 @@ enum BootstrapDraftFixtures {
         "api_version": "v1",
         "spirit": {
           "id": "00000000-0000-0000-0000-000000000101",
-          "user_id": "00000000-0000-0000-0000-0000000000A1",
           "name": "未名",
           "egg": "warm",
           "invite_code": "ABCD2345",
@@ -71,39 +74,16 @@ enum BootstrapDraftFixtures {
           "bond": 0,
           "stage": "whelp",
           "status": "home",
-          "scholar_marks": [],
-          "version": 12,
-          "away_until": null,
-          "study_until": null,
-          "last_interact_at": "2026-09-07T03:46:00Z",
-          "created_at": "2026-09-07T03:46:00Z",
-          "updated_at": "2026-09-07T03:46:00Z",
-          "hatched_at": null,
-          "preferences": {
-            "tts_on": false,
-            "push_on": false,
-            "visit_on": true,
-            "dnd_start": "23:00",
-            "dnd_end": "08:00",
-            "timezone": "Asia/Shanghai",
-            "default_city": null,
-            "location_weather_on": false,
-            "remote_search_on": true
-          }
+          "version": 1,
+          "hatched_at": "2026-09-07T03:46:00Z",
+          "created_at": "2026-09-07T03:46:00Z"
         },
         "room": {
-          "weather": "cloudy",
-          "layers": [],
-          "letter": null,
-          "pending_sight": null,
-          "unread_footprint_count": 0,
-          "updated_at": "2026-09-07T03:46:00Z"
-        },
-        "onboarding": {
-          "required": true,
-          "step": 3,
-          "total_steps": 5,
-          "completed_at": null
+          "stage_image_key": "whelp_image",
+          "primary_emotion_label": "平静",
+          "letter_key": null,
+          "text_status": "在家",
+          "status": "home"
         },
         "latest_memories": [],
         "unread_postcards": [],
@@ -125,15 +105,16 @@ enum BootstrapDraftFixtures {
           {"capability": "chat", "used": 2, "limit": 100, "reset_at": "2026-09-08T00:00:00Z"}
         ],
         "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
+          "remote_search": true
         }
       },
       "error": null,
-      "request_id": "req-bootstrap-onboarding",
+      "request_id": "req-bootstrap-created-room",
       "server_time": "2026-09-07T03:46:00Z"
     }
     """
+
+    static var createdRoomEnvelope: String { onboardingUserEnvelope }
 
     static let fullUserEnvelope = """
     {
@@ -144,7 +125,6 @@ enum BootstrapDraftFixtures {
         "api_version": "v1",
         "spirit": {
           "id": "00000000-0000-0000-0000-000000000201",
-          "user_id": "00000000-0000-0000-0000-0000000000B1",
           "name": "雾生",
           "egg": "cold",
           "invite_code": "WXYZ6789",
@@ -159,43 +139,30 @@ enum BootstrapDraftFixtures {
           "bond": 12,
           "stage": "formed",
           "status": "home",
-          "scholar_marks": ["reader"],
           "version": 184,
-          "away_until": null,
-          "study_until": null,
-          "last_interact_at": "2026-09-07T03:46:00Z",
-          "created_at": "2026-08-30T03:46:00Z",
-          "updated_at": "2026-09-07T03:46:00Z",
           "hatched_at": "2026-09-01T03:46:00Z",
-          "preferences": {
-            "tts_on": true,
-            "push_on": false,
-            "visit_on": true,
-            "dnd_start": "23:00",
-            "dnd_end": "08:00",
-            "timezone": "Asia/Shanghai",
-            "default_city": "上海",
-            "location_weather_on": false,
-            "remote_search_on": true
-          }
+          "created_at": "2026-08-30T03:46:00Z"
         },
         "room": {
-          "weather": "rain",
-          "layers": [
-            {"key": "floor", "variant": "default"}
-          ],
-          "letter": null,
-          "pending_sight": null,
-          "unread_footprint_count": 2,
-          "updated_at": "2026-09-07T03:46:00Z"
+          "stage_image_key": "formed_image",
+          "primary_emotion_label": "专注",
+          "letter_key": null,
+          "text_status": "在家",
+          "status": "home"
         },
-        "onboarding": {
-          "required": false,
-          "step": 5,
-          "total_steps": 5,
-          "completed_at": "2026-09-01T03:46:00Z"
-        },
-        "latest_memories": [],
+        "latest_memories": [
+          {
+            "id": "50000000-0000-4000-8000-000000000001",
+            "type": "preference",
+            "summary": "希望被叫阿年",
+            "tags": ["name"],
+            "salience": 80,
+            "confidence": 0.9,
+            "status": "active",
+            "version": 1,
+            "created_at": "2026-09-02T03:46:00Z"
+          }
+        ],
         "unread_postcards": [],
         "active_pact": null,
         "report": {
@@ -216,55 +183,11 @@ enum BootstrapDraftFixtures {
           {"capability": "tts", "used": 1, "limit": 20, "reset_at": "2026-09-08T00:00:00Z"}
         ],
         "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
+          "remote_search": true
         }
       },
       "error": null,
       "request_id": "req-bootstrap-full-user",
-      "server_time": "2026-09-07T03:46:00Z"
-    }
-    """
-
-    static let unknownReportStatusEnvelope = """
-    {
-      "ok": true,
-      "data": {
-        "schema_version": 2,
-        "snapshot_version": 1,
-        "api_version": "v1",
-        "spirit": null,
-        "room": null,
-        "onboarding": {
-          "required": true,
-          "step": 0,
-          "total_steps": 5,
-          "completed_at": null
-        },
-        "latest_memories": [],
-        "unread_postcards": [],
-        "active_pact": null,
-        "report": {
-          "status": "not-a-real-status",
-          "report_id": null,
-          "eligibility": {
-            "is_eligible": false,
-            "eligible_at": "2026-09-14T00:00:00Z",
-            "days_remaining": 7,
-            "required_dialogue_rounds": 10,
-            "completed_dialogue_rounds": 0,
-            "dialogue_rounds_remaining": 10
-          },
-          "card": null
-        },
-        "quotas": [],
-        "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
-        }
-      },
-      "error": null,
-      "request_id": "req-bootstrap-unknown-status",
       "server_time": "2026-09-07T03:46:00Z"
     }
     """
@@ -296,8 +219,7 @@ enum BootstrapDraftFixtures {
         },
         "quotas": [],
         "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
+          "remote_search": true
         }
       },
       "error": null,
@@ -332,24 +254,16 @@ enum BootstrapDraftFixtures {
           "bond": 0,
           "stage": "whelp",
           "status": "home",
-          "scholar_marks": [],
           "version": 1,
-          "onboarding_step": 0,
-          "onboarding_completed_at": null,
-          "hatched_at": null,
+          "hatched_at": "2026-09-09T10:27:00.123456+00:00",
           "created_at": "2026-09-09T10:27:00.123456+00:00"
         },
         "room": {
-          "weather": "cloudy",
-          "layers": [],
-          "letter": null,
-          "pending_sight": null,
-          "unread_footprint_count": 0,
-          "updated_at": "2026-09-09T10:27:00.123456+00:00"
-        },
-        "onboarding": {
-          "required": true,
-          "step": 0
+          "stage_image_key": "whelp_image",
+          "primary_emotion_label": "平静",
+          "letter_key": null,
+          "text_status": "在家",
+          "status": "home"
         },
         "latest_memories": [],
         "unread_postcards": [],
@@ -369,13 +283,75 @@ enum BootstrapDraftFixtures {
         },
         "quotas": [],
         "feature_flags": {
-          "remote_search": true,
-          "image_feed": true
+          "remote_search": true
         }
       },
       "error": null,
       "request_id": "req-bootstrap-live-spirit-public",
       "server_time": "2026-09-09T10:27:00.123456+00:00"
+    }
+    """
+
+    /// Live server RoomPublic / SpiritPublic: no onboarding, no image_feed,
+    /// no scholar_marks, no weather.
+    static let currentRoomPublicEnvelope = """
+    {
+      "ok": true,
+      "data": {
+        "schema_version": 2,
+        "snapshot_version": 4,
+        "api_version": "v1",
+        "spirit": {
+          "id": "00000000-0000-0000-0000-000000000101",
+          "name": "未名",
+          "egg": "warm",
+          "invite_code": "ABCD2345",
+          "closeness": 65,
+          "curiosity": 55,
+          "sharpness": 35,
+          "nocturnal": 40,
+          "stubborn": 40,
+          "hunger": 80,
+          "energy": 80,
+          "mood": 60,
+          "bond": 0,
+          "stage": "whelp",
+          "status": "home",
+          "version": 4,
+          "hatched_at": "2026-10-12T03:00:00Z",
+          "created_at": "2026-10-12T03:00:00Z"
+        },
+        "room": {
+          "stage_image_key": "whelp_image",
+          "primary_emotion_label": "平静",
+          "letter_key": "lost_recall",
+          "text_status": "home",
+          "status": "home"
+        },
+        "latest_memories": [],
+        "unread_postcards": [],
+        "active_pact": null,
+        "report": {
+          "status": "locked",
+          "report_id": null,
+          "eligibility": {
+            "is_eligible": false,
+            "eligible_at": "2026-10-19T00:00:00Z",
+            "days_remaining": 7,
+            "required_dialogue_rounds": 10,
+            "completed_dialogue_rounds": 0,
+            "dialogue_rounds_remaining": 10
+          },
+          "card": null
+        },
+        "quotas": [],
+        "feature_flags": {
+          "remote_search": true
+        }
+      },
+      "error": null,
+      "request_id": "req-bootstrap-current-room",
+      "server_time": "2026-10-12T03:54:00Z"
     }
     """
 }

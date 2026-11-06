@@ -19,21 +19,6 @@ enum SpiritStatus: String, Codable, Sendable {
     case lost
 }
 
-struct TraitValues: Equatable, Sendable, Codable {
-    let closeness: Int
-    let curiosity: Int
-    let sharpness: Int
-    let nocturnal: Int
-    let stubborn: Int
-}
-
-struct VitalValues: Equatable, Sendable, Codable {
-    let hunger: Int
-    let energy: Int
-    let mood: Int
-    let bond: Int
-}
-
 struct SpiritPreferences: Equatable, Sendable, Codable {
     let ttsOn: Bool
     let pushOn: Bool
@@ -52,11 +37,8 @@ struct Spirit: Equatable, Sendable, Identifiable, Codable {
     var name: String
     let egg: EggType
     let inviteCode: String
-    var traits: TraitValues
-    var vitals: VitalValues
     var stage: SpiritStage
     var status: SpiritStatus
-    var scholarMarks: [String]
     var preferences: SpiritPreferences
     var awayUntil: Date?
     var studyUntil: Date?

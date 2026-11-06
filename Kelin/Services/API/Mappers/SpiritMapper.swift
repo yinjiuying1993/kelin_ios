@@ -10,20 +10,22 @@ enum SpiritMapper {
             throw AppError.decoding
         }
 
-        guard let onboardingDTO = dto.patch.onboarding else {
-            throw AppError.decoding
-        }
-
         let spirit = try mapSpirit(
             spiritDTO,
             preferences: dto.patch.preferences ?? defaultPreferences()
         )
+        let onboarding = dto.patch.onboarding.map(mapOnboarding) ?? OnboardingState(
+            required: false,
+            step: 0,
+            totalSteps: 0,
+            completedAt: nil
+        )
 
         return CreateSpiritResult(
             spirit: spirit,
-            onboarding: mapOnboarding(onboardingDTO),
+            onboarding: onboarding,
             snapshotVersion: dto.patch.snapshotVersion,
-            room: dto.patch.room.map(BootstrapMapper.mapRoom)
+            room: try BootstrapMapper.mapRoom(dto.patch.room)
         )
     }
 
@@ -49,22 +51,8 @@ enum SpiritMapper {
             name: dto.name,
             egg: egg,
             inviteCode: dto.inviteCode,
-            traits: TraitValues(
-                closeness: dto.closeness,
-                curiosity: dto.curiosity,
-                sharpness: dto.sharpness,
-                nocturnal: dto.nocturnal,
-                stubborn: dto.stubborn
-            ),
-            vitals: VitalValues(
-                hunger: dto.hunger,
-                energy: dto.energy,
-                mood: dto.mood,
-                bond: dto.bond
-            ),
             stage: stage,
             status: status,
-            scholarMarks: dto.scholarMarks,
             preferences: mapPreferences(preferences),
             awayUntil: dto.awayUntil,
             studyUntil: dto.studyUntil,
@@ -109,10 +97,10 @@ enum SpiritMapper {
     private static func mapPreferences(_ dto: PreferencesDTO) -> SpiritPreferences {
         SpiritPreferences(
             ttsOn: dto.ttsOn,
-            pushOn: dto.pushOn,
+            pushOn: false,
             visitOn: dto.visitOn,
-            dndStart: dto.dndStart,
-            dndEnd: dto.dndEnd,
+            dndStart: "23:00",
+            dndEnd: "08:00",
             timezone: dto.timezone,
             defaultCity: dto.defaultCity,
             locationWeatherOn: dto.locationWeatherOn,
@@ -123,10 +111,7 @@ enum SpiritMapper {
     private static func defaultPreferences() -> PreferencesDTO {
         PreferencesDTO(
             ttsOn: false,
-            pushOn: false,
             visitOn: true,
-            dndStart: "23:00",
-            dndEnd: "08:00",
             timezone: "Asia/Shanghai",
             defaultCity: nil,
             locationWeatherOn: false,

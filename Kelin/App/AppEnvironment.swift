@@ -8,21 +8,19 @@ final class AppEnvironment {
     let bootstrapService: any BootstrapServiceProtocol
     let agreementGate: any AgreementGateServiceProtocol
     let hatchService: any HatchServiceProtocol
-    let onboardingChatService: any OnboardingChatServiceProtocol
-    let onboardingCompleteService: any OnboardingCompleteServiceProtocol
     let chatService: any ChatServiceProtocol
     let messagesService: any MessagesServiceProtocol
-    let extractService: any ExtractServiceProtocol
     let memoryService: any MemoryServiceProtocol
-    let feedService: any FeedServiceProtocol
+    let craftService: any CraftServiceProtocol
+    let askService: any AskServiceProtocol
     let speechService: any SpeechServiceProtocol
-    let pactService: any PactServiceProtocol
     let socialService: any SocialServiceProtocol
-    let deviceService: any DeviceServiceProtocol
-    let reportService: any ReportServiceProtocol
+    let visitCardService: any VisitCardServiceProtocol
     let settingsService: any SettingsServiceProtocol
+    let recallService: any RecallServiceProtocol
     let modelContainer: ModelContainer
     let usesRemoteAPI: Bool
+    let showsAPIServerSwitch: Bool
     let apiBaseURL: URL?
     let healthLiveProbe: (@Sendable () async throws -> String)?
 
@@ -32,21 +30,19 @@ final class AppEnvironment {
         bootstrapService: any BootstrapServiceProtocol = MockBootstrapService(),
         agreementGate: any AgreementGateServiceProtocol = MockAgreementGateService(),
         hatchService: any HatchServiceProtocol = MockHatchService(),
-        onboardingChatService: any OnboardingChatServiceProtocol = MockOnboardingChatService(),
-        onboardingCompleteService: any OnboardingCompleteServiceProtocol = MockOnboardingCompleteService(),
         chatService: any ChatServiceProtocol = MockChatService(),
         messagesService: any MessagesServiceProtocol = MockMessagesService(),
-        extractService: any ExtractServiceProtocol = MockExtractService(),
         memoryService: any MemoryServiceProtocol = MockMemoryService(),
-        feedService: any FeedServiceProtocol = MockFeedService(),
+        craftService: any CraftServiceProtocol = MockCraftService(),
+        askService: any AskServiceProtocol = MockAskService(),
         speechService: any SpeechServiceProtocol = MockSpeechService(),
-        pactService: any PactServiceProtocol = MockPactService(),
         socialService: any SocialServiceProtocol = MockSocialService(),
-        deviceService: any DeviceServiceProtocol = MockDeviceService(),
-        reportService: any ReportServiceProtocol = MockReportService(),
+        visitCardService: any VisitCardServiceProtocol = MockVisitCardService(),
         settingsService: any SettingsServiceProtocol = MockSettingsService(),
+        recallService: any RecallServiceProtocol = MockRecallService(),
         modelContainer: ModelContainer,
         usesRemoteAPI: Bool = false,
+        showsAPIServerSwitch: Bool = false,
         apiBaseURL: URL? = nil,
         healthLiveProbe: (@Sendable () async throws -> String)? = nil
     ) {
@@ -55,21 +51,19 @@ final class AppEnvironment {
         self.bootstrapService = bootstrapService
         self.agreementGate = agreementGate
         self.hatchService = hatchService
-        self.onboardingChatService = onboardingChatService
-        self.onboardingCompleteService = onboardingCompleteService
         self.chatService = chatService
         self.messagesService = messagesService
-        self.extractService = extractService
         self.memoryService = memoryService
-        self.feedService = feedService
+        self.craftService = craftService
+        self.askService = askService
         self.speechService = speechService
-        self.pactService = pactService
         self.socialService = socialService
-        self.deviceService = deviceService
-        self.reportService = reportService
+        self.visitCardService = visitCardService
         self.settingsService = settingsService
+        self.recallService = recallService
         self.modelContainer = modelContainer
         self.usesRemoteAPI = usesRemoteAPI
+        self.showsAPIServerSwitch = showsAPIServerSwitch
         self.apiBaseURL = apiBaseURL
         self.healthLiveProbe = healthLiveProbe
     }
@@ -89,23 +83,21 @@ final class AppEnvironment {
             bootstrapService: bootstrapService,
             agreementGate: agreementGate,
             hatchService: hatchService,
-            onboardingChatService: onboardingChatService,
-            onboardingCompleteService: onboardingCompleteService,
             chatService: chatService,
             messagesService: messagesService,
-            extractService: extractService,
             memoryService: memoryService,
-            feedService: feedService,
+            craftService: craftService,
+            askService: askService,
             speechService: speechService,
-            pactService: pactService,
             socialService: socialService,
-            deviceService: deviceService,
-            reportService: reportService,
+            visitCardService: visitCardService,
             settingsService: settingsService,
+            recallService: recallService,
             sessionStore: sessionStore,
             bootstrapCoordinator: bootstrapCoordinator,
             syncCoordinator: syncCoordinator,
             usesRemoteAPI: usesRemoteAPI,
+            showsAPIServerSwitch: showsAPIServerSwitch,
             apiBaseURL: apiBaseURL,
             healthLiveProbe: healthLiveProbe
         )
@@ -124,21 +116,19 @@ final class AppEnvironment {
             bootstrapService: APIBootstrapService(client: client),
             agreementGate: LocalAgreementGateService(),
             hatchService: APIHatchService(client: client),
-            onboardingChatService: APIOnboardingChatService(client: client),
-            onboardingCompleteService: APIOnboardingCompleteService(client: client),
-            chatService: APIChatService(client: client),
+            chatService: APIChatService(client: client, apiBaseURL: config.apiBaseURL),
             messagesService: APIMessagesService(client: client),
-            extractService: APIExtractService(client: client),
             memoryService: APIMemoryService(client: client),
-            feedService: APIFeedService(client: client),
+            craftService: APICraftService(client: client),
+            askService: APIAskService(client: client),
             speechService: APISpeechService(client: client, apiBaseURL: config.apiBaseURL),
-            pactService: APIPactService(client: client),
             socialService: APISocialService(client: client),
-            deviceService: APIDeviceService(client: client),
-            reportService: APIReportService(client: client),
+            visitCardService: APIVisitCardService(client: client),
             settingsService: APISettingsService(client: client),
+            recallService: APIRecallService(client: client),
             modelContainer: try KelinModelContainerFactory.makeDefaultContainer(),
             usesRemoteAPI: true,
+            showsAPIServerSwitch: config.environment == .development,
             apiBaseURL: config.apiBaseURL,
             healthLiveProbe: { try await client.checkHealthLive() }
         )

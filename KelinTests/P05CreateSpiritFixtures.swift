@@ -41,10 +41,7 @@ enum P05CreateSpiritFixtures {
               },
               "preferences": {
                 "tts_on": false,
-                "push_on": false,
                 "visit_on": true,
-                "dnd_start": "23:00",
-                "dnd_end": "08:00",
                 "timezone": "Asia/Shanghai",
                 "default_city": null,
                 "location_weather_on": false,

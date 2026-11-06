@@ -26,6 +26,20 @@ final class SocialPresentationTests: XCTestCase {
         XCTAssertTrue(SocialDraftFixtures.friendPeers.allSatisfy { $0.kind == .friend })
     }
 
+    func testPublicStatusLineDoesNotGuessPresence() {
+        XCTAssertEqual(SocialPresentationRules.publicStatusLine(.home), String(localized: "在家"))
+        XCTAssertEqual(SocialPresentationRules.publicStatusLine(.study), String(localized: "求知"))
+        XCTAssertEqual(SocialPresentationRules.publicStatusLine(.away), String(localized: "串门"))
+        XCTAssertEqual(SocialPresentationRules.publicStatusLine(.lost), String(localized: "走丢"))
+        XCTAssertNotEqual(SocialPresentationRules.publicStatusLine(.away), String(localized: "夜行"))
+        XCTAssertNotEqual(SocialPresentationRules.publicStatusLine(.away), String(localized: "在家"))
+        let line = SocialPresentationRules.publicProfileLine(stage: .formed, status: .home)
+        XCTAssertEqual(line, String(localized: "成形 · 在家"))
+        XCTAssertFalse(line.contains("记忆"))
+        XCTAssertFalse(line.contains("照片"))
+        XCTAssertFalse(line.contains("位置"))
+    }
+
     func testInviteCodeNormalizesAndRejectsSelf() throws {
         XCTAssertEqual(SocialPresentationRules.normalizeInviteCode(" ab cd 2345 "), "ABCD2345")
         XCTAssertEqual(
@@ -61,6 +75,7 @@ final class SocialPresentationTests: XCTestCase {
 
         model.markPostcardRead()
         XCTAssertEqual(model.postcard?.isUnread, false)
+        XCTAssertEqual(model.postcards.count, 1)
         XCTAssertNotNil(model.postcard)
 
         model.replyToPostcard()
@@ -105,5 +120,27 @@ final class SocialPresentationTests: XCTestCase {
         model.submitFriendCode()
         XCTAssertEqual(model.bannerMessage, "社交接口尚未开通，邀请码先留在这一页")
         XCTAssertFalse(model.usesRemoteSocialAPI)
+    }
+
+    @MainActor
+    func testPostcardReadFailureRestoresTheUnreadDot() async {
+        let model = SocialViewModel(
+            inviteCode: "ABCD2345",
+            isOffline: false,
+            visitEnabled: true,
+            usesRemoteSocialAPI: true,
+            socialService: MockSocialService()
+        )
+        model.previewUnread()
+        model.openPostcard(SocialDraftFixtures.unreadPostcard.id)
+        XCTAssertEqual(model.postcards.first?.isUnread, false)
+
+        let deadline = Date().addingTimeInterval(2)
+        while Date() < deadline, model.postcards.first?.isUnread == false {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+
+        XCTAssertEqual(model.postcards.first?.isUnread, true)
+        XCTAssertEqual(model.selectedPostcard?.body, SocialDraftFixtures.unreadPostcard.body)
     }
 }

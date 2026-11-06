@@ -53,7 +53,7 @@ final class MemoryUILayoutTests: XCTestCase {
             ),
             MemorySummary(
                 id: UUID(uuidString: "50000000-0000-4000-8000-000000000002")!,
-                type: "sight",
+                type: "relationship",
                 summary: "雨夜里的一盏路灯",
                 status: "active",
                 createdAt: now.addingTimeInterval(-86_400)

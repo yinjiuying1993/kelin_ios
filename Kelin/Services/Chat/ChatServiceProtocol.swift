@@ -5,6 +5,7 @@ protocol ChatServiceProtocol: Sendable {
         clientMessageID: UUID,
         content: String,
         context: ChatSendContext,
-        source: ChatMessage.Source
+        source: ChatMessage.Source,
+        overlay: ChatSessionOverlay
     ) async throws -> ChatTurnResult
 }

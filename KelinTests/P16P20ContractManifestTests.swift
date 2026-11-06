@@ -18,8 +18,7 @@ final class P16P20ContractManifestTests: XCTestCase {
         )
         XCTAssertTrue(P16P20ContractManifest.liveHasFriendsRoutes)
         XCTAssertTrue(P16P20ContractManifest.liveHasPostcardRoutes)
-        XCTAssertTrue(P16P20ContractManifest.liveHasDeviceRoute)
-        XCTAssertTrue(P16P20ContractManifest.liveHasReportRoutes)
+        XCTAssertFalse(P16P20ContractManifest.liveHasDeviceRoute)
         XCTAssertTrue(P16P20ContractManifest.liveHasSpiritPatch)
         XCTAssertTrue(P16P20ContractManifest.liveHasAccountDelete)
         XCTAssertFalse(P16P20ContractManifest.liveHasRecallRoute)
@@ -27,6 +26,12 @@ final class P16P20ContractManifestTests: XCTestCase {
         XCTAssertFalse(P16P20ContractManifest.liveHasVisitCreate)
         XCTAssertFalse(P16P20ContractManifest.liveHasIdentityLinkREST)
         XCTAssertEqual(P16P20ContractManifest.accountDeleteConfirm, "DELETE_MY_ACCOUNT")
+        for path in P16P20ContractManifest.removedPaths {
+            XCTAssertFalse(P16P20ContractManifest.presentWritePaths.contains(path), path)
+        }
+        XCTAssertFalse(V1PublicContract.memoryTypes.contains("sight_memory"))
+        XCTAssertFalse(V1PublicContract.memoryQueryFilters.contains("sight"))
+        XCTAssertFalse(V1PublicContract.memoryQueryFilters.contains("speech"))
         XCTAssertEqual(
             P16P20ContractManifest.publicSpiritProfileFields,
             ["id", "title", "stage", "public_marks", "status"]
@@ -64,11 +69,9 @@ final class SocialMapperTests: XCTestCase {
 }
 
 final class DeviceMapperTests: XCTestCase {
-    func testDeviceResponseRejectsToken() throws {
-        let json = """
-        {"device_id":"00000000-0000-4000-8000-000000000021","enabled":true,"updated_at":"2026-09-14T03:00:00Z","apns_token":"secret-token-value"}
-        """.data(using: .utf8)!
-        XCTAssertThrowsError(try APIDecoding.makeJSONDecoder().decode(DeviceRegistrationDTO.self, from: json))
+    func testDeviceRouteIsNotPublic() {
+        XCTAssertFalse(P16P20ContractManifest.liveHasDeviceRoute)
+        XCTAssertFalse(RemovedDeviceContract.routeIsPublic)
     }
 }
 

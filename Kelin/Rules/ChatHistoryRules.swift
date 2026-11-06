@@ -72,24 +72,34 @@ enum ChatHistoryRules {
         }
     }
 
+    /// 回复时间不早于对应的发送消息，避免本机时间快于服务器时把回复排到提问前面。
+    static func replyFollowing(_ reply: ChatMessage, sent: ChatMessage) -> ChatMessage {
+        guard reply.createdAt <= sent.createdAt else { return reply }
+        return reply.with(createdAt: sent.createdAt.addingTimeInterval(0.001))
+    }
+
     static func isOrderedBefore(_ lhs: ChatMessage, _ rhs: ChatMessage) -> Bool {
         if lhs.createdAt != rhs.createdAt {
             return lhs.createdAt < rhs.createdAt
+        }
+        if lhs.role != rhs.role {
+            return lhs.role == .user
         }
         return lhs.clientID.uuidString.lowercased() < rhs.clientID.uuidString.lowercased()
     }
 
     private static func preferredMessage(existing: ChatMessage, incoming: ChatMessage) -> ChatMessage {
         if isSettled(existing) != isSettled(incoming) {
-            return isSettled(incoming) ? incoming : existing
+            let chosen = isSettled(incoming) ? incoming : existing
+            return chosen.with(speechDurationMs: existing.speechDurationMs ?? incoming.speechDurationMs)
         }
         if shouldPreferLocal(existing) {
-            return existing
+            return existing.with(speechDurationMs: existing.speechDurationMs ?? incoming.speechDurationMs)
         }
         if shouldPreferLocal(incoming) {
-            return incoming
+            return incoming.with(speechDurationMs: incoming.speechDurationMs ?? existing.speechDurationMs)
         }
-        return incoming
+        return incoming.with(speechDurationMs: incoming.speechDurationMs ?? existing.speechDurationMs)
     }
 
     private static func isSettled(_ message: ChatMessage) -> Bool {

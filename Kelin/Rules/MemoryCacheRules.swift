@@ -4,13 +4,20 @@ enum MemoryCacheRules {
     static func merge(
         existing: [MemorySummary],
         incoming: [MemorySummary],
-        tombstones: [MemoryTombstone]
+        tombstones: [MemoryTombstone],
+        previouslyHidden: Set<UUID> = []
     ) -> [MemorySummary] {
-        var byID = Dictionary(uniqueKeysWithValues: existing.map { ($0.id, $0) })
-        for memory in incoming {
+        var byID: [UUID: MemorySummary] = [:]
+        for memory in existing {
             byID[memory.id] = memory
         }
-        let hidden = Set(tombstones.map(\.id))
+        let hidden = previouslyHidden.union(tombstones.map(\.id))
+        for memory in incoming where !hidden.contains(memory.id) {
+            if let current = byID[memory.id], current.version > memory.version {
+                continue
+            }
+            byID[memory.id] = memory
+        }
         return byID.values
             .filter { MemoryPresentationRules.isListable($0) && !hidden.contains($0.id) }
             .sorted(by: Self.isNewest)

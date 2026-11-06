@@ -3,29 +3,14 @@ import Foundation
 enum ChatMapper {
     static func makeRequest(
         clientMessageID: UUID,
-        content: String
-    ) -> ChatRequestDTO {
-        makeRequest(
-            clientMessageID: clientMessageID,
-            content: content,
-            context: ChatSendContext.make(weather: "cloudy"),
-            onboarding: true,
-            source: "onboarding"
-        )
-    }
-
-    static func makeRequest(
-        clientMessageID: UUID,
         content: String,
         context: ChatSendContext,
-        onboarding: Bool,
         source: String = "text"
     ) -> ChatRequestDTO {
         ChatRequestDTO(
             clientMessageID: clientMessageID,
             content: content,
             source: source,
-            onboarding: onboarding,
             context: ChatContextDTO(
                 timezone: context.timezone,
                 localHour: context.localHour,
@@ -35,15 +20,25 @@ enum ChatMapper {
         )
     }
 
-    static func mapChatTurnResult(_ dto: ChatMutationResultDTO, serverTime: Date) throws -> ChatTurnResult {
+    static func mapChatTurnResult(
+        _ dto: ChatMutationResultDTO,
+        serverTime: Date,
+        apiBaseURL: URL = URL(string: "http://192.168.100.212:8000")!
+    ) throws -> ChatTurnResult {
         guard dto.resource.type == "chat_turn" else {
             throw AppError.decoding
         }
 
         let patch = try SessionPatchMapper.attachingQuotas(
-            try SessionPatchMapper.map(dto.patch, serverTime: serverTime),
+            try SessionPatchMapper.map(
+                dto.patch,
+                serverTime: serverTime
+            ),
             from: dto.quotas
         )
+        let speechAudio = try dto.resource.speechAudio.map {
+            try SpeechMapper.mapInlineSpeechAudio($0, apiBaseURL: apiBaseURL)
+        }
 
         return ChatTurnResult(
             userMessage: ChatMessage(
@@ -63,12 +58,14 @@ enum ChatMapper {
                 source: .text,
                 status: .generated,
                 sourceRefs: dto.resource.spiritMessage.sourceRefs.map(MessagesMapper.mapSourceRef),
-                createdAt: serverTime
+                createdAt: serverTime,
+                speechDurationMs: speechAudio?.durationMs
             ),
             conversationWindowID: dto.resource.conversationWindowID,
             shouldExtract: dto.resource.shouldExtract,
             usesStubProvider: dto.resource.generationSource == "stub",
-            patch: patch
+            patch: patch,
+            speechAudio: speechAudio
         )
     }
 
@@ -112,10 +109,7 @@ enum ChatMapper {
     private static func defaultPreferences() -> PreferencesDTO {
         PreferencesDTO(
             ttsOn: false,
-            pushOn: false,
             visitOn: true,
-            dndStart: "23:00",
-            dndEnd: "08:00",
             timezone: "Asia/Shanghai",
             defaultCity: nil,
             locationWeatherOn: false,

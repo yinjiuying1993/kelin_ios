@@ -127,7 +127,7 @@ enum SupabaseAuthErrorMapper {
                 return .unauthenticated
             }
             if errorCode == .anonymousProviderDisabled || errorCode == .signupDisabled {
-                return .invalidInput
+                return .invalidInput(craftFieldKey: nil)
             }
             return .unknown(requestID: errorCode.rawValue)
         default:

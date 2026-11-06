@@ -2,33 +2,35 @@ import Foundation
 
 enum RoomRules {
     static func makeScene(from input: RoomRulesInput) -> RoomSceneModel {
-        let primaryState = resolvePrimaryState(input.spirit.status)
-        let weather = mapWeather(
-            raw: input.room?.weather,
-            fallback: input.cachedWeather
-        )
-        let unreadFootprints = input.room?.unreadFootprintCount ?? 0
-        let layers = mapLayers(input.room?.layers ?? [])
+        let primaryState = displayedStatus(room: input.room?.status, spirit: input.spirit.status)
 
         return RoomSceneModel(
             primaryState: primaryState,
             isOffline: input.isOffline,
-            weather: weather,
-            layers: layers,
             title: title(for: primaryState, spiritName: input.spirit.name),
-            statusText: statusText(
-                for: primaryState,
-                weather: weather,
-                unreadFootprints: unreadFootprints
-            ),
+            statusText: input.room?.textStatus ?? fallbackStatusText(for: primaryState),
             offlineBannerText: input.isOffline ? offlineBannerText : nil,
-            letter: mapLetter(input.room?.letter),
-            unreadFootprints: unreadFootprints,
-            pendingSight: mapPendingSight(input.room?.pendingSightID),
+            letter: primaryLetters(letterKey: input.room?.letterKey).first,
             spiritVisible: spiritVisible(for: primaryState),
-            dimmingFactor: dimmingFactor(for: primaryState),
-            primaryDockAction: primaryDockAction(for: primaryState, isOffline: input.isOffline)
+            primaryDockAction: primaryDockAction(for: primaryState, isOffline: input.isOffline),
+            stageImageName: stageImageName(roomKey: input.room?.stageImageKey)
         )
+    }
+
+    static func stageImageName(roomKey: String?) -> String {
+        switch roomKey {
+        case "whelp_image", "formed_image", "awake_image":
+            return roomKey ?? "whelp_image"
+        default:
+            return "whelp_image"
+        }
+    }
+
+    static func displayedStatus(room: SpiritStatus?, spirit: SpiritStatus) -> SpiritStatus {
+        guard let room else {
+            return spirit
+        }
+        return resolvePrimaryState(from: [room, spirit])
     }
 
     static func resolvePrimaryState(_ status: SpiritStatus) -> SpiritStatus {
@@ -43,49 +45,24 @@ enum RoomRules {
         return candidates.first ?? .home
     }
 
-    static func mapWeather(raw: String?, fallback: String?) -> RoomWeather {
-        if let raw, let weather = RoomWeather(rawValue: raw.lowercased()) {
-            return weather
+    static func primaryLetters(letterKey: String?) -> [RoomLetter] {
+        guard let letter = mapLetter(letterKey) else {
+            return []
         }
-        if let fallback, let weather = RoomWeather(rawValue: fallback.lowercased()) {
-            return weather
-        }
-        return .cloudy
-    }
-
-    static func mapLayers(_ layers: [RoomLayer]) -> [RoomLayerPresentation] {
-        layers
-            .filter { isKnownProjectionToken($0.key) }
-            .map { layer in
-                RoomLayerPresentation(
-                    key: layer.key,
-                    variant: normalizedVariant(layer.variant),
-                    assetName: assetName(for: layer),
-                    zIndex: zIndex(for: layer.key)
-                )
-            }
-            .sorted { $0.zIndex < $1.zIndex }
+        return [letter]
     }
 
     static func mapLetter(_ titleKey: String?) -> RoomLetter? {
         guard let titleKey, !titleKey.isEmpty else {
             return nil
         }
+        if titleKey == "promise_due" || titleKey == "room.letter.promise" {
+            return nil
+        }
 
         return RoomLetter(
             titleKey: titleKey,
             displayTitle: localizedLetterTitle(for: titleKey)
-        )
-    }
-
-    static func mapPendingSight(_ id: UUID?) -> PendingSightPresentation? {
-        guard let id else {
-            return nil
-        }
-
-        return PendingSightPresentation(
-            id: id,
-            assetName: "prop_pending_sight"
         )
     }
 
@@ -102,17 +79,10 @@ enum RoomRules {
         }
     }
 
-    private static func statusText(
-        for state: SpiritStatus,
-        weather: RoomWeather,
-        unreadFootprints: Int
-    ) -> String {
+    private static func fallbackStatusText(for state: SpiritStatus) -> String {
         switch state {
         case .home:
-            if unreadFootprints > 0 {
-                return "\(weather.displayName) · \(String(localized: "门口有足迹"))"
-            }
-            return weather.displayName
+            return String(localized: "在家")
         case .study:
             return String(localized: "它出去学了")
         case .away:
@@ -130,10 +100,6 @@ enum RoomRules {
         state == .home
     }
 
-    private static func dimmingFactor(for state: SpiritStatus) -> Double {
-        state == .lost ? 0.82 : 1.0
-    }
-
     private static func primaryDockAction(
         for state: SpiritStatus,
         isOffline: Bool
@@ -146,7 +112,7 @@ enum RoomRules {
         case .home:
             return .chat
         case .study:
-            return .pact
+            return .chat
         case .away:
             return .social
         case .lost:
@@ -154,70 +120,63 @@ enum RoomRules {
         }
     }
 
-    private static let knownProjectionTokens: Set<String> = [
-        "floor",
-        "furniture",
-        "bookshelf",
-        "window",
-        "door",
-        "trait_mark",
-        "scholar_mark",
-        "scholar",
-        "spirit",
-        "pending_sight",
-    ]
-
-    private static func isKnownProjectionToken(_ key: String) -> Bool {
-        knownProjectionTokens.contains(key)
-    }
-
-    private static func assetName(for layer: RoomLayer) -> String {
-        "room_\(layer.key)_\(normalizedVariant(layer.variant))"
-    }
-
-    private static func normalizedVariant(_ variant: String) -> String {
-        variant.isEmpty ? "default" : variant
-    }
-
-    private static func zIndex(for key: String) -> Int {
-        switch key {
-        case "floor":
-            10
-        case "furniture":
-            20
-        case "bookshelf":
-            30
-        case "window":
-            40
-        case "door":
-            50
-        case "spirit":
-            55
-        case "trait_mark":
-            60
-        case "scholar", "scholar_mark":
-            70
-        case "pending_sight":
-            80
+    private static func localizedLetterTitle(for titleKey: String) -> String {
+        switch titleKey {
+        case "lost_recall", "room.letter.lost":
+            String(localized: "我想起那盏坏掉的灯。")
+        case "study_pact":
+            String(localized: "共学回讲")
+        case "away_visit", "room.letter.visit":
+            String(localized: "有客来过")
+        case "care_in_app", "room.letter.care":
+            String(localized: "它想你了")
+        case "pact_ready", "room.letter.pact":
+            String(localized: "今天的约定")
         default:
-            25
+            titleKey
+        }
+    }
+}
+
+enum RoomStatusCopy {
+    /// 服务端 `text_status` 有时是状态键本身，不能当成首页文案。
+    static func userFacing(_ text: String) -> String {
+        switch text.lowercased() {
+        case "home", "away", "study", "lost":
+            ""
+        default:
+            text
+        }
+    }
+}
+
+enum PresenceShortCopy {
+    static func line(for status: SpiritStatus) -> String? {
+        switch status {
+        case .study:
+            String(localized: "它在学。")
+        case .away:
+            String(localized: "它去了朋友家，去看行程。")
+        case .home, .lost:
+            nil
         }
     }
 
-    private static func localizedLetterTitle(for titleKey: String) -> String {
-        switch titleKey {
-        case "room.letter.lost":
-            String(localized: "我想起那盏坏掉的灯。")
-        case "room.letter.pact":
-            String(localized: "今天的约定")
-        case "room.letter.visit":
-            String(localized: "有客来过")
-        case "room.letter.care":
-            String(localized: "它想你了")
-        case "room.letter.promise":
-            String(localized: "约定到了")
-        default:
-            titleKey
+    static func route(for status: SpiritStatus) -> Route? {
+        switch status {
+        case .away:
+            .social
+        case .home, .study, .lost:
+            nil
+        }
+    }
+
+    static func actionTitle(for status: SpiritStatus) -> String? {
+        switch status {
+        case .away:
+            String(localized: "看行程")
+        case .home, .study, .lost:
+            nil
         }
     }
 }

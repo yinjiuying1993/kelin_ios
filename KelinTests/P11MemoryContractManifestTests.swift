@@ -47,7 +47,7 @@ final class P11MemoryContractManifestTests: XCTestCase {
         )
         XCTAssertEqual(
             Set(P11MemoryContractManifest.memoryPublicTypeValues),
-            ["preference", "knowledge", "emotion", "relation", "speech", "sight"]
+            ["preference", "knowledge", "emotion", "relationship"]
         )
         XCTAssertEqual(
             Set(P11MemoryContractManifest.memoryPublicStatusValues),

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Kel-in-LVC">
+    <device id="retina6_12" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="Kel-in-LSC">
+            <objects>
+                <viewController id="Kel-in-LVC" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Kel-in-LVW">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-IMG">
+                                <rect key="frame" x="56" y="226" width="280" height="280"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="280" id="Kel-in-IMW"/>
+                                    <constraint firstAttribute="height" constant="280" id="Kel-in-IMH"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="刻灵" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-TTL">
+                                <rect key="frame" x="20" y="538" width="353" height="34"/>
+                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="28"/>
+                                <color key="textColor" red="0.94901960784313721" green="0.95686274509803926" blue="0.97254901960784312" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="相处，会在身上留下痕迹" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-SUB">
+                                <rect key="frame" x="20" y="584" width="353" height="21"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                <color key="textColor" red="0.60784313725490191" green="0.64705882352941180" blue="0.72156862745098038" alpha="0.90000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchDot" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-DLF">
+                                <rect key="frame" x="181" y="760" width="6" height="6"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="6" id="Kel-in-DLW"/>
+                                    <constraint firstAttribute="height" constant="6" id="Kel-in-DLH"/>
+                                </constraints>
+                            </imageView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchDot" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-DMD">
+                                <rect key="frame" x="193.5" y="760" width="6" height="6"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="6" id="Kel-in-DMW"/>
+                                    <constraint firstAttribute="height" constant="6" id="Kel-in-DMH"/>
+                                </constraints>
+                            </imageView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchDot" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-DRT">
+                                <rect key="frame" x="206" y="760" width="6" height="6"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="6" id="Kel-in-DRW"/>
+                                    <constraint firstAttribute="height" constant="6" id="Kel-in-DRH"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="心智伴生 · 独特灵体" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Kel-in-CAP">
+                                <rect key="frame" x="20" y="790" width="353" height="16"/>
+                                <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
+                                <color key="textColor" red="0.60784313725490191" green="0.64705882352941180" blue="0.72156862745098038" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Kel-in-SAF"/>
+                        <color key="backgroundColor" red="0.062745098039215685" green="0.074509803921568626" blue="0.10588235294117647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="Kel-in-IMG" firstAttribute="centerX" secondItem="Kel-in-LVW" secondAttribute="centerX" id="Kel-in-C01"/>
+                            <constraint firstItem="Kel-in-IMG" firstAttribute="centerY" secondItem="Kel-in-LVW" secondAttribute="centerY" constant="-60" id="Kel-in-C02"/>
+                            <constraint firstItem="Kel-in-TTL" firstAttribute="top" secondItem="Kel-in-IMG" secondAttribute="bottom" constant="32" id="Kel-in-C03"/>
+                            <constraint firstItem="Kel-in-TTL" firstAttribute="centerX" secondItem="Kel-in-LVW" secondAttribute="centerX" id="Kel-in-C04"/>
+                            <constraint firstItem="Kel-in-SUB" firstAttribute="top" secondItem="Kel-in-TTL" secondAttribute="bottom" constant="12" id="Kel-in-C05"/>
+                            <constraint firstItem="Kel-in-SUB" firstAttribute="centerX" secondItem="Kel-in-LVW" secondAttribute="centerX" id="Kel-in-C06"/>
+                            <constraint firstItem="Kel-in-SAF" firstAttribute="bottom" secondItem="Kel-in-CAP" secondAttribute="bottom" constant="16" id="Kel-in-C07"/>
+                            <constraint firstItem="Kel-in-CAP" firstAttribute="centerX" secondItem="Kel-in-LVW" secondAttribute="centerX" id="Kel-in-C08"/>
+                            <constraint firstItem="Kel-in-CAP" firstAttribute="top" secondItem="Kel-in-DMD" secondAttribute="bottom" constant="24" id="Kel-in-C09"/>
+                            <constraint firstItem="Kel-in-DMD" firstAttribute="centerX" secondItem="Kel-in-LVW" secondAttribute="centerX" id="Kel-in-C10"/>
+                            <constraint firstItem="Kel-in-DLF" firstAttribute="centerY" secondItem="Kel-in-DMD" secondAttribute="centerY" id="Kel-in-C11"/>
+                            <constraint firstItem="Kel-in-DMD" firstAttribute="leading" secondItem="Kel-in-DLF" secondAttribute="trailing" constant="10" id="Kel-in-C12"/>
+                            <constraint firstItem="Kel-in-DRT" firstAttribute="centerY" secondItem="Kel-in-DMD" secondAttribute="centerY" id="Kel-in-C13"/>
+                            <constraint firstItem="Kel-in-DRT" firstAttribute="leading" secondItem="Kel-in-DMD" secondAttribute="trailing" constant="10" id="Kel-in-C14"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Kel-in-FST" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="LaunchDot" width="6" height="6"/>
+        <image name="LaunchMark" width="280" height="280"/>
+    </resources>
+</document>

@@ -27,7 +27,7 @@ final class VoiceRecorder {
         let recorder = try AVAudioRecorder(url: url, settings: settings)
         VoiceTempCleanup.applyFileProtection(at: url)
         guard recorder.record() else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         self.recorder = recorder
         fileURL = url
@@ -38,7 +38,7 @@ final class VoiceRecorder {
         recorder?.stop()
         defer { deleteTemporaryFile() }
         guard let fileURL else {
-            throw AppError.invalidInput
+            throw AppError.invalidInput(craftFieldKey: nil)
         }
         let data = try Data(contentsOf: fileURL)
         return VoiceClip(data: data, mimeType: "audio/mp4", duration: duration)
@@ -59,43 +59,105 @@ final class VoiceRecorder {
 }
 
 @MainActor
-final class TTSPlayer {
-    private var player: AVPlayer?
-    private var failureObserver: NSObjectProtocol?
+final class TTSPlayer: NSObject, AVAudioPlayerDelegate {
+    private var player: AVAudioPlayer?
+    private var fileURL: URL?
+    private var onFailed: (@MainActor () -> Void)?
+    private var onFinished: (@MainActor () -> Void)?
     private var didReportFailure = false
 
     var isPlaying: Bool {
-        player?.timeControlStatus == .playing || player?.rate != 0
+        player?.isPlaying == true
     }
 
-    func play(url: URL, onFailed: (@MainActor () -> Void)? = nil) {
+    func play(
+        url: URL,
+        onFailed: (@MainActor () -> Void)? = nil,
+        onFinished: (@MainActor () -> Void)? = nil
+    ) async {
         stop()
         didReportFailure = false
-        let item = AVPlayerItem(url: url)
-        let player = AVPlayer(playerItem: item)
-        self.player = player
-        failureObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemFailedToPlayToEndTime,
-            object: item,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in
-                guard let self, !self.didReportFailure else { return }
-                self.didReportFailure = true
-                onFailed?()
+        self.onFailed = onFailed
+        self.onFinished = onFinished
+        activatePlaybackSession()
+        KelinLog.api.info(
+            "tts_play scheme=\(url.scheme ?? "-") host=\(url.host ?? "-") port=\(url.port.map(String.init) ?? "-")"
+        )
+
+        do {
+            let localURL = try await download(url)
+            let audio = try AVAudioPlayer(contentsOf: localURL)
+            audio.delegate = self
+            audio.volume = 1
+            guard audio.prepareToPlay(), audio.play() else {
+                reportFailure()
+                return
             }
+            fileURL = localURL
+            player = audio
+        } catch {
+            KelinLog.api.error("tts_play_failed error_code=PLAYBACK")
+            reportFailure()
         }
-        player.play()
     }
 
     func stop() {
-        if let failureObserver {
-            NotificationCenter.default.removeObserver(failureObserver)
-            self.failureObserver = nil
-        }
-        player?.pause()
-        player?.replaceCurrentItem(with: nil)
+        player?.delegate = nil
+        player?.stop()
         player = nil
+        if let fileURL {
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+        fileURL = nil
+        onFailed = nil
+        onFinished = nil
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor [weak self] in
+            self?.handleFinished()
+        }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor [weak self] in
+            self?.reportFailure()
+        }
+    }
+
+    private func handleFinished() {
+        let finished = onFinished
+        stop()
+        finished?()
+    }
+
+    private func activatePlaybackSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .duckOthers])
+        try? session.setActive(true, options: [])
+        try? session.overrideOutputAudioPort(.speaker)
+    }
+
+    private func download(_ url: URL) async throws -> URL {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200...299).contains(status), !data.isEmpty else {
+            KelinLog.api.error("tts_play_failed error_code=HTTP_\(status)")
+            throw AppError.notFound
+        }
+        let local = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(VoiceTempCleanup.ttsPrefix)\(UUID().uuidString.lowercased()).m4a")
+        try data.write(to: local, options: .atomic)
+        VoiceTempCleanup.applyFileProtection(at: local)
+        return local
+    }
+
+    private func reportFailure() {
+        guard !didReportFailure else { return }
+        didReportFailure = true
+        let failed = onFailed
+        stop()
+        failed?()
     }
 }
 
@@ -119,14 +181,18 @@ enum MicrophonePermission {
 
 enum VoiceTempCleanup {
     static let filePrefix = "kelin-asr-"
+    static let ttsPrefix = "kelin-tts-"
 
     static func purgeOrphans(in directory: URL = FileManager.default.temporaryDirectory) {
         let files = (try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: nil
         )) ?? []
-        for url in files where url.lastPathComponent.hasPrefix(filePrefix) {
-            try? FileManager.default.removeItem(at: url)
+        for url in files {
+            let name = url.lastPathComponent
+            if name.hasPrefix(filePrefix) || name.hasPrefix(ttsPrefix) {
+                try? FileManager.default.removeItem(at: url)
+            }
         }
     }
 

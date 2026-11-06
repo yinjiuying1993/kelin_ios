@@ -98,11 +98,8 @@ final class RoomLayoutTests: XCTestCase {
             name: "雾生",
             egg: .warm,
             inviteCode: "ABCD2345",
-            traits: TraitValues(closeness: 65, curiosity: 55, sharpness: 35, nocturnal: 40, stubborn: 40),
-            vitals: VitalValues(hunger: 80, energy: 80, mood: 60, bond: 0),
             stage: .whelp,
             status: status,
-            scholarMarks: ["reader"],
             preferences: SpiritPreferences(
                 ttsOn: false,
                 pushOn: false,
@@ -125,16 +122,10 @@ final class RoomLayoutTests: XCTestCase {
 
     private func sampleRoom(status: SpiritStatus) -> RoomSnapshot {
         RoomSnapshot(
-            weather: "cloudy",
-            layers: [
-                RoomLayer(key: "bookshelf", variant: "default"),
-                RoomLayer(key: "door", variant: "default"),
-                RoomLayer(key: "window", variant: "default"),
-            ],
-            letter: status == .lost ? "room.letter.lost" : nil,
-            pendingSightID: nil,
-            unreadFootprintCount: status == .home ? 2 : 0,
-            updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
+            stageImageKey: "whelp_image",
+            letterKey: status == .lost ? "room.letter.lost" : nil,
+            textStatus: "在家",
+            status: status
         )
     }
 }

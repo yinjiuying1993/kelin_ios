@@ -51,36 +51,51 @@ enum SpeechMapper {
         )
     }
 
+    static func mapInlineSpeechAudio(
+        _ dto: SpeechAudioResourceDTO,
+        apiBaseURL: URL
+    ) throws -> ChatInlineSpeechAudio {
+        guard dto.type == "speech_audio" else {
+            throw AppError.decoding
+        }
+        guard dto.mime == "audio/mp4" else {
+            throw AppError.decoding
+        }
+        guard dto.durationMs >= 1 else {
+            throw AppError.decoding
+        }
+        guard let remoteURL = URL(string: dto.audioURL) else {
+            throw AppError.decoding
+        }
+
+        return ChatInlineSpeechAudio(
+            audioURL: remoteURL,
+            playbackURL: VoiceRules.rewrittenPlaybackURL(remoteURL, apiBaseURL: apiBaseURL),
+            mime: dto.mime,
+            durationMs: dto.durationMs,
+            expiresAt: dto.expiresAt,
+            cacheHit: dto.cacheHit
+        )
+    }
+
     static func mapSpeechAudio(
         _ dto: SynthesizeMutationResultDTO,
         apiBaseURL: URL,
         serverTime: Date?
     ) throws -> SpeechAudioResult {
-        guard dto.resource.type == "speech_audio" else {
-            throw AppError.decoding
-        }
-        guard dto.resource.mime == "audio/mp4" else {
-            throw AppError.decoding
-        }
-        guard dto.resource.durationMs >= 1 else {
-            throw AppError.decoding
-        }
-        guard let remoteURL = URL(string: dto.resource.audioURL) else {
-            throw AppError.decoding
-        }
-
+        let audio = try mapInlineSpeechAudio(dto.resource, apiBaseURL: apiBaseURL)
         let patch = try SessionPatchMapper.attachingQuotas(
             try SessionPatchMapper.map(dto.patch, serverTime: serverTime),
             from: dto.quotas
         )
 
         return SpeechAudioResult(
-            audioURL: remoteURL,
-            playbackURL: VoiceRules.rewrittenPlaybackURL(remoteURL, apiBaseURL: apiBaseURL),
-            mime: dto.resource.mime,
-            durationMs: dto.resource.durationMs,
-            expiresAt: dto.resource.expiresAt,
-            cacheHit: dto.resource.cacheHit,
+            audioURL: audio.audioURL,
+            playbackURL: audio.playbackURL,
+            mime: audio.mime,
+            durationMs: audio.durationMs,
+            expiresAt: audio.expiresAt,
+            cacheHit: audio.cacheHit,
             patch: patch
         )
     }

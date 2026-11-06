@@ -2,13 +2,34 @@ import Foundation
 
 typealias LetterID = UUID
 
+enum RoomTab: Hashable, Sendable {
+    case speak
+    case craft
+    case ask
+}
+
+enum CraftRoute: Hashable, Sendable {
+    case teachSkill
+    case skillDetail(String)
+    case redeem
+    case selfTest(CraftSelfTestContext)
+}
+
+enum AskRoute: Hashable, Sendable {
+    case composeQuestion
+    case matching(String)
+    case answer(AskAnswerContent)
+    case unmatched(String)
+    case review(String)
+    case allQuestions
+    case questionDetail(String)
+    case spiritDetail(String)
+}
+
 enum Route: Hashable, Sendable {
     case chat
-    case feed
     case memory
-    case pact
     case social
-    case report
     case settings
     #if DEBUG
     case debug
@@ -55,8 +76,15 @@ enum SheetRoute: Identifiable, Equatable, Sendable {
 @MainActor
 @Observable
 final class AppRouter {
+    var roomTab: RoomTab = .speak
     var path: [Route] = []
+    var craftPath: [CraftRoute] = []
+    var askPath: [AskRoute] = []
     var sheet: SheetRoute?
+
+    func select(_ tab: RoomTab) {
+        roomTab = tab
+    }
 
     func push(_ route: Route) {
         path.append(route)
@@ -69,6 +97,28 @@ final class AppRouter {
         path.removeLast()
     }
 
+    func pushCraft(_ route: CraftRoute) {
+        craftPath.append(route)
+    }
+
+    func popCraft() {
+        guard !craftPath.isEmpty else {
+            return
+        }
+        craftPath.removeLast()
+    }
+
+    func pushAsk(_ route: AskRoute) {
+        askPath.append(route)
+    }
+
+    func popAsk() {
+        guard !askPath.isEmpty else {
+            return
+        }
+        askPath.removeLast()
+    }
+
     func present(_ sheet: SheetRoute) {
         self.sheet = sheet
     }
@@ -78,7 +128,10 @@ final class AppRouter {
     }
 
     func reset() {
+        roomTab = .speak
         path.removeAll()
+        craftPath.removeAll()
+        askPath.removeAll()
         sheet = nil
     }
 }

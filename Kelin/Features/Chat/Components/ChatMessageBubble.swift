@@ -1,13 +1,27 @@
 import SwiftUI
+import WebKit
 
 struct ChatMessageBubble: View {
     let message: ChatMessage
     var maxWidth: CGFloat = 290
+    var speechDurationMs: Int?
+    var isPlayingSpeech = false
     let onRetry: (() -> Void)?
+    var onToggleSpeech: (() -> Void)?
+
+    @State private var presentedLink: ChatLinkPage?
 
     var body: some View {
         VStack(alignment: message.role == .spirit ? .leading : .trailing, spacing: KelinSpacing.small) {
             bubble
+
+            if let speechDurationMs, message.role == .spirit {
+                ChatSpiritSpeechBar(
+                    durationMs: speechDurationMs,
+                    isPlaying: isPlayingSpeech,
+                    onTap: { onToggleSpeech?() }
+                )
+            }
 
             if message.role == .user, message.status == .failed, let onRetry {
                 Button(action: onRetry) {
@@ -30,12 +44,21 @@ struct ChatMessageBubble: View {
             }
         }
         .frame(maxWidth: maxWidth, alignment: message.role == .spirit ? .leading : .trailing)
+        .sheet(item: $presentedLink) { page in
+            ChatLinkSheet(url: page.url)
+        }
     }
 
     private var bubble: some View {
-        Text(message.content)
+        Text(ChatMessageText.attributed(from: message.content))
             .font(.system(size: 15))
             .foregroundStyle(KelinColor.textPrimary)
+            .tint(KelinColor.accent)
+            .environment(\.openURL, OpenURLAction { url in
+                guard let page = ChatLinkPage(validating: url) else { return .discarded }
+                presentedLink = page
+                return .handled
+            })
             .lineSpacing(6)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, KelinSpacing.standard)
@@ -62,18 +85,118 @@ struct ChatMessageBubble: View {
     }
 
     private var accessibilityText: String {
+        let spoken = String(ChatMessageText.attributed(from: message.content).characters)
         switch message.role {
         case .spirit:
-            String(localized: "精灵说：\(message.content)")
+            return String(localized: "精灵说：\(spoken)")
         case .user:
             switch message.status {
             case .failed:
-                String(localized: "发送失败：\(message.content)")
+                return String(localized: "发送失败：\(spoken)")
             case .queued, .sending:
-                String(localized: "发送中：\(message.content)")
+                return String(localized: "发送中：\(spoken)")
             default:
-                String(localized: "你说：\(message.content)")
+                return String(localized: "你说：\(spoken)")
             }
+        }
+    }
+}
+
+private struct ChatLinkSheet: View {
+    let url: URL
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var isLoading = true
+    @State private var didFail = false
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ChatWebView(url: url, isLoading: $isLoading, didFail: $didFail)
+                    .opacity(didFail ? 0 : 1)
+
+                if isLoading {
+                    KelinLoadingDots()
+                }
+
+                if didFail {
+                    Text(String(localized: "页面打不开"))
+                        .font(.system(size: 15))
+                        .foregroundStyle(KelinColor.textSecondary)
+                }
+            }
+            .kelinScreenBackground()
+            .navigationTitle(String(localized: "详情"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "关闭")) {
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+private struct ChatWebView: UIViewRepresentable {
+    let url: URL
+    @Binding var isLoading: Bool
+    @Binding var didFail: Bool
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(isLoading: $isLoading, didFail: $didFail)
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.navigationDelegate = context.coordinator
+        view.allowsBackForwardNavigationGestures = true
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.scrollView.backgroundColor = .clear
+        view.load(URLRequest(url: url))
+        return view
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.isLoading = $isLoading
+        context.coordinator.didFail = $didFail
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var isLoading: Binding<Bool>
+        var didFail: Binding<Bool>
+
+        init(isLoading: Binding<Bool>, didFail: Binding<Bool>) {
+            self.isLoading = isLoading
+            self.didFail = didFail
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            isLoading.wrappedValue = true
+            didFail.wrappedValue = false
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            isLoading.wrappedValue = false
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            finishFailure(error)
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            finishFailure(error)
+        }
+
+        private func finishFailure(_ error: Error) {
+            let code = (error as NSError).code
+            guard code != NSURLErrorCancelled else { return }
+            isLoading.wrappedValue = false
+            didFail.wrappedValue = true
         }
     }
 }
