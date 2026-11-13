@@ -11,6 +11,7 @@ final class V3T13Tests: XCTestCase {
           "id": "00000000-0000-4000-8000-0000000000b1",
           "question": "追问测试",
           "spirit_name": "雾生",
+          "official": false,
           "rank_name": "门边学徒",
           "rated": false,
           "rating": null,

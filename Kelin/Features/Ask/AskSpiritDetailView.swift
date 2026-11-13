@@ -1,11 +1,15 @@
 import SwiftUI
+import UIKit
 
 struct AskSpiritDetailView: View {
     let profile: AskSpiritProfile
+    var showsChatButton = false
     let onBack: () -> Void
+    var onChat: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var corePulse = false
+    @State private var avatarImage: UIImage?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -129,42 +133,62 @@ struct AskSpiritDetailView: View {
             )
 
             ZStack {
-                Circle()
-                    .fill(KelinColor.surfaceSecondary)
-                    .frame(width: 80, height: 80)
-                    .shadow(color: .black.opacity(0.6), radius: 16, y: 12)
-                LinearGradient(
-                    colors: [
-                        KelinColor.accentSurface.opacity(0.4),
-                        KelinColor.surfacePrimary,
-                        KelinColor.backgroundEdge,
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(width: 80, height: 80)
-                .clipShape(Circle())
-
-                ZStack {
+                if let avatarImage {
+                    Image(uiImage: avatarImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 80, height: 80)
+                        .clipShape(Circle())
+                } else {
                     Circle()
-                        .fill(KelinColor.accent.opacity(0.25))
-                        .frame(width: 40, height: 40)
-                        .blur(radius: 4)
-                    Capsule()
-                        .fill(KelinColor.primaryTint)
-                        .frame(width: 16, height: 20)
-                        .shadow(color: KelinColor.accent, radius: 8)
-                        .opacity(reduceMotion || !corePulse ? 1 : 0.45)
-                }
+                        .fill(KelinColor.surfaceSecondary)
+                        .frame(width: 80, height: 80)
+                        .shadow(color: .black.opacity(0.6), radius: 16, y: 12)
+                    LinearGradient(
+                        colors: [
+                            KelinColor.accentSurface.opacity(0.4),
+                            KelinColor.surfacePrimary,
+                            KelinColor.backgroundEdge,
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(width: 80, height: 80)
+                    .clipShape(Circle())
 
-                Circle()
-                    .fill(KelinColor.textPrimary.opacity(0.7))
-                    .frame(width: 6, height: 6)
-                    .blur(radius: 0.5)
-                    .offset(x: 18, y: -14)
+                    ZStack {
+                        Circle()
+                            .fill(KelinColor.accent.opacity(0.25))
+                            .frame(width: 40, height: 40)
+                            .blur(radius: 4)
+                        Capsule()
+                            .fill(KelinColor.primaryTint)
+                            .frame(width: 16, height: 20)
+                            .shadow(color: KelinColor.accent, radius: 8)
+                            .opacity(reduceMotion || !corePulse ? 1 : 0.45)
+                    }
+
+                    Circle()
+                        .fill(KelinColor.textPrimary.opacity(0.7))
+                        .frame(width: 6, height: 6)
+                        .blur(radius: 0.5)
+                        .offset(x: 18, y: -14)
+                }
             }
         }
         .frame(width: 112, height: 112)
+        .task(id: profile.avatarURL) {
+            avatarImage = nil
+            guard let urlString = profile.avatarURL, let url = URL(string: urlString) else { return }
+            guard let (data, response) = try? await URLSession.shared.data(from: url),
+                  let http = response as? HTTPURLResponse,
+                  http.statusCode == 200,
+                  let image = UIImage(data: data)
+            else {
+                return
+            }
+            avatarImage = image
+        }
     }
 
     private func orbitRing(
@@ -221,6 +245,18 @@ struct AskSpiritDetailView: View {
                         skillCard(skill)
                     }
                 }
+            }
+
+            if showsChatButton {
+                Button(action: onChat) {
+                    HStack(spacing: KelinSpacing.small) {
+                        Image(systemName: "bubble.left.fill")
+                            .font(.system(size: 16))
+                        Text(String(localized: "对话"))
+                    }
+                }
+                .buttonStyle(.kelinPrimary)
+                .padding(.top, KelinSpacing.largeSection)
             }
         }
         .padding(.top, 16)
@@ -287,5 +323,5 @@ struct AskSpiritDetailView: View {
 }
 
 #Preview("精灵详情") {
-    AskSpiritDetailView(profile: .forName("雾生")!, onBack: {})
+    AskSpiritDetailView(profile: .forName("雾生")!, showsChatButton: true, onBack: {})
 }

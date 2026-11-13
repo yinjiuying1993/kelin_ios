@@ -36,10 +36,6 @@ enum SettingsPresentationRules {
         String(localized: "关于")
     }
 
-    static func serverGroupTitle() -> String {
-        String(localized: "服务器")
-    }
-
     static func renameTitle() -> String {
         String(localized: "改名")
     }
@@ -92,8 +88,28 @@ enum SettingsPresentationRules {
         String(localized: "注销数据")
     }
 
-    static func aiDisclosureTitle() -> String {
-        String(localized: "它是人工智能")
+    static func feedbackTitle() -> String {
+        String(localized: "意见箱")
+    }
+
+    static func userAgreementTitle() -> String {
+        String(localized: "用户协议")
+    }
+
+    static func privacyPolicyTitle() -> String {
+        String(localized: "隐私政策")
+    }
+
+    static func feedbackPlaceholder() -> String {
+        String(localized: "想说的写在这里")
+    }
+
+    static func feedbackSubmitTitle() -> String {
+        String(localized: "提交")
+    }
+
+    static func feedbackUnavailable() -> String {
+        String(localized: "意见箱还没开通")
     }
 
     static func versionTitle() -> String {
@@ -137,10 +153,6 @@ enum SettingsPresentationRules {
         case .deleteAccount:
             String(localized: "删除数据")
         }
-    }
-
-    static func aiDisclosureBody() -> String {
-        String(localized: "刻灵是一款人工智能陪伴产品。你在应用中的对话与互动会用于塑造精灵的性格与记忆。继续使用即表示你已阅读并理解本说明。")
     }
 
     static func displaySpiritID(_ id: UUID) -> String {

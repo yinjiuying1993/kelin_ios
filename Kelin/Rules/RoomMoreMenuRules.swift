@@ -42,6 +42,7 @@ struct RoomMoreMenuModel: Equatable, Sendable {
     let stageTitle: String
     let inviteCode: String
     let companionDayText: String
+    let avatarURL: String?
     let rows: [RoomMoreMenuRow]
 }
 
@@ -50,10 +51,13 @@ enum RoomMoreMenuRules {
         spirit: Spirit,
         latestMemories: [MemorySummary],
         now: Date = Date(),
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        displayName: String? = nil,
+        avatarURL: String? = nil
     ) -> RoomMoreMenuModel {
+        let shownName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return RoomMoreMenuModel(
-            spiritName: spirit.name,
+            spiritName: (shownName?.isEmpty == false ? shownName : nil) ?? spirit.name,
             stageTitle: stageTitle(spirit.stage),
             inviteCode: spirit.inviteCode,
             companionDayText: companionDayText(
@@ -61,6 +65,7 @@ enum RoomMoreMenuRules {
                 now: now,
                 calendar: calendar
             ),
+            avatarURL: avatarURL,
             rows: [
                 memoryRow(from: latestMemories),
                 footprintsRow,

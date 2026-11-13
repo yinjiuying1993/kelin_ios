@@ -3,6 +3,7 @@ import SwiftUI
 enum V3RoomModule: Equatable, Sendable {
     case craft
     case ask
+    case messages
 }
 
 struct V3SpiritRequiredView: View {
@@ -10,6 +11,7 @@ struct V3SpiritRequiredView: View {
     let onRoom: () -> Void
     let onCraft: () -> Void
     let onAsk: () -> Void
+    var onMessages: () -> Void = {}
 
     var body: some View {
         ZStack {
@@ -91,7 +93,8 @@ struct V3SpiritRequiredView: View {
             chrome: .tabBar,
             onPrimary: onRoom,
             onCraft: onCraft,
-            onAsk: onAsk
+            onAsk: onAsk,
+            onMessages: onMessages
         )
         .padding(.horizontal, KelinSpacing.pageHorizontal)
         .padding(.bottom, KelinSpacing.standard)
@@ -106,6 +109,8 @@ private extension V3RoomModule {
             String(localized: "传艺")
         case .ask:
             String(localized: "问艺")
+        case .messages:
+            String(localized: "消息")
         }
     }
 
@@ -115,6 +120,8 @@ private extension V3RoomModule {
             String(localized: "还传不了艺")
         case .ask:
             String(localized: "还问不了艺")
+        case .messages:
+            String(localized: "还不能看消息")
         }
     }
 
@@ -124,6 +131,8 @@ private extension V3RoomModule {
             String(localized: "教它本事、攒传艺积分，都要等精灵先住进房间。")
         case .ask:
             String(localized: "向别的精灵提问，需要你先有自己的伙伴。")
+        case .messages:
+            String(localized: "和别的精灵说话，要先有自己的伙伴。")
         }
     }
 
@@ -133,6 +142,8 @@ private extension V3RoomModule {
             "books.vertical.fill"
         case .ask:
             "brain.head.profile"
+        case .messages:
+            "bubble.left.and.bubble.right"
         }
     }
 
@@ -142,6 +153,8 @@ private extension V3RoomModule {
             .craft
         case .ask:
             .ask
+        case .messages:
+            .messages
         }
     }
 }

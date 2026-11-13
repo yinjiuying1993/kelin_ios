@@ -53,6 +53,7 @@ struct AskQuestionDetailContent: Equatable, Sendable {
     var reviewLocked: AskDetailReviewLocked?
     var isReviewPending: Bool
     var footnote: String
+    var official = false
 
     static func forRecord(id: String) -> AskQuestionDetailContent? {
         if id == "rain" {

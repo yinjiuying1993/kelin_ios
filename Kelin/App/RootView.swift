@@ -26,6 +26,12 @@ struct RootView: View {
                 }
             }
         }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            if case .recoverableError(.networkUnavailable) = appState.phase {
+                appState.retryFromError()
+            }
+        }
     }
 
     private var readyContent: some View {
@@ -45,15 +51,45 @@ struct RootView: View {
                 .allowsHitTesting(router.roomTab == .ask)
                 .accessibilityHidden(router.roomTab != .ask)
                 .zIndex(router.roomTab == .ask ? 1 : 0)
+            SpiritChatListHostView(
+                hasSpirit: appState.hasSpiritForV3,
+                chatService: appState.spiritChatService,
+                gapFillGeneration: appState.chatGapFillGeneration,
+                ackToken: appState.spiritChatAckToken,
+                acks: appState.spiritChatAcks,
+                listToken: appState.spiritChatListToken,
+                listItems: appState.spiritChatListItems,
+                readToken: appState.spiritChatReadToken,
+                readUpdates: appState.spiritChatReadUpdates,
+                visibilityToken: appState.spiritChatVisibilityToken,
+                visibilityEvents: appState.spiritChatVisibility,
+                profileToken: appState.spiritChatProfileToken,
+                profiles: appState.spiritChatProfiles,
+                incomingToken: appState.spiritChatIncomingToken,
+                incomingMessages: appState.spiritChatIncoming,
+                onSend: { appState.enqueueSpiritChat($0) },
+                onMarkRead: { appState.markSpiritChatRead(threadID: $0) },
+                onEndRead: { appState.endSpiritChatRead() },
+                onClear: { appState.clearSpiritChat(threadID: $0) },
+                onRoom: { router.select(.speak) },
+                onCraft: { router.select(.craft) },
+                onAsk: { router.select(.ask) }
+            )
+                .opacity(router.roomTab == .messages ? 1 : 0)
+                .allowsHitTesting(router.roomTab == .messages)
+                .accessibilityHidden(router.roomTab != .messages)
+                .zIndex(router.roomTab == .messages ? 1 : 0)
         }
         .background(KelinColor.backgroundBase)
         .onChange(of: appState.hasSpiritForV3) { _, hasSpirit in
+            appState.syncSpiritChatConnection()
             guard !hasSpirit else { return }
             router.craftPath.removeAll()
             router.askPath.removeAll()
         }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
+            appState.resumeSpiritChatIfNeeded()
             Task {
                 await appState.refreshRoomIfReady()
             }
@@ -86,6 +122,16 @@ struct RootView: View {
                     SocialHostView(appState: appState, router: router)
                 case .settings:
                     SettingsHostView(appState: appState, router: router)
+                case .feedback:
+                    FeedbackHostView(appState: appState, onBack: { router.pop() })
+                case .ownSpirit:
+                    if let spirit = appState.sessionStore.snapshot?.spirit {
+                        OwnSpiritHostView(appState: appState, spirit: spirit) {
+                            router.pop()
+                        }
+                    } else {
+                        RoutePlaceholderView(route: route)
+                    }
                 default:
                     RoutePlaceholderView(route: route)
                 }
@@ -165,6 +211,10 @@ private extension Route {
             String(localized: "社交")
         case .settings:
             String(localized: "设置")
+        case .feedback:
+            String(localized: "意见箱")
+        case .ownSpirit:
+            String(localized: "精灵")
         #if DEBUG
         case .debug:
             String(localized: "调试")

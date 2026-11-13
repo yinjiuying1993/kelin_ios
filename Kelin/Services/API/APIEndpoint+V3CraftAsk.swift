@@ -86,3 +86,43 @@ extension APIEndpoint {
         get("/spirits/\(spiritID.uuidString.lowercased())/public")
     }
 }
+
+extension APIEndpoint {
+    static func ownSpirit() -> APIEndpoint {
+        get("/spirits/me")
+    }
+
+    static func updateSpiritNickname(body: Data) -> APIEndpoint {
+        put("/spirits/me/nickname", body: body)
+    }
+
+    static func uploadSpiritAvatar(body: Data) -> APIEndpoint {
+        post("/spirits/me/avatar", body: body)
+    }
+
+    static func restoreDefaultSpiritAvatar() -> APIEndpoint {
+        APIEndpoint(path: "/spirits/me/avatar/default", method: .post)
+    }
+
+    static func spiritChats(cursor: String?, limit: Int = 30) -> APIEndpoint {
+        pagedGet("/spirit-chats", cursor: cursor, extra: [], limit: limit)
+    }
+
+    static func spiritChat(spiritID: UUID, cursor: String?, limit: Int = 30) -> APIEndpoint {
+        pagedGet(
+            "/spirit-chats/by-spirit/\(spiritID.uuidString.lowercased())",
+            cursor: cursor,
+            extra: [],
+            limit: limit
+        )
+    }
+
+    static func spiritChatMessages(threadID: UUID, cursor: String?, limit: Int = 30) -> APIEndpoint {
+        pagedGet(
+            "/spirit-chats/\(threadID.uuidString.lowercased())/messages",
+            cursor: cursor,
+            extra: [],
+            limit: limit
+        )
+    }
+}

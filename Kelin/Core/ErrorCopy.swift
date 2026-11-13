@@ -123,6 +123,12 @@ struct ErrorCopy: Equatable, Sendable {
                 message: String(localized: "它还在，不用叫它回来。"),
                 recoveryActionTitle: nil
             )
+        case .spiritNotAway:
+            ErrorCopy(
+                title: String(localized: "它已经在家"),
+                message: String(localized: "它已经回来了。"),
+                recoveryActionTitle: nil
+            )
         case .recallSourceInvalid:
             ErrorCopy(
                 title: String(localized: "这次带不回来"),

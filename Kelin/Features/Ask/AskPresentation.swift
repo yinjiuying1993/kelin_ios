@@ -14,6 +14,7 @@ enum AskAnswererTone: Equatable, Sendable {
 struct AskRecord: Equatable, Sendable, Identifiable {
     var id: String
     var spiritID: String? = nil
+    var official = false
     var answerer: String
     var tone: AskAnswererTone
     var rankTitle: String

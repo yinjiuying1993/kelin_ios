@@ -12,6 +12,19 @@ final class AppState {
     var isShowingCachedSnapshot = false
     var lastSuccessfulBootstrapAt: Date?
     var lastKnownFriendCount = 0
+    private(set) var chatGapFillGeneration = 0
+    private(set) var spiritChatAckToken = 0
+    private(set) var spiritChatAcks: [SpiritChatAck] = []
+    private(set) var spiritChatListToken = 0
+    private(set) var spiritChatListItems: [SpiritChatListItem] = []
+    private(set) var spiritChatReadToken = 0
+    private(set) var spiritChatReadUpdates: [SpiritChatThreadReadUpdate] = []
+    private(set) var spiritChatVisibilityToken = 0
+    private(set) var spiritChatVisibility: [SpiritChatVisibilityEvent] = []
+    private(set) var spiritChatProfileToken = 0
+    private(set) var spiritChatProfiles: [SpiritChatProfileUpdate] = []
+    private(set) var spiritChatIncomingToken = 0
+    private(set) var spiritChatIncoming: [SpiritChatIncomingMessage] = []
     var pendingConsents: CreateSpiritConsents?
     var agreementError: AppError?
     var isSubmittingAgreement = false
@@ -25,7 +38,8 @@ final class AppState {
     var onboardingCompleteError: AppError?
     var isCompletingOnboarding = false
     let usesRemoteAPI: Bool
-    let showsAPIServerSwitch: Bool
+    let spiritChatService: (any SpiritChatRemoteService)?
+    let feedbackService: any FeedbackServiceProtocol
     let apiBaseURL: URL?
     private let healthLiveProbe: (@Sendable () async throws -> String)?
 
@@ -41,6 +55,12 @@ final class AppState {
     private let syncCoordinator: SyncCoordinator?
 
     private var launchTask: Task<Void, Never>?
+    private var transientNetworkRetryTask: Task<Void, Never>?
+    private var transientLocalNetworkRetryCount = 0
+    private var spiritChatConnection: SpiritChatConnection?
+    private var unsentSpiritChats: [SpiritChatPendingSend] = []
+    private var unsentClears: [SpiritChatPendingClear] = []
+    private var visibleReadThreadID: UUID?
     var launchGeneration = 0
     var activeAccountUserID: UUID?
     var pendingSpiritClientID: UUID?
@@ -64,11 +84,13 @@ final class AppState {
         visitCardService: any VisitCardServiceProtocol = MockVisitCardService(),
         settingsService: any SettingsServiceProtocol = MockSettingsService(),
         recallService: any RecallServiceProtocol = MockRecallService(),
+        ownSpiritService: (any OwnSpiritRemoteService)? = nil,
+        spiritChatService: (any SpiritChatRemoteService)? = nil,
+        feedbackService: any FeedbackServiceProtocol = MockFeedbackService(),
         sessionStore: SessionStore = SessionStore(),
         bootstrapCoordinator: BootstrapCoordinator = BootstrapCoordinator(),
         syncCoordinator: SyncCoordinator? = nil,
         usesRemoteAPI: Bool = false,
-        showsAPIServerSwitch: Bool = false,
         apiBaseURL: URL? = nil,
         healthLiveProbe: (@Sendable () async throws -> String)? = nil
     ) {
@@ -85,6 +107,7 @@ final class AppState {
             visitCardService: visitCardService,
             settingsService: settingsService,
             recallService: recallService,
+            ownSpiritService: ownSpiritService,
             bootstrapCoordinator: bootstrapCoordinator,
             syncCoordinator: syncCoordinator,
             usesRemoteAPI: usesRemoteAPI,
@@ -102,7 +125,8 @@ final class AppState {
         self.bootstrapCoordinator = bootstrapCoordinator
         self.syncCoordinator = syncCoordinator
         self.usesRemoteAPI = usesRemoteAPI
-        self.showsAPIServerSwitch = showsAPIServerSwitch
+        self.spiritChatService = spiritChatService
+        self.feedbackService = feedbackService
         self.apiBaseURL = apiBaseURL
         self.healthLiveProbe = healthLiveProbe
         self.spiritSession.attach(self)
@@ -111,6 +135,14 @@ final class AppState {
 
     func makeSettingsViewModel() -> SettingsViewModel {
         spiritSession.makeSettingsViewModel()
+    }
+
+    func makeFeedbackViewModel() -> FeedbackViewModel {
+        FeedbackViewModel(
+            service: feedbackService,
+            clientIDs: P16P20ClientIDStore(localStore: localStore),
+            accountUserID: activeAccountUserID
+        )
     }
 
     func makeSocialViewModel() -> SocialViewModel {
@@ -172,8 +204,8 @@ final class AppState {
         spiritSession.makeAskSpiritDetailViewModel(spiritID: spiritID)
     }
 
-    func spiritID(forAskQuestion questionID: String) async -> String? {
-        await spiritSession.spiritID(forAskQuestion: questionID)
+    func makeOwnSpiritViewModel(spirit: Spirit) -> OwnSpiritViewModel {
+        spiritSession.makeOwnSpiritViewModel(spirit: spirit)
     }
 
     func makeMemoryViewModel() -> MemoryViewModel {
@@ -227,12 +259,145 @@ final class AppState {
     }
 
     func beginLaunch() {
+        transientNetworkRetryTask?.cancel()
+        transientNetworkRetryTask = nil
+        transientLocalNetworkRetryCount = 0
+        unsentSpiritChats.removeAll()
+        unsentClears.removeAll()
+        visibleReadThreadID = nil
+        spiritChatAcks.removeAll()
+        spiritChatListItems.removeAll()
+        spiritChatReadUpdates.removeAll()
+        spiritChatVisibility.removeAll()
+        spiritChatProfiles.removeAll()
+        spiritChatIncoming.removeAll()
+        spiritChatAckToken = 0
+        spiritChatListToken = 0
+        spiritChatReadToken = 0
+        spiritChatVisibilityToken = 0
+        spiritChatProfileToken = 0
+        spiritChatIncomingToken = 0
+        spiritChatConnection?.stop(clearPending: true)
+        startLaunch()
+    }
+
+    private func startLaunch() {
         launchGeneration &+= 1
         let generation = launchGeneration
         launchTask?.cancel()
         launchTask = Task { [weak self] in
             await self?.performLaunch(generation: generation)
         }
+    }
+
+    func syncSpiritChatConnection() {
+        guard usesRemoteAPI, phase == .ready, hasSpiritForV3, let apiBaseURL else {
+            spiritChatConnection?.stop()
+            return
+        }
+        if spiritChatConnection == nil {
+            spiritChatConnection = SpiritChatConnection(
+                tokenProvider: { [weak self] in
+                    guard let self else { throw CancellationError() }
+                    return try await self.auth.currentAccessToken()
+                },
+                refreshSession: { [weak self] in
+                    guard let self else { throw CancellationError() }
+                    _ = try await self.auth.refreshSession()
+                },
+                onGapFill: { [weak self] in
+                    self?.chatGapFillGeneration += 1
+                },
+                onEvent: { [weak self] text in
+                    self?.handleSpiritChatFrame(text)
+                }
+            )
+        }
+        spiritChatConnection?.start(baseURL: apiBaseURL)
+        flushUnsentSpiritChats()
+        flushUnsentClears()
+        if let visibleReadThreadID {
+            spiritChatConnection?.showThread(visibleReadThreadID)
+        }
+    }
+
+    func markSpiritChatRead(threadID: UUID) {
+        visibleReadThreadID = threadID
+        spiritChatConnection?.showThread(threadID)
+    }
+
+    func endSpiritChatRead() {
+        visibleReadThreadID = nil
+        spiritChatConnection?.hideThread()
+    }
+
+    func clearSpiritChat(threadID: UUID) {
+        guard SpiritChatClearRules.pending(threadID: threadID, confirmed: true) != nil else { return }
+        if let spiritChatConnection {
+            spiritChatConnection.enqueueClear(threadID: threadID)
+        } else if !unsentClears.contains(where: { $0.threadID == threadID }) {
+            unsentClears.append(SpiritChatPendingClear(clientID: UUID(), threadID: threadID))
+        }
+    }
+
+    func enqueueSpiritChat(_ send: SpiritChatPendingSend) {
+        guard SpiritChatSendRules.frame(for: send) != nil else { return }
+        if let spiritChatConnection {
+            spiritChatConnection.enqueue(send)
+        } else if !unsentSpiritChats.contains(where: { $0.clientID == send.clientID }) {
+            unsentSpiritChats.append(send)
+        }
+    }
+
+    private func flushUnsentSpiritChats() {
+        let pending = unsentSpiritChats
+        unsentSpiritChats.removeAll()
+        for send in pending {
+            spiritChatConnection?.enqueue(send)
+        }
+    }
+
+    private func flushUnsentClears() {
+        let pending = unsentClears
+        unsentClears.removeAll()
+        for clear in pending {
+            spiritChatConnection?.enqueueClear(clear)
+        }
+    }
+
+    private func handleSpiritChatFrame(_ text: String) {
+        if let ack = SpiritChatSendRules.ack(from: text) {
+            spiritChatAcks.append(ack)
+            spiritChatAckToken += 1
+            if case let .delivered(delivery) = ack, let item = SpiritChatSendRules.listItem(from: delivery) {
+                spiritChatListItems.append(item)
+                spiritChatListToken += 1
+            }
+        }
+        if let update = SpiritChatReadRules.update(from: text) {
+            spiritChatReadUpdates.append(update)
+            spiritChatReadToken += 1
+        }
+        if let visibility = SpiritChatClearRules.visibility(from: text) {
+            if case let .hidden(threadID) = visibility {
+                spiritChatConnection?.finishClear(threadID: threadID)
+            }
+            spiritChatVisibility.append(visibility)
+            spiritChatVisibilityToken += 1
+        }
+        if let profile = SpiritChatProfileRules.update(from: text) {
+            spiritChatProfiles.append(profile)
+            spiritChatProfileToken += 1
+        }
+        if let incoming = SpiritChatIncomingRules.created(from: text) {
+            spiritChatIncoming.append(incoming)
+            spiritChatIncomingToken += 1
+        }
+    }
+
+    func resumeSpiritChatIfNeeded() {
+        spiritChatConnection?.resumeIfSuspended()
+        syncSpiritChatConnection()
     }
 
     func retryFromError() {
@@ -299,7 +464,7 @@ final class AppState {
         guard isCurrentLaunch(generation) else { return }
         isOffline = false
         KelinLog.launch.info(
-            "begin remote_api=\(self.usesRemoteAPI) base=\(self.apiBaseURL.map { APIServerPreference.baseURL(fallback: $0).absoluteString } ?? "nil")"
+            "begin remote_api=\(self.usesRemoteAPI) base=\(self.apiBaseURL?.absoluteString ?? "nil")"
         )
 
         do {
@@ -310,6 +475,15 @@ final class AppState {
                 isShowingCachedSnapshot = false
                 activeAccountUserID = nil
                 phase = .launching
+            }
+            if usesRemoteAPI, let apiBaseURL {
+                let decision = await LocalNetworkAccess.waitForDecision(baseURL: apiBaseURL)
+                guard isCurrentLaunch(generation) else { return }
+                if decision == .denied {
+                    KelinLog.launch.error("local_network_denied")
+                    handleLaunchFailure(.networkUnavailable)
+                    return
+                }
             }
             await probeHealthLiveIfNeeded()
             guard isCurrentLaunch(generation) else { return }
@@ -380,6 +554,7 @@ final class AppState {
             isOffline = false
             lastSuccessfulBootstrapAt = Date()
             phase = resolvePhase(from: mergedSnapshot)
+            syncSpiritChatConnection()
             KelinLog.launch.info(
                 "bootstrap_ok \(KelinLog.snapshotSummary(mergedSnapshot)) phase=\(self.phase.diagnosticName)"
             )
@@ -479,10 +654,29 @@ final class AppState {
             isOffline = true
             if let snapshot = sessionStore.snapshot {
                 phase = resolvePhase(from: snapshot)
+                syncSpiritChatConnection()
             }
             KelinLog.launch.error(
                 "launch_failed error_code=\(error.diagnosticCode) offline_cache=true phase=\(self.phase.diagnosticName)"
             )
+            return
+        }
+
+        if error == .networkUnavailable,
+           transientLocalNetworkRetryCount == 0,
+           let apiBaseURL,
+           LocalNetworkAccess.requiresPrompt(for: apiBaseURL) {
+            transientLocalNetworkRetryCount = 1
+            phase = .requestingBootstrap
+            KelinLog.launch.info(
+                "launch_transient_retry error_code=\(error.diagnosticCode) attempt=1"
+            )
+            transientNetworkRetryTask?.cancel()
+            transientNetworkRetryTask = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(700))
+                guard !Task.isCancelled else { return }
+                self?.startLaunch()
+            }
             return
         }
 

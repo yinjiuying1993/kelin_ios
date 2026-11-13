@@ -46,8 +46,7 @@ final class SocialViewModel {
     private let fallbackVisitAPIBaseURL: URL?
 
     private var visitAPIBaseURL: URL? {
-        guard let fallbackVisitAPIBaseURL else { return nil }
-        return APIServerPreference.baseURL(fallback: fallbackVisitAPIBaseURL)
+        fallbackVisitAPIBaseURL
     }
     private let settingsService: (any SettingsServiceProtocol)?
     private let localStore: LocalStore?

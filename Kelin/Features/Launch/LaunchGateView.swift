@@ -56,7 +56,7 @@ struct LaunchGateView: View {
 
     private var brandCopy: some View {
         VStack(spacing: KelinSpacing.compact) {
-            Text(String(localized: "刻灵"))
+            Text(String(localized: "寄灵"))
                 .kelinTypography(KelinTypography.largeTitle)
                 .tracking(2.2)
 

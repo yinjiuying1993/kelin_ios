@@ -36,6 +36,12 @@ struct RoomHostView: View {
                     latestMemories: appState.sessionStore.snapshot?.latestMemories ?? []
                 )
             }
+            .onChange(of: router.path) { _, _ in
+                Task { await viewModel.reloadOwnSpiritChrome() }
+            }
+            .task {
+                await viewModel.reloadOwnSpiritChrome()
+            }
     }
 
     private var refreshToken: RoomRefreshToken {

@@ -19,6 +19,7 @@ final class V3T12Tests: XCTestCase {
               "id": "00000000-0000-4000-8000-0000000000a1",
               "question": "茶叶用多少度的水",
               "spirit_name": "雾生",
+              "official": false,
               "rank_name": "门边学徒",
               "rated": false,
               "rating": null

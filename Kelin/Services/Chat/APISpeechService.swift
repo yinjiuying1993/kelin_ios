@@ -66,7 +66,7 @@ actor APISpeechService: SpeechServiceProtocol {
             )
             return try SpeechMapper.mapSpeechAudio(
                 result.payload,
-                apiBaseURL: APIServerPreference.baseURL(fallback: apiBaseURL),
+                apiBaseURL: apiBaseURL,
                 serverTime: result.serverTime
             )
         } catch AppError.idempotencyInProgress where allowInProgressRetry {

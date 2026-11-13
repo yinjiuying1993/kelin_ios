@@ -32,7 +32,7 @@ actor APIChatService: ChatServiceProtocol {
         return try ChatMapper.mapChatTurnResult(
             result.payload,
             serverTime: result.serverTime,
-            apiBaseURL: APIServerPreference.baseURL(fallback: apiBaseURL)
+            apiBaseURL: apiBaseURL
         )
     }
 }

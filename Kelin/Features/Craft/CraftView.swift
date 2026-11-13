@@ -9,6 +9,7 @@ struct CraftView: View {
     var spiritStageImageName: String = "whelp_image"
     let onRoom: () -> Void
     let onAsk: () -> Void
+    var onMessages: () -> Void = {}
     let onRedeem: () -> Void
     let onTeach: () -> Void
     let onSkill: (CraftSkill) -> Void
@@ -333,7 +334,8 @@ struct CraftView: View {
                 chrome: .tabBar,
                 onPrimary: onRoom,
                 onCraft: {},
-                onAsk: onAsk
+                onAsk: onAsk,
+                onMessages: onMessages
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
         }

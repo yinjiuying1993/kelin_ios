@@ -18,9 +18,11 @@ final class AppEnvironment {
     let visitCardService: any VisitCardServiceProtocol
     let settingsService: any SettingsServiceProtocol
     let recallService: any RecallServiceProtocol
+    let ownSpiritService: (any OwnSpiritRemoteService)?
+    let spiritChatService: (any SpiritChatRemoteService)?
+    let feedbackService: any FeedbackServiceProtocol
     let modelContainer: ModelContainer
     let usesRemoteAPI: Bool
-    let showsAPIServerSwitch: Bool
     let apiBaseURL: URL?
     let healthLiveProbe: (@Sendable () async throws -> String)?
 
@@ -40,9 +42,11 @@ final class AppEnvironment {
         visitCardService: any VisitCardServiceProtocol = MockVisitCardService(),
         settingsService: any SettingsServiceProtocol = MockSettingsService(),
         recallService: any RecallServiceProtocol = MockRecallService(),
+        ownSpiritService: (any OwnSpiritRemoteService)? = nil,
+        spiritChatService: (any SpiritChatRemoteService)? = nil,
+        feedbackService: any FeedbackServiceProtocol = MockFeedbackService(),
         modelContainer: ModelContainer,
         usesRemoteAPI: Bool = false,
-        showsAPIServerSwitch: Bool = false,
         apiBaseURL: URL? = nil,
         healthLiveProbe: (@Sendable () async throws -> String)? = nil
     ) {
@@ -61,9 +65,11 @@ final class AppEnvironment {
         self.visitCardService = visitCardService
         self.settingsService = settingsService
         self.recallService = recallService
+        self.ownSpiritService = ownSpiritService
+        self.spiritChatService = spiritChatService
+        self.feedbackService = feedbackService
         self.modelContainer = modelContainer
         self.usesRemoteAPI = usesRemoteAPI
-        self.showsAPIServerSwitch = showsAPIServerSwitch
         self.apiBaseURL = apiBaseURL
         self.healthLiveProbe = healthLiveProbe
     }
@@ -93,11 +99,13 @@ final class AppEnvironment {
             visitCardService: visitCardService,
             settingsService: settingsService,
             recallService: recallService,
+            ownSpiritService: ownSpiritService,
+            spiritChatService: spiritChatService,
+            feedbackService: feedbackService,
             sessionStore: sessionStore,
             bootstrapCoordinator: bootstrapCoordinator,
             syncCoordinator: syncCoordinator,
             usesRemoteAPI: usesRemoteAPI,
-            showsAPIServerSwitch: showsAPIServerSwitch,
             apiBaseURL: apiBaseURL,
             healthLiveProbe: healthLiveProbe
         )
@@ -126,9 +134,11 @@ final class AppEnvironment {
             visitCardService: APIVisitCardService(client: client),
             settingsService: APISettingsService(client: client),
             recallService: APIRecallService(client: client),
+            ownSpiritService: APIOwnSpiritService(client: client),
+            spiritChatService: APISpiritChatService(client: client),
+            feedbackService: APIFeedbackService(client: client),
             modelContainer: try KelinModelContainerFactory.makeDefaultContainer(),
             usesRemoteAPI: true,
-            showsAPIServerSwitch: config.environment == .development,
             apiBaseURL: config.apiBaseURL,
             healthLiveProbe: { try await client.checkHealthLive() }
         )

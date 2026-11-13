@@ -6,6 +6,7 @@ struct SettingsView: View {
     let onBack: () -> Void
     let onFriends: () -> Void
     let onMemory: () -> Void
+    let onFeedback: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,44 +30,6 @@ struct SettingsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: KelinSpacing.section) {
-                    group(title: SettingsPresentationRules.spiritGroupTitle()) {
-                        navigationRow(
-                            title: SettingsPresentationRules.renameTitle(),
-                            value: viewModel.spiritName
-                        ) {
-                            viewModel.draftName = viewModel.spiritName
-                            viewModel.presentedSheet = .rename
-                        }
-                        rowDivider()
-                        staticRow(
-                            title: SettingsPresentationRules.spiritIDTitle(),
-                            value: viewModel.spiritIDDisplay,
-                            monospaced: true
-                        )
-                        rowDivider()
-                        copyRow
-                    }
-
-                    group(title: SettingsPresentationRules.companionGroupTitle()) {
-                        toggleRow(
-                            title: SettingsPresentationRules.ttsTitle(),
-                            isOn: viewModel.ttsOn,
-                            set: viewModel.setTTSOn
-                        )
-                        rowDivider()
-                        toggleRow(
-                            title: SettingsPresentationRules.locationWeatherTitle(),
-                            isOn: viewModel.effectiveLocationWeatherOn,
-                            set: viewModel.setLocationWeatherOn
-                        )
-                        rowDivider()
-                        toggleRow(
-                            title: SettingsPresentationRules.remoteSearchTitle(),
-                            isOn: viewModel.remoteSearchOn,
-                            set: viewModel.setRemoteSearchOn
-                        )
-                    }
-
                     group(title: SettingsPresentationRules.socialGroupTitle()) {
                         toggleRow(
                             title: SettingsPresentationRules.visitTitle(),
@@ -102,20 +65,15 @@ struct SettingsView: View {
                         }
                     }
 
-                    if viewModel.showsServerSwitch {
-                        group(title: SettingsPresentationRules.serverGroupTitle()) {
-                            ForEach(APIServerPreset.allCases, id: \.self) { preset in
-                                serverRow(preset)
-                                if preset != APIServerPreset.allCases.last {
-                                    rowDivider()
-                                }
-                            }
-                        }
-                    }
-
                     group(title: SettingsPresentationRules.aboutGroupTitle()) {
-                        navigationRow(title: SettingsPresentationRules.aiDisclosureTitle()) {
-                            viewModel.presentedSheet = .aiDisclosure
+                        navigationRow(title: SettingsPresentationRules.feedbackTitle(), action: onFeedback)
+                        rowDivider()
+                        navigationRow(title: SettingsPresentationRules.userAgreementTitle()) {
+                            viewModel.presentedSheet = .legal(.userAgreement)
+                        }
+                        rowDivider()
+                        navigationRow(title: SettingsPresentationRules.privacyPolicyTitle()) {
+                            viewModel.presentedSheet = .legal(.privacyPolicy)
                         }
                         rowDivider()
                         staticRow(
@@ -169,69 +127,42 @@ struct SettingsView: View {
         }
         .sheet(item: $viewModel.presentedSheet) { sheet in
             switch sheet {
-            case .rename:
-                renameSheet
-            case .aiDisclosure:
-                aiDisclosureSheet
+            case let .legal(kind):
+                ConsentDocumentSheet(kind: kind) {
+                    viewModel.presentedSheet = nil
+                }
             }
         }
     }
 
     private var header: some View {
-        HStack(spacing: 0) {
-            Button(action: onBack) {
-                HStack(spacing: 2) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 22, weight: .regular))
-                    Text(String(localized: "房间"))
-                        .font(.system(size: 16, weight: .regular))
-                }
-                .foregroundStyle(KelinColor.accent)
-                .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "返回房间"))
-            .frame(minWidth: 72, alignment: .leading)
-
-            Spacer(minLength: 0)
-
+        ZStack {
             Text(SettingsPresentationRules.screenTitle())
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(KelinColor.textPrimary)
+                .frame(maxWidth: .infinity)
                 .allowsHitTesting(false)
 
-            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Button(action: onBack) {
+                    HStack(spacing: 2) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 22, weight: .regular))
+                        Text(String(localized: "房间"))
+                            .font(.system(size: 16, weight: .regular))
+                    }
+                    .foregroundStyle(KelinColor.accent)
+                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "返回房间"))
 
-            Color.clear
-                .frame(minWidth: 72, minHeight: 1)
+                Spacer(minLength: 0)
+            }
         }
         .padding(.horizontal, KelinSpacing.pageHorizontal)
         .frame(height: SettingsLayout.headerHeight)
-    }
-
-    private var copyRow: some View {
-        Button(action: copyInviteCode) {
-            HStack {
-                Text(SettingsPresentationRules.inviteCodeTitle())
-                    .kelinTypography(KelinTypography.body)
-                Spacer(minLength: 12)
-                Text(viewModel.inviteCode)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .tracking(1.2)
-                Image(systemName: viewModel.copiedInviteCode ? "checkmark" : "doc.on.doc")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(viewModel.copiedInviteCode ? KelinColor.primaryTint : KelinColor.textSecondary)
-            }
-            .padding(.horizontal, KelinSpacing.standard)
-            .frame(minHeight: SettingsLayout.rowHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(SettingsPresentationRules.inviteCodeTitle())
-        .accessibilityValue(viewModel.inviteCode)
-        .accessibilityHint(String(localized: "复制邀请码"))
     }
 
     private func rowDivider() -> some View {
@@ -286,33 +217,6 @@ struct SettingsView: View {
         .accessibilityValue(value ?? "")
     }
 
-    private func serverRow(_ preset: APIServerPreset) -> some View {
-        let selected = viewModel.serverPreset == preset
-        return Button {
-            viewModel.selectServer(preset)
-        } label: {
-            HStack {
-                Text(preset.title)
-                    .kelinTypography(KelinTypography.body)
-                Spacer(minLength: 12)
-                Text(preset.endpointLabel)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundStyle(KelinColor.textSecondary)
-                Image(systemName: selected ? "checkmark" : "circle")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(selected ? KelinColor.primaryTint : KelinColor.textSecondary.opacity(0.45))
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, KelinSpacing.standard)
-            .frame(minHeight: SettingsLayout.rowHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(preset.title)
-        .accessibilityValue(preset.endpointLabel)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
     private func staticRow(title: String, value: String, monospaced: Bool = false) -> some View {
         HStack {
             Text(title)
@@ -345,60 +249,6 @@ struct SettingsView: View {
         .frame(minHeight: SettingsLayout.rowHeight)
     }
 
-    private var renameSheet: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: KelinSpacing.section) {
-                Text(SettingsPresentationRules.renameTitle())
-                    .kelinTypography(KelinTypography.pageTitle)
-
-                TextField(SettingsDraftFixtures.sampleName, text: $viewModel.draftName)
-                    .textInputAutocapitalization(.never)
-                    .padding(KelinSpacing.standard)
-                    .frame(minHeight: KelinSize.inputMinimumHeight)
-                    .background(KelinColor.surfaceSecondary)
-                    .clipShape(RoundedRectangle(cornerRadius: KelinRadius.standard, style: .continuous))
-                    .accessibilityLabel(SettingsPresentationRules.renameTitle())
-
-                Button(String(localized: "保存"), action: viewModel.commitRename)
-                    .buttonStyle(.kelinPrimary)
-
-                Button(String(localized: "取消")) {
-                    viewModel.presentedSheet = nil
-                }
-                .buttonStyle(.kelinSecondary)
-
-                Spacer()
-            }
-            .padding(KelinSpacing.pageHorizontal)
-            .kelinScreenBackground()
-            .toolbar(.hidden, for: .navigationBar)
-        }
-        .presentationDetents([.medium])
-    }
-
-    private var aiDisclosureSheet: some View {
-        NavigationStack {
-            ScrollView {
-                Text(SettingsPresentationRules.aiDisclosureBody())
-                    .kelinTypography(KelinTypography.body, color: KelinColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(KelinSpacing.pageHorizontal)
-                    .padding(.vertical, KelinSpacing.section)
-            }
-            .kelinScreenBackground()
-            .navigationTitle(SettingsPresentationRules.aiDisclosureTitle())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "关闭")) {
-                        viewModel.presentedSheet = nil
-                    }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-    }
-
     private var offlineBanner: some View {
         Text(String(localized: "连不上，房间还在"))
             .kelinTypography(KelinTypography.label, color: KelinColor.accentWarm)
@@ -421,11 +271,6 @@ struct SettingsView: View {
             }
     }
 
-    private func copyInviteCode() {
-        UIPasteboard.general.string = viewModel.inviteCode
-        viewModel.copyInviteCode()
-    }
-
     private func openSystemSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(url)
@@ -435,8 +280,8 @@ struct SettingsView: View {
 extension SettingsSheet: Identifiable {
     var id: String {
         switch self {
-        case .rename: "rename"
-        case .aiDisclosure: "aiDisclosure"
+        case let .legal(kind):
+            kind.rawValue
         }
     }
 }
@@ -453,6 +298,7 @@ extension SettingsSheet: Identifiable {
         ),
         onBack: {},
         onFriends: {},
-        onMemory: {}
+        onMemory: {},
+        onFeedback: {}
     )
 }

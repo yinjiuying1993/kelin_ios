@@ -16,6 +16,7 @@ final class RoomViewModel {
     private(set) var moreMenu: RoomMoreMenuModel
     private(set) var recallMessage: String?
     private(set) var isRecalling = false
+    private(set) var recallHidden = false
     private var spirit: Spirit
     private var latestMemories: [MemorySummary]
     private let snapshotVersionSource: (any SnapshotVersionReading)?
@@ -23,7 +24,12 @@ final class RoomViewModel {
     private let clientIDs: P16P20ClientIDStore?
     private let accountUserID: UUID?
     private let onPatch: ((SessionPatch) -> Void)?
+    private let onNotAway: (() async -> Void)?
+    private let ownSpiritService: (any OwnSpiritRemoteService)?
     private var isOffline: Bool
+    private var directoryName: String?
+    private var directoryAvatarURL: String?
+    private var directoryGeneration = 0
     private var spiritTapSession = RoomSpiritTapSession()
     private var crossfadeTask: Task<Void, Never>?
     private var crossfadeGeneration = 0
@@ -37,7 +43,9 @@ final class RoomViewModel {
         recallService: (any RecallServiceProtocol)? = nil,
         clientIDs: P16P20ClientIDStore? = nil,
         accountUserID: UUID? = nil,
-        onPatch: ((SessionPatch) -> Void)? = nil
+        onPatch: ((SessionPatch) -> Void)? = nil,
+        onNotAway: (() async -> Void)? = nil,
+        ownSpiritService: (any OwnSpiritRemoteService)? = nil
     ) {
         self.spirit = spirit
         self.latestMemories = latestMemories
@@ -46,6 +54,8 @@ final class RoomViewModel {
         self.clientIDs = clientIDs
         self.accountUserID = accountUserID
         self.onPatch = onPatch
+        self.onNotAway = onNotAway
+        self.ownSpiritService = ownSpiritService
         self.isOffline = isOffline
         spiritName = spirit.name
         scene = Self.makeScene(
@@ -53,7 +63,7 @@ final class RoomViewModel {
             room: room,
             isOffline: isOffline
         )
-        moreMenu = Self.makeMoreMenu(
+        moreMenu = RoomMoreMenuRules.make(
             spirit: spirit,
             latestMemories: latestMemories
         )
@@ -75,6 +85,10 @@ final class RoomViewModel {
         RoomStatusCopy.userFacing(scene.statusText)
     }
 
+    var showsAwayRecall: Bool {
+        scene.primaryState == .away && !recallHidden
+    }
+
     @discardableResult
     func applySnapshotUpdate(
         spirit: Spirit,
@@ -83,23 +97,38 @@ final class RoomViewModel {
         animated: Bool,
         latestMemories: [MemorySummary] = []
     ) -> RoomSceneUpdateEffect {
+        let previousSpiritVersion = self.spirit.version
         let nextScene = Self.makeScene(
             spirit: spirit,
             room: room,
             isOffline: isOffline
         )
-        let nextMenu = Self.makeMoreMenu(
+        if spirit.id != self.spirit.id {
+            directoryName = nil
+            directoryAvatarURL = nil
+        }
+        let nextMenu = makeMoreMenu(
             spirit: spirit,
             latestMemories: latestMemories
         )
 
         if nextScene == scene && nextMenu == moreMenu {
+            if nextScene.primaryState != .away || spirit.version != previousSpiritVersion {
+                recallHidden = false
+            }
             return .unchanged
         }
 
         let shouldCrossFade = animated
             && nextScene != scene
             && RoomRefreshRules.shouldCrossFade(from: scene, to: nextScene)
+
+        if nextScene.primaryState != .away || spirit.version != previousSpiritVersion {
+            recallHidden = false
+            if nextScene.primaryState == .home {
+                recallMessage = nil
+            }
+        }
 
         self.spirit = spirit
         self.latestMemories = latestMemories
@@ -149,16 +178,9 @@ final class RoomViewModel {
             return scene.primaryState == .study ? .none : .openSocial
         }
 
-        let action = spiritTapSession.registerTap()
-        switch action {
-        case .showSpiritDialogue:
-            dialogueLine = RoomHotspotRules.dialogueLines.randomElement()
-        case .openChat, .openRecallGuide:
-            dialogueLine = nil
-        default:
-            break
-        }
-        return action
+        dialogueLine = nil
+        spiritTapSession.reset()
+        return .openChat
     }
 
     func expireSpiritDialogueIfNeeded() {
@@ -170,12 +192,18 @@ final class RoomViewModel {
     }
 
     func submitFoodRecall() {
-        guard scene.primaryState == .lost, !isRecalling else { return }
+        guard canSubmitFoodRecall, !isRecalling, !recallHidden else { return }
+        isRecalling = true
         Task { await sendFoodRecall() }
     }
 
+    private var canSubmitFoodRecall: Bool {
+        scene.primaryState == .away || scene.primaryState == .lost
+    }
+
     private func sendFoodRecall() async {
-        guard scene.primaryState == .lost else { return }
+        defer { isRecalling = false }
+        guard canSubmitFoodRecall else { return }
         guard !isOffline else {
             recallMessage = ErrorCopy.app(.networkUnavailable).message
             return
@@ -185,9 +213,7 @@ final class RoomViewModel {
             return
         }
 
-        isRecalling = true
         recallMessage = nil
-        defer { isRecalling = false }
         do {
             let clientID = try await clientIDs.clientID(
                 for: P16P20ClientIDStore.recallKey,
@@ -199,6 +225,16 @@ final class RoomViewModel {
             recallMessage = nil
         } catch {
             let appError = error as? AppError ?? .unknown(requestID: "")
+            if !V3WriteMutationRules.isRetryableWithoutNewClientID(appError) {
+                try? await clientIDs.forget(
+                    key: P16P20ClientIDStore.recallKey,
+                    accountUserID: accountUserID
+                )
+            }
+            if appError == .spiritNotAway {
+                recallHidden = true
+                await onNotAway?()
+            }
             recallMessage = ErrorCopy.app(appError).message
         }
     }
@@ -236,13 +272,33 @@ final class RoomViewModel {
         )
     }
 
-    private static func makeMoreMenu(
+    func reloadOwnSpiritChrome() async {
+        directoryGeneration += 1
+        let generation = directoryGeneration
+        guard let ownSpiritService, !isOffline else {
+            moreMenu = makeMoreMenu(spirit: spirit, latestMemories: latestMemories)
+            return
+        }
+        do {
+            let profile = try await ownSpiritService.fetchMine()
+            guard generation == directoryGeneration else { return }
+            directoryName = profile.displayName
+            directoryAvatarURL = profile.avatarURL
+        } catch {
+            guard generation == directoryGeneration else { return }
+        }
+        moreMenu = makeMoreMenu(spirit: spirit, latestMemories: latestMemories)
+    }
+
+    private func makeMoreMenu(
         spirit: Spirit,
         latestMemories: [MemorySummary]
     ) -> RoomMoreMenuModel {
         RoomMoreMenuRules.make(
             spirit: spirit,
-            latestMemories: latestMemories
+            latestMemories: latestMemories,
+            displayName: directoryName,
+            avatarURL: directoryAvatarURL
         )
     }
 }

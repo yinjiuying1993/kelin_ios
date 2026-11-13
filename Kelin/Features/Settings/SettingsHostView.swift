@@ -16,7 +16,8 @@ struct SettingsHostView: View {
             viewModel: viewModel,
             onBack: { router.pop() },
             onFriends: { router.push(.social) },
-            onMemory: { router.push(.memory) }
+            onMemory: { router.push(.memory) },
+            onFeedback: { router.push(.feedback) }
         )
         .task { await viewModel.refreshFriendCount() }
     }

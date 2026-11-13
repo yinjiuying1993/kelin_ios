@@ -125,42 +125,67 @@ struct RoomMoreMenuSheet: View {
     }
 
     private var spiritBadge: some View {
-        HStack(spacing: KelinSpacing.compact) {
-            spiritGlyph
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(model.spiritName)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(KelinColor.textPrimary)
-                        .lineLimit(1)
-                    Text(model.stageTitle)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(KelinColor.accent)
-                        .lineLimit(1)
+        Button {
+            dismissDrawer()
+            router.push(.ownSpirit)
+        } label: {
+            HStack(spacing: KelinSpacing.compact) {
+                spiritGlyph
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(model.spiritName)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(KelinColor.textPrimary)
+                            .lineLimit(1)
+                        Text(model.stageTitle)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(KelinColor.accent)
+                            .lineLimit(1)
+                    }
                 }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(KelinColor.textSecondary)
+                    .accessibilityHidden(true)
             }
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(
-            LinearGradient(
-                colors: [
-                    KelinColor.accent.opacity(0.15),
-                    KelinColor.accentSurface.opacity(0.4),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+            .padding(14)
+            .background(
+                LinearGradient(
+                    colors: [
+                        KelinColor.accent.opacity(0.15),
+                        KelinColor.accentSurface.opacity(0.4),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: KelinRadius.standard, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: KelinRadius.standard, style: .continuous)
-                .stroke(KelinColor.accent.opacity(0.25), lineWidth: 1)
+            .clipShape(RoundedRectangle(cornerRadius: KelinRadius.standard, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: KelinRadius.standard, style: .continuous)
+                    .stroke(KelinColor.accent.opacity(0.25), lineWidth: 1)
+            }
+            .contentShape(Rectangle())
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .accessibilityLabel(model.spiritName)
+        .accessibilityHint(String(localized: "查看精灵"))
     }
 
     private var spiritGlyph: some View {
+        DirectoryAvatar(urlString: model.avatarURL) {
+            defaultSpiritGlyph
+        }
+        .frame(width: 40, height: 40)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var defaultSpiritGlyph: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(KelinColor.backgroundCenter)
@@ -179,12 +204,6 @@ struct RoomMoreMenuSheet: View {
             }
             .offset(y: -2)
         }
-        .frame(width: 40, height: 40)
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.white.opacity(0.1), lineWidth: 1)
-        }
-        .accessibilityHidden(true)
     }
 
     private var destinationList: some View {
@@ -284,7 +303,7 @@ struct RoomMoreMenuSheet: View {
             }
 
             HStack {
-                Text(String(localized: "版本 V0 · 刻灵"))
+                Text(String(localized: "版本 V0 · 寄灵"))
                 Spacer()
                 Text(model.companionDayText)
             }
@@ -355,5 +374,35 @@ struct RoomMoreMenuSheet: View {
     private func copyInviteCode() {
         UIPasteboard.general.string = model.inviteCode
         copiedInviteCode = true
+    }
+}
+
+private struct DirectoryAvatar<Placeholder: View>: View {
+    let urlString: String?
+    @ViewBuilder var placeholder: () -> Placeholder
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                placeholder()
+            }
+        }
+        .task(id: urlString) {
+            image = nil
+            guard let urlString, let url = URL(string: urlString) else { return }
+            guard let (data, response) = try? await URLSession.shared.data(from: url),
+                  let http = response as? HTTPURLResponse,
+                  http.statusCode == 200,
+                  let loaded = UIImage(data: data)
+            else {
+                return
+            }
+            image = loaded
+        }
     }
 }

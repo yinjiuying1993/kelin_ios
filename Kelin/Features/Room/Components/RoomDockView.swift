@@ -12,6 +12,8 @@ struct RoomDockView: View {
     let onPrimary: () -> Void
     let onCraft: () -> Void
     let onAsk: () -> Void
+    var onMessages: () -> Void = {}
+    var unreadCount = 0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -34,6 +36,14 @@ struct RoomDockView: View {
                 systemImage: "brain.head.profile",
                 isPrimary: isTabPrimary(.ask),
                 action: onAsk
+            )
+            dockDivider
+            dockButton(
+                title: String(localized: "消息"),
+                systemImage: "bubble.left.and.bubble.right",
+                isPrimary: isTabPrimary(.messages),
+                badge: unreadBadge,
+                action: onMessages
             )
         }
         .frame(maxWidth: KelinLayout.standardContentWidth)
@@ -107,6 +117,8 @@ struct RoomDockView: View {
             selection == .craft
         case .ask:
             selection == .ask
+        case .messages:
+            selection == .messages
         }
     }
 
@@ -116,10 +128,16 @@ struct RoomDockView: View {
             .frame(width: 1, height: 24)
     }
 
+    private var unreadBadge: String? {
+        guard unreadCount > 0 else { return nil }
+        return unreadCount > 99 ? "99+" : "\(unreadCount)"
+    }
+
     private func dockButton(
         title: String,
         systemImage: String,
         isPrimary: Bool,
+        badge: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -140,6 +158,23 @@ struct RoomDockView: View {
                     Image(systemName: systemImage)
                         .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(isPrimary ? KelinColor.accent : KelinColor.textSecondary)
+                        .overlay(alignment: .topTrailing) {
+                            if let badge {
+                                Text(badge)
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(KelinColor.textPrimary)
+                                    .padding(.horizontal, 4)
+                                    .frame(minWidth: 16, minHeight: 16)
+                                    .background(KelinColor.accent)
+                                    .clipShape(Capsule())
+                                    .overlay {
+                                        Capsule().stroke(KelinColor.backgroundBase, lineWidth: 2)
+                                    }
+                                    .fixedSize()
+                                    .offset(x: 10, y: -6)
+                                    .accessibilityLabel(String(localized: "未读 \(badge)"))
+                            }
+                        }
 
                     Text(title)
                         .font(.system(size: 11, weight: isPrimary ? .semibold : .medium))

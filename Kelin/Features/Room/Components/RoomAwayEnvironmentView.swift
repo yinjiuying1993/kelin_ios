@@ -7,13 +7,16 @@ import SwiftUI
 /// - 右侧：门扉微敞，夜风流光与飞散光尘，斜向地面发散的淡蓝紫光锥。
 /// - 地面：常卧处温存「灵宿温存未散」与紫色渐变小脚印（4 步足迹延伸向门扉）。
 /// - 下方：折叠字条卡片（折角、标题、诗意正文、附着一缕微弱的心绪、轻触展读）。
-/// - 底部动作：带罗盘图标与冷蓝呼吸点的「去看行程」按钮。
+/// - 底部动作：「唤它回来」与带罗盘图标的「去看行程」并排。
 struct RoomAwayEnvironmentView: View {
     let scene: RoomSceneModel
     let spiritName: String
     let canvasSize: CGSize
     var onPaperNoteTap: (() -> Void)?
     var onTripTap: (() -> Void)?
+    var showsRecallButton = true
+    var isRecalling = false
+    var onRecall: () -> Void = {}
 
     @State private var breezePhase: CGFloat = 0
 
@@ -27,10 +30,10 @@ struct RoomAwayEnvironmentView: View {
 
             Spacer(minLength: 4)
 
-            // 下方：折叠字条卡片与去看行程按钮
+            // 下方：折叠字条卡片、唤它回来与去看行程
             VStack(spacing: 10) {
                 paperNoteCard
-                tripActionButton
+                awayActions
             }
             .padding(.horizontal, KelinSpacing.compact)
             .padding(.bottom, 6)
@@ -436,7 +439,63 @@ struct RoomAwayEnvironmentView: View {
         return String(localized: "“去看看守灯的那只，天亮前回来。”")
     }
 
-    // MARK: - 去看行程主操作按钮
+    // MARK: - 唤它回来 / 去看行程
+
+    private var awayActions: some View {
+        VStack(spacing: 8) {
+            if isRecalling {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(KelinColor.accentWarm)
+                        .frame(width: 6, height: 6)
+                    Text(String(localized: "呼唤已向朋友家传出，它正整理行囊准备动身…"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(KelinColor.textSecondary)
+                        .lineLimit(2)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(KelinColor.surfacePrimary.opacity(0.9))
+                .clipShape(Capsule())
+                .overlay {
+                    Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1)
+                }
+            }
+
+            HStack(spacing: 12) {
+                if showsRecallButton {
+                    recallButton
+                }
+                tripActionButton
+            }
+        }
+        .frame(maxWidth: KelinLayout.standardContentWidth)
+    }
+
+    private var recallButton: some View {
+        Button(action: onRecall) {
+            HStack(spacing: 6) {
+                Image(systemName: "bell.badge")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(isRecalling ? KelinColor.accent : KelinColor.textSecondary)
+                Text(isRecalling ? String(localized: "呼唤已传出…") : String(localized: "唤它回来"))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(isRecalling ? KelinColor.accent : KelinColor.textSecondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 38)
+            .background(isRecalling ? KelinColor.accentSurface.opacity(0.3) : KelinColor.surfacePrimary.opacity(0.7))
+            .clipShape(RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous)
+                    .stroke(isRecalling ? KelinColor.accent.opacity(0.4) : Color.white.opacity(0.1), lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(isRecalling)
+        .accessibilityLabel(String(localized: "唤它回来"))
+    }
 
     private var tripActionButton: some View {
         Button(action: { onTripTap?() }) {
@@ -454,8 +513,8 @@ struct RoomAwayEnvironmentView: View {
                     .frame(width: 5, height: 5)
                     .shadow(color: KelinColor.accentCold, radius: 4)
             }
+            .frame(maxWidth: .infinity)
             .frame(height: 38)
-            .padding(.horizontal, 20)
             .background(KelinColor.surfacePrimary.opacity(0.85))
             .clipShape(RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous))
             .overlay {

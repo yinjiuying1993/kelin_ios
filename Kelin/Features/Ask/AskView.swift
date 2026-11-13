@@ -12,6 +12,7 @@ struct AskView: View {
     let onOpenDetail: (AskRecord) -> Void
     let onOpenSpirit: (AskRecord) -> Void
     let onAsk: () -> Void
+    var onMessages: () -> Void = {}
 
     var body: some View {
         ZStack {
@@ -125,23 +126,30 @@ struct AskView: View {
                         .fill(toneColor(record.tone))
                         .frame(width: 8, height: 8)
                         .shadow(color: toneColor(record.tone).opacity(0.6), radius: 4)
-                    Button {
-                        onOpenSpirit(record)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(record.answerer)
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(toneColor(record.tone))
-                                .lineLimit(1)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(toneColor(record.tone))
-                                .fixedSize()
+                    if record.spiritID != nil {
+                        Button {
+                            onOpenSpirit(record)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(record.answerer)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(toneColor(record.tone))
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(toneColor(record.tone))
+                                    .fixedSize()
+                            }
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(record.answerer)
+                        .accessibilityHint(String(localized: "精灵详情"))
+                    } else {
+                        Text(record.answerer)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(toneColor(record.tone))
+                            .lineLimit(1)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(record.answerer)
-                    .accessibilityHint(String(localized: "精灵详情"))
                     Text(record.rankTitle)
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(rankForeground(record.tone))
@@ -280,7 +288,8 @@ struct AskView: View {
             chrome: .tabBar,
             onPrimary: onRoom,
             onCraft: onCraft,
-            onAsk: {}
+            onAsk: {},
+            onMessages: onMessages
         )
         .padding(.horizontal, KelinSpacing.pageHorizontal)
         .padding(.bottom, KelinSpacing.standard)

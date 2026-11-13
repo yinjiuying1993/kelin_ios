@@ -74,6 +74,7 @@ struct AskQuestionRecordDTO: Decodable, Sendable, Equatable {
     let question: String
     let spiritName: String
     let spiritID: UUID?
+    let official: Bool
     let rankName: String?
     let skillTitle: String?
     let rated: Bool
@@ -85,6 +86,7 @@ struct AskQuestionRecordDTO: Decodable, Sendable, Equatable {
         case question
         case spiritName = "spirit_name"
         case spiritID = "spirit_id"
+        case official
         case rankName = "rank_name"
         case skillTitle = "skill_title"
         case rated
@@ -103,6 +105,7 @@ struct AskQuestionRecordDTO: Decodable, Sendable, Equatable {
         question = try container.decode(String.self, forKey: .question)
         spiritName = try container.decode(String.self, forKey: .spiritName)
         spiritID = try container.decodeIfPresent(UUID.self, forKey: .spiritID)
+        official = try container.decodeIfPresent(Bool.self, forKey: .official) ?? false
         rankName = try container.decodeIfPresent(String.self, forKey: .rankName)
         skillTitle = try container.decodeIfPresent(String.self, forKey: .skillTitle)
         rated = try container.decode(Bool.self, forKey: .rated)
@@ -305,25 +308,26 @@ struct SpiritPublicProfileDTO: Decodable, Sendable, Equatable {
     let name: String
     let helpCount: Int
     let skills: [SpiritPublicSkillDTO]
+    let displayName: String?
+    let avatarURL: String?
 
     enum CodingKeys: String, CodingKey {
         case id
         case name
         case helpCount = "help_count"
         case skills
+        case displayName = "display_name"
+        case avatarURL = "avatar_url"
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        try V3DTOCoding.rejectUnknownKeys(
-            in: container,
-            allowed: Set(CodingKeys.allCases.map(\.stringValue)),
-            debugDescription: "unknown SpiritPublicProfile field"
-        )
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
         helpCount = try container.decode(Int.self, forKey: .helpCount)
         skills = try container.decode([SpiritPublicSkillDTO].self, forKey: .skills)
+        displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
+        avatarURL = try container.decodeIfPresent(String.self, forKey: .avatarURL)
     }
 }
 

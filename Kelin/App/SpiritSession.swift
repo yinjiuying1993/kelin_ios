@@ -18,6 +18,7 @@ final class SpiritSession {
     private let visitCardService: any VisitCardServiceProtocol
     private let settingsService: any SettingsServiceProtocol
     private let recallService: any RecallServiceProtocol
+    private let ownSpiritService: (any OwnSpiritRemoteService)?
     private let bootstrapCoordinator: BootstrapCoordinator
     private let syncCoordinator: SyncCoordinator?
     private let usesRemoteAPI: Bool
@@ -36,6 +37,7 @@ final class SpiritSession {
         visitCardService: any VisitCardServiceProtocol,
         settingsService: any SettingsServiceProtocol,
         recallService: any RecallServiceProtocol,
+        ownSpiritService: (any OwnSpiritRemoteService)? = nil,
         bootstrapCoordinator: BootstrapCoordinator,
         syncCoordinator: SyncCoordinator?,
         usesRemoteAPI: Bool,
@@ -53,6 +55,7 @@ final class SpiritSession {
         self.visitCardService = visitCardService
         self.settingsService = settingsService
         self.recallService = recallService
+        self.ownSpiritService = ownSpiritService
         self.bootstrapCoordinator = bootstrapCoordinator
         self.syncCoordinator = syncCoordinator
         self.usesRemoteAPI = usesRemoteAPI
@@ -92,14 +95,6 @@ final class SpiritSession {
             },
             onFriendCount: { [weak app] count in
                 app?.lastKnownFriendCount = count
-            },
-            showsServerSwitch: app.showsAPIServerSwitch,
-            serverPreset: APIServerPreference.current(
-                fallback: apiBaseURL ?? APIServerPreset.local.url
-            ),
-            onSelectServer: { [weak self] _ in
-                guard let self else { return false }
-                return await self.reloadSnapshotFromServer()
             }
         )
     }
@@ -141,7 +136,11 @@ final class SpiritSession {
             accountUserID: app.activeAccountUserID,
             onPatch: { [weak self] patch in
                 self?.applyAuthoritativePatch(patch)
-            }
+            },
+            onNotAway: { [weak self] in
+                await self?.refreshAuthoritativeSnapshotIfRemote()
+            },
+            ownSpiritService: ownSpiritService
         )
     }
 
@@ -273,9 +272,12 @@ final class SpiritSession {
         )
     }
 
-    func spiritID(forAskQuestion questionID: String) async -> String? {
-        guard let id = UUID(uuidString: questionID) else { return nil }
-        return try? await askService.fetchQuestion(questionID: id).spiritID?.uuidString.lowercased()
+    func makeOwnSpiritViewModel(spirit: Spirit) -> OwnSpiritViewModel {
+        OwnSpiritViewModel(
+            spirit: spirit,
+            remote: ownSpiritService,
+            isOffline: host.isOffline
+        )
     }
 
     func makeAskSpiritDetailViewModel(spiritID: String) -> AskSpiritDetailViewModel {

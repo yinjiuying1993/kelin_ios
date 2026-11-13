@@ -10,6 +10,7 @@ struct AskQuestionRecord: Equatable, Sendable {
     let question: String
     let spiritName: String
     let spiritID: UUID?
+    let official: Bool
     let rankName: String?
     let skillTitle: String
     let rated: Bool
@@ -21,6 +22,7 @@ struct AskQuestionRecord: Equatable, Sendable {
         question: String,
         spiritName: String,
         spiritID: UUID?,
+        official: Bool = false,
         rankName: String?,
         skillTitle: String = "",
         rated: Bool,
@@ -31,6 +33,7 @@ struct AskQuestionRecord: Equatable, Sendable {
         self.question = question
         self.spiritName = spiritName
         self.spiritID = spiritID
+        self.official = official
         self.rankName = rankName
         self.skillTitle = skillTitle
         self.rated = rated
@@ -61,6 +64,24 @@ struct SpiritPublicProfile: Equatable, Sendable {
     let name: String
     let helpCount: Int
     let skills: [SpiritPublicSkill]
+    let displayName: String?
+    let avatarURL: String?
+
+    init(
+        id: UUID,
+        name: String,
+        helpCount: Int,
+        skills: [SpiritPublicSkill],
+        displayName: String? = nil,
+        avatarURL: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.helpCount = helpCount
+        self.skills = skills
+        self.displayName = displayName
+        self.avatarURL = avatarURL
+    }
 }
 
 protocol AskServiceProtocol: Sendable {

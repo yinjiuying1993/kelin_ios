@@ -6,6 +6,7 @@ enum RoomTab: Hashable, Sendable {
     case speak
     case craft
     case ask
+    case messages
 }
 
 enum CraftRoute: Hashable, Sendable {
@@ -23,7 +24,8 @@ enum AskRoute: Hashable, Sendable {
     case review(String)
     case allQuestions
     case questionDetail(String)
-    case spiritDetail(String)
+    case spiritDetail(String, official: Bool)
+    case spiritChat(String, String)
 }
 
 enum Route: Hashable, Sendable {
@@ -31,6 +33,8 @@ enum Route: Hashable, Sendable {
     case memory
     case social
     case settings
+    case feedback
+    case ownSpirit
     #if DEBUG
     case debug
     #endif

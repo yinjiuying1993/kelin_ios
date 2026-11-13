@@ -3,21 +3,41 @@ import SwiftUI
 struct AskSpiritDetailHostView: View {
     @Bindable var appState: AppState
     let spiritID: String
+    let isOfficial: Bool
     let onBack: () -> Void
+    var onChat: (String) -> Void = { _ in }
 
     @State private var viewModel: AskSpiritDetailViewModel
 
-    init(appState: AppState, spiritID: String, onBack: @escaping () -> Void) {
+    init(
+        appState: AppState,
+        spiritID: String,
+        isOfficial: Bool,
+        onBack: @escaping () -> Void,
+        onChat: @escaping (String) -> Void = { _ in }
+    ) {
         self.appState = appState
         self.spiritID = spiritID
+        self.isOfficial = isOfficial
         self.onBack = onBack
+        self.onChat = onChat
         _viewModel = State(initialValue: appState.makeAskSpiritDetailViewModel(spiritID: spiritID))
     }
 
     var body: some View {
         Group {
             if let profile = viewModel.profile {
-                AskSpiritDetailView(profile: profile, onBack: onBack)
+                AskSpiritDetailView(
+                    profile: profile,
+                    showsChatButton: AskPresentationRules.showsSpiritChatButton(
+                        hasSpirit: appState.hasSpiritForV3,
+                        viewerSpiritID: appState.sessionStore.snapshot?.spirit?.id,
+                        profileSpiritID: spiritID,
+                        isOfficial: isOfficial
+                    ),
+                    onBack: onBack,
+                    onChat: { onChat(profile.name) }
+                )
             } else if viewModel.isLoading {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -1,4 +1,4 @@
-# 刻灵 iOS 开发说明
+# 寄灵 iOS 开发说明
 
 本文面向 **`3_ios/` 工程** 的日常开发与 V3 传艺 / 问艺联调。产品契约与对接顺序以仓库内权威文档为准，本文做 iOS 侧索引、环境说明与实现落点。
 
@@ -19,7 +19,7 @@
 | 路径 | 说明 |
 | :--- | :--- |
 | `Kelin/App/` | 入口、`AppRouter`、`RootView`、会话装配 |
-| `Kelin/Config/` | `AppConfig`、`Debug.xcconfig`、`APIServerPreference` |
+| `Kelin/Config/` | `AppConfig`、`Debug.xcconfig` |
 | `Kelin/Services/API/` | `APIClient`、`APIEndpoint`、DTO、Mapper、错误映射 |
 | `Kelin/Features/Craft/` | 传艺 UI 与展示模型（**API 层待接**） |
 | `Kelin/Features/Ask/` | 问艺 UI 与展示模型（**API 层待接**） |
@@ -27,8 +27,7 @@
 
 ### 1.2 请求地址
 
-- 编译期默认：`Kelin/Config/Debug.xcconfig` → `API_BASE_URL`（当前默认 **本机** `http://192.168.100.212:8000`）。
-- 运行时：`APIClient` 通过 `APIServerPreference.baseURL(fallback: config.apiBaseURL)` 解析；用户在设置里切换「本机 / 云端」后写入 `UserDefaults` 键 `kelin.apiServerPreset`，会覆盖仅编译期默认。
+- 请求地址只来自 `Kelin/Config/Debug.xcconfig` 的 `API_BASE_URL`（当前默认 `http://192.168.100.212:8000`）。App 内不能切换。
 - 业务路径前缀：`{API_BASE_URL}/api/v1/...`；探活：`{API_BASE_URL}/health/live`。
 
 详见 `ios-integration.md` §1（ATS、`Authorization: Bearer` RS256、`X-Request-ID` 等）。
@@ -210,7 +209,7 @@ xcodebuild -project Kelin.xcodeproj -scheme Kelin -configuration Debug \
 
 ## 11. V3-T20 端到端验收表（人工填写）
 
-**环境**：真机 Debug、`AppEnvironment.makeDefault()`（`usesRemoteAPI: true`）；设置 → API 选「本机」；`Debug.xcconfig` 与 ATS 与联调 IP 一致。联调前重启服务端 **api + worker**（见 `ios-integration.md` §2）。
+**环境**：真机 Debug、`AppEnvironment.makeDefault()`（`usesRemoteAPI: true`）；`Debug.xcconfig` 的 `API_BASE_URL` 与 ATS 和联调 IP 一致。联调前重启服务端 **api + worker**（见 `ios-integration.md` §2）。
 
 **双账号**：主人 A（传艺 + 收分）、提问者 B（问艺 + 拉公开页）。B 问 A 的精灵，勿问自己（404）。
 
@@ -259,6 +258,5 @@ xcodebuild -project Kelin.xcodeproj -scheme Kelin -configuration Debug \
 | Mock / sample | 仅 `#Preview`、`AppEnvironment.preview`、配置加载失败 fallback；传艺详情在远程模式**不再**回退 `CraftBoard.sample` |
 | `/api/v1/v3/*` | 工程内无调用 |
 | Debug 联调 IP | 仅在 `Debug.xcconfig` + `Debug-Info.plist` ATS；Release 模板见 `Release.xcconfig.example`（占位 HTTPS，无局域网 IP） |
-| API 服务器切换 | `showsAPIServerSwitch` 仅 `APP_ENV=dev` 时开启 |
 
 发布前：复制 `Release.xcconfig.example` 为 Release 配置并填入生产 `API_BASE_URL` / Supabase；确认 Info.plist 无开发 IP 例外。

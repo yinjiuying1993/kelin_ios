@@ -71,7 +71,7 @@ enum RoomHotspotRules {
     static func accessibilityHint(for hotspot: RoomHotspot) -> String {
         switch hotspot {
         case .spirit:
-            String(localized: "轻点听它说话，再点进入对话")
+            String(localized: "进入对话")
         case .paperNote:
             String(localized: "打开这张字条")
         case .footprint:

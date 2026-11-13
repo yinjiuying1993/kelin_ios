@@ -1,6 +1,20 @@
 import Foundation
 
 enum AskPresentationRules {
+    /// 问艺记录上的 `official` 为 true，或没有 `spirit_id` 时，不打开精灵聊天。
+    static func showsSpiritChatButton(
+        hasSpirit: Bool,
+        viewerSpiritID: UUID?,
+        profileSpiritID: String?,
+        isOfficial: Bool
+    ) -> Bool {
+        guard hasSpirit, !isOfficial, let profileSpiritID, let viewerSpiritID,
+              let profileID = UUID(uuidString: profileSpiritID) else {
+            return false
+        }
+        return viewerSpiritID != profileID
+    }
+
     static func apiView(for filter: AskHistoryFilter) -> String {
         switch filter {
         case .all:
@@ -17,6 +31,7 @@ enum AskPresentationRules {
         return AskRecord(
             id: record.id.uuidString.lowercased(),
             spiritID: record.spiritID?.uuidString.lowercased(),
+            official: record.official,
             answerer: String(localized: "\(record.spiritName) 为你解答"),
             tone: tone,
             rankTitle: record.rankName ?? String(localized: "门边学徒"),

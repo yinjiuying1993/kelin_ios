@@ -1,8 +1,8 @@
 # 贡献指南
 
-本仓库是刻灵 iOS 客户端仓库：`yinjiuying1993/kelin_ios`。只接受 iOS 源码、资源、客户端配置、测试和 fixture；服务端实现与共享计划不属于本仓库。
+本仓库是寄灵 iOS 客户端仓库：`yinjiuying1993/kelin_ios`。只接受 iOS 源码、资源、客户端配置、测试和 fixture；服务端实现与共享计划不属于本仓库。
 
-本地刻灵工作区还应阅读权威规范：
+本地寄灵工作区还应阅读权威规范：
 
 `/Users/robosen/Desktop/work/1_plan/governance/GIT_COMMIT_AND_PR_STANDARD.md`
 

@@ -112,20 +112,16 @@ final class RoomHotspotTests: XCTestCase {
 
 @MainActor
 final class RoomHotspotViewModelTests: XCTestCase {
-    func testViewModelSpiritTapSequencePushesChatOnSecondTap() {
+    func testViewModelSpiritTapOpensChatImmediately() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.registerSpiritTap(), .showSpiritDialogue)
-        XCTAssertNotNil(viewModel.dialogueLine)
         XCTAssertEqual(viewModel.registerSpiritTap(), .openChat)
         XCTAssertNil(viewModel.dialogueLine)
     }
 
-    func testViewModelExpiresDialogueAfterTimeoutWindow() {
+    func testViewModelHomeTapDoesNotRequireASecondTap() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.registerSpiritTap(), .showSpiritDialogue)
-        viewModel.expireSpiritDialogueIfNeeded()
-        XCTAssertNil(viewModel.dialogueLine)
-        XCTAssertEqual(viewModel.registerSpiritTap(), .showSpiritDialogue)
+        XCTAssertEqual(viewModel.registerSpiritTap(), .openChat)
+        XCTAssertEqual(viewModel.registerSpiritTap(), .openChat)
     }
 
     func testLostSpiritTapOpensRecallGuideInsteadOfChat() {
@@ -204,7 +200,7 @@ final class RoomHotspotViewModelTests: XCTestCase {
             ),
             isOffline: false,
             recallService: probe,
-            clientIDs: FeedClientIDStore(localStore: LocalStore(modelContainer: container)),
+            clientIDs: P16P20ClientIDStore(localStore: LocalStore(modelContainer: container)),
             accountUserID: account,
             onPatch: { patch in
                 if let status = patch.spirit?.status {
@@ -243,6 +239,82 @@ final class RoomHotspotViewModelTests: XCTestCase {
         XCTAssertEqual(model.scene.primaryState, .lost)
     }
 
+    func testAwayRecallSubmitsFoodAndHidesWhenAlreadyHome() async throws {
+        let probe = FoodRecallProbe()
+        let container = try KelinModelContainerFactory.makeInMemoryContainer()
+        let account = UUID(uuidString: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")!
+        var forwarded: [SpiritStatus] = []
+        let model = RoomViewModel(
+            spirit: lostSpirit(status: .away),
+            room: RoomSnapshot(
+                stageImageKey: "formed_image",
+                letterKey: nil,
+                textStatus: "away",
+                status: .away
+            ),
+            isOffline: false,
+            recallService: probe,
+            clientIDs: P16P20ClientIDStore(localStore: LocalStore(modelContainer: container)),
+            accountUserID: account,
+            onPatch: { patch in
+                if let status = patch.spirit?.status {
+                    forwarded.append(status)
+                }
+            }
+        )
+
+        XCTAssertTrue(model.showsAwayRecall)
+
+        let home = RoomViewModel(
+            spirit: lostSpirit(status: .home),
+            room: RoomSnapshot(
+                stageImageKey: "formed_image",
+                letterKey: nil,
+                textStatus: "home",
+                status: .home
+            ),
+            isOffline: false,
+            recallService: probe
+        )
+        home.submitFoodRecall()
+        XCTAssertEqual(await probe.callCount, 0)
+
+        await probe.failNext()
+        model.submitFoodRecall()
+        await probe.waitUntilCalls(atLeast: 1)
+        while model.recallMessage == nil {
+            await Task.yield()
+        }
+        XCTAssertTrue(forwarded.isEmpty)
+        XCTAssertEqual(model.scene.primaryState, .away)
+        XCTAssertTrue(model.showsAwayRecall)
+        while model.isRecalling {
+            await Task.yield()
+        }
+
+        model.submitFoodRecall()
+        await probe.waitUntilCalls(atLeast: 2)
+        while forwarded.count < 1 || model.isRecalling {
+            await Task.yield()
+        }
+        let retried = await probe.calls
+        XCTAssertEqual(retried.count, 2)
+        XCTAssertEqual(retried[0], retried[1])
+        XCTAssertEqual(forwarded, [.home])
+
+        await probe.failNext(with: .spiritNotAway)
+        model.submitFoodRecall()
+        await probe.waitUntilCalls(atLeast: 3)
+        while model.showsAwayRecall {
+            await Task.yield()
+        }
+        XCTAssertEqual(model.recallMessage, ErrorCopy.app(.spiritNotAway).message)
+        let blockedCount = await probe.callCount
+        model.submitFoodRecall()
+        await Task.yield()
+        XCTAssertEqual(await probe.callCount, blockedCount)
+    }
+
     private func lostSpirit(status: SpiritStatus = .lost) -> Spirit {
         Spirit(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000101")!,
@@ -276,10 +348,17 @@ final class RoomHotspotViewModelTests: XCTestCase {
 private actor FoodRecallProbe: RecallServiceProtocol {
     private(set) var calls: [UUID] = []
     private var fail = false
+    private var nextError: AppError?
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
     func failNext() {
         fail = true
+        nextError = nil
+    }
+
+    func failNext(with error: AppError) {
+        fail = true
+        nextError = error
     }
 
     var callCount: Int { calls.count }
@@ -289,7 +368,7 @@ private actor FoodRecallProbe: RecallServiceProtocol {
         resume()
         if fail {
             fail = false
-            throw AppError.networkUnavailable
+            throw nextError ?? AppError.networkUnavailable
         }
         return SessionPatch(
             snapshotVersion: 9,

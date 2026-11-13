@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000C51 /* RecallService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C51 /* RecallService.swift */; };
+		A10000000000000000000CD1 /* FeedbackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CD1 /* FeedbackService.swift */; };
 		A10000000000000000000001 /* KelinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* KelinApp.swift */; };
 		A10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* RootView.swift */; };
 		A10000000000000000000003 /* KelinAppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* KelinAppShellTests.swift */; };
@@ -19,7 +20,6 @@
 		A100000000000000000001FF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001FF /* Assets.xcassets */; };
 		A10000000000000000000200 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000200 /* LaunchScreen.storyboard */; };
 		A10000000000000000000009 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* AppConfig.swift */; };
-		A10000000000000000000C54 /* APIServerPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000C54 /* APIServerPreference.swift */; };
 		A1000000000000000000000A /* KelinStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* KelinStatusCard.swift */; };
 		A1000000000000000000000B /* DesignTokensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* DesignTokensTests.swift */; };
 		A1000000000000000000000C /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* AppConfigTests.swift */; };
@@ -305,6 +305,22 @@
 		A10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift */; };
 		A10000000000000000000CB1 /* CraftTeachPrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB1 /* CraftTeachPrimaryButton.swift */; };
 		A10000000000000000000CB2 /* NavigationSwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB2 /* NavigationSwipeBack.swift */; };
+		A10000000000000000000CB3 /* OwnSpiritRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB3 /* OwnSpiritRules.swift */; };
+		A10000000000000000000CB4 /* OwnSpiritDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB4 /* OwnSpiritDraftStore.swift */; };
+		A10000000000000000000CB5 /* OwnSpiritViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB5 /* OwnSpiritViewModel.swift */; };
+		A10000000000000000000CB6 /* OwnSpiritView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB6 /* OwnSpiritView.swift */; };
+		A10000000000000000000CB9 /* SpiritChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB9 /* SpiritChatView.swift */; };
+		A10000000000000000000CBA /* SpiritChatListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CBA /* SpiritChatListView.swift */; };
+		A10000000000000000000CBB /* LocalNetworkAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CBB /* LocalNetworkAccess.swift */; };
+		A10000000000000000000CBC /* LocalNetworkAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CBC /* LocalNetworkAccessTests.swift */; };
+		A10000000000000000000CBD /* SpiritChatDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CBD /* SpiritChatDTO.swift */; };
+		A10000000000000000000CBE /* SpiritChatMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CBE /* SpiritChatMapper.swift */; };
+		A10000000000000000000CC0 /* SpiritChatDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CC0 /* SpiritChatDTOTests.swift */; };
+		A10000000000000000000CC1 /* OwnSpiritService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CC1 /* OwnSpiritService.swift */; };
+		A10000000000000000000CC2 /* SpiritChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CC2 /* SpiritChatService.swift */; };
+		A10000000000000000000CC3 /* SpiritChatSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CC3 /* SpiritChatSocket.swift */; };
+		A10000000000000000000CC4 /* SpiritChatSend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CC4 /* SpiritChatSend.swift */; };
+		A10000000000000000000CB7 /* OwnSpiritRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CB7 /* OwnSpiritRulesTests.swift */; };
 		A10000000000000000000135 /* SocialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000135 /* SocialView.swift */; };
 		A100000000000000000001B2 /* LetterCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001B2 /* LetterCardView.swift */; };
 		A100000000000000000001B3 /* ReplyCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000001B3 /* ReplyCardView.swift */; };
@@ -320,6 +336,7 @@
 		A10000000000000000000143 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000143 /* SettingsViewModel.swift */; };
 		A10000000000000000000144 /* SettingsHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000144 /* SettingsHostView.swift */; };
 		A10000000000000000000145 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000145 /* SettingsView.swift */; };
+		A10000000000000000000CD0 /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000CD0 /* FeedbackView.swift */; };
 		A10000000000000000000146 /* SettingsPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000146 /* SettingsPresentationTests.swift */; };
 		A10000000000000000000147 /* SettingsUILayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000147 /* SettingsUILayoutTests.swift */; };
 		A10000000000000000000150 /* P16P20ContractManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000150 /* P16P20ContractManifest.swift */; };
@@ -357,6 +374,7 @@
 
 /* Begin PBXFileReference section */
 		B10000000000000000000C51 /* RecallService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecallService.swift; sourceTree = "<group>"; };
+		B10000000000000000000CD1 /* FeedbackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackService.swift; sourceTree = "<group>"; };
 		B10000000000000000000001 /* KelinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* KelinAppShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinAppShellTests.swift; sourceTree = "<group>"; };
@@ -370,7 +388,6 @@
 		B100000000000000000001FF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000000000000000000200 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		B10000000000000000000011 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
-		B10000000000000000000C54 /* APIServerPreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIServerPreference.swift; sourceTree = "<group>"; };
 		B10000000000000000000012 /* Debug.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig.example; sourceTree = "<group>"; };
 		B10000000000000000000013 /* Release.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig.example; sourceTree = "<group>"; };
 		B10000000000000000000014 /* KelinStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KelinStatusCard.swift; sourceTree = "<group>"; };
@@ -660,6 +677,22 @@
 		B10000000000000000000CB0 /* CraftGrimoireBookDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftGrimoireBookDrawing.swift; sourceTree = "<group>"; };
 		B10000000000000000000CB1 /* CraftTeachPrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftTeachPrimaryButton.swift; sourceTree = "<group>"; };
 		B10000000000000000000CB2 /* NavigationSwipeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSwipeBack.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB3 /* OwnSpiritRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritRules.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB4 /* OwnSpiritDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritDraftStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB5 /* OwnSpiritViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritViewModel.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB6 /* OwnSpiritView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB9 /* SpiritChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CBA /* SpiritChatListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatListView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CBB /* LocalNetworkAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNetworkAccess.swift; sourceTree = "<group>"; };
+		B10000000000000000000CBC /* LocalNetworkAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNetworkAccessTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000CBD /* SpiritChatDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatDTO.swift; sourceTree = "<group>"; };
+		B10000000000000000000CBE /* SpiritChatMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatMapper.swift; sourceTree = "<group>"; };
+		B10000000000000000000CC0 /* SpiritChatDTOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatDTOTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000CC1 /* OwnSpiritService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritService.swift; sourceTree = "<group>"; };
+		B10000000000000000000CC2 /* SpiritChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatService.swift; sourceTree = "<group>"; };
+		B10000000000000000000CC3 /* SpiritChatSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatSocket.swift; sourceTree = "<group>"; };
+		B10000000000000000000CC4 /* SpiritChatSend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiritChatSend.swift; sourceTree = "<group>"; };
+		B10000000000000000000CB7 /* OwnSpiritRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSpiritRulesTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000135 /* SocialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialView.swift; sourceTree = "<group>"; };
 		B100000000000000000001B2 /* LetterCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterCardView.swift; sourceTree = "<group>"; };
 		B100000000000000000001B3 /* ReplyCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyCardView.swift; sourceTree = "<group>"; };
@@ -675,6 +708,7 @@
 		B10000000000000000000143 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000144 /* SettingsHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHostView.swift; sourceTree = "<group>"; };
 		B10000000000000000000145 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10000000000000000000CD0 /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		B10000000000000000000146 /* SettingsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPresentationTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000147 /* SettingsUILayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsUILayoutTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000150 /* P16P20ContractManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P16P20ContractManifest.swift; sourceTree = "<group>"; };
@@ -799,10 +833,13 @@
 				B100000000000000000000B6 /* ChatIntegrationTests.swift */,
 				B100000000000000000000B8 /* P11MemoryContractManifestTests.swift */,
 				B100000000000000000000BA /* RoomMoreMenuTests.swift */,
+				B10000000000000000000CB7 /* OwnSpiritRulesTests.swift */,
+				B10000000000000000000CBC /* LocalNetworkAccessTests.swift */,
 				B100000000000000000000C3 /* MemoryPresentationTests.swift */,
 				B100000000000000000000C4 /* MemoryUILayoutTests.swift */,
 				B100000000000000000000D0 /* MemoryMapperTests.swift */,
 				B10000000000000000000C73 /* V3CraftAskDTOTests.swift */,
+				B10000000000000000000CC0 /* SpiritChatDTOTests.swift */,
 				B10000000000000000000C77 /* V3T02Tests.swift */,
 				B10000000000000000000C7A /* V3T03Tests.swift */,
 				B10000000000000000000C81 /* V3T04Tests.swift */,
@@ -856,7 +893,6 @@
 			isa = PBXGroup;
 			children = (
 				B10000000000000000000011 /* AppConfig.swift */,
-				B10000000000000000000C54 /* APIServerPreference.swift */,
 				B10000000000000000000057 /* ConsentDocuments.swift */,
 				B10000000000000000000012 /* Debug.xcconfig.example */,
 				B1000000000000000000006E /* Debug.xcconfig */,
@@ -891,6 +927,7 @@
 				G1000000000000000000002A /* Craft */,
 				G1000000000000000000002B /* Ask */,
 				G10000000000000000000021 /* Recall */,
+				G10000000000000000000CD2 /* Feedback */,
 				G10000000000000000000025 /* Social */,
 				G10000000000000000000027 /* Settings */,
 				G10000000000000000000029 /* Device */,
@@ -924,6 +961,14 @@
 				B10000000000000000000C51 /* RecallService.swift */,
 			);
 			path = Recall;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000CD2 /* Feedback */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000CD1 /* FeedbackService.swift */,
+			);
+			path = Feedback;
 			sourceTree = "<group>";
 		};
 		G1000000000000000000001E /* Memory */ = {
@@ -977,6 +1022,7 @@
 				B10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift */,
 				B1000000000000000000003C /* APIClientProtocol.swift */,
 				B1000000000000000000003D /* APIClient.swift */,
+				B10000000000000000000CBB /* LocalNetworkAccess.swift */,
 				B1000000000000000000003E /* MockAPIClient.swift */,
 				B100000000000000000000B7 /* P11MemoryContractManifest.swift */,
 				B100000000000000000000EA /* P13GrowthContractManifest.swift */,
@@ -1038,6 +1084,7 @@
 				B10000000000000000000075 /* OnboardingCompleteDTO.swift */,
 				B10000000000000000000C70 /* CraftDTO.swift */,
 				B10000000000000000000C71 /* AskDTO.swift */,
+				B10000000000000000000CBD /* SpiritChatDTO.swift */,
 			);
 			path = DTO;
 			sourceTree = "<group>";
@@ -1057,6 +1104,7 @@
 				B100000000000000000001C3 /* VisitCardMapper.swift */,
 				B10000000000000000000C7E /* CraftMapper.swift */,
 				B10000000000000000000C94 /* AskMapper.swift */,
+				B10000000000000000000CBE /* SpiritChatMapper.swift */,
 				B10000000000000000000159 /* DeviceMapper.swift */,
 				B10000000000000000000077 /* OnboardingCompleteMapper.swift */,
 			);
@@ -1089,6 +1137,7 @@
 				B100000000000000000000F4 /* VoiceRules.swift */,
 				B10000000000000000000130 /* SocialPresentationRules.swift */,
 				B10000000000000000000140 /* SettingsPresentationRules.swift */,
+				B10000000000000000000CB3 /* OwnSpiritRules.swift */,
 			);
 			path = Rules;
 			sourceTree = "<group>";
@@ -1156,6 +1205,7 @@
 				G10000000000000000000026 /* Settings */,
 				G10000000000000000000C60 /* Craft */,
 				G10000000000000000000C61 /* Ask */,
+				G10000000000000000000CB8 /* Spirit */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -1181,6 +1231,20 @@
 				B100000000000000000001C4 /* VisitCardService.swift */,
 			);
 			path = Social;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000CB8 /* Spirit */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000CB4 /* OwnSpiritDraftStore.swift */,
+				B10000000000000000000CB5 /* OwnSpiritViewModel.swift */,
+				B10000000000000000000CC1 /* OwnSpiritService.swift */,
+				B10000000000000000000CC2 /* SpiritChatService.swift */,
+				B10000000000000000000CC3 /* SpiritChatSocket.swift */,
+				B10000000000000000000CC4 /* SpiritChatSend.swift */,
+				B10000000000000000000CB6 /* OwnSpiritView.swift */,
+			);
+			path = Spirit;
 			sourceTree = "<group>";
 		};
 		G10000000000000000000C61 /* Ask */ = {
@@ -1216,6 +1280,8 @@
 				B10000000000000000000CA8 /* AskSpiritDetailViewModel.swift */,
 				B10000000000000000000CA9 /* AskSpiritDetailHostView.swift */,
 				B10000000000000000000C6D /* AskSpiritDetailPresentation.swift */,
+				B10000000000000000000CB9 /* SpiritChatView.swift */,
+				B10000000000000000000CBA /* SpiritChatListView.swift */,
 			);
 			path = Ask;
 			sourceTree = "<group>";
@@ -1255,6 +1321,7 @@
 			children = (
 				B10000000000000000000144 /* SettingsHostView.swift */,
 				B10000000000000000000145 /* SettingsView.swift */,
+				B10000000000000000000CD0 /* FeedbackView.swift */,
 				B10000000000000000000142 /* SettingsLayout.swift */,
 				B10000000000000000000143 /* SettingsViewModel.swift */,
 			);
@@ -1493,8 +1560,17 @@
 				A10000000000000000000006 /* Loadable.swift in Sources */,
 				A10000000000000000000007 /* ErrorCopy.swift in Sources */,
 				A10000000000000000000CB2 /* NavigationSwipeBack.swift in Sources */,
+				A10000000000000000000CB3 /* OwnSpiritRules.swift in Sources */,
+				A10000000000000000000CB4 /* OwnSpiritDraftStore.swift in Sources */,
+				A10000000000000000000CB5 /* OwnSpiritViewModel.swift in Sources */,
+				A10000000000000000000CC1 /* OwnSpiritService.swift in Sources */,
+				A10000000000000000000CC2 /* SpiritChatService.swift in Sources */,
+				A10000000000000000000CC3 /* SpiritChatSocket.swift in Sources */,
+				A10000000000000000000CC4 /* SpiritChatSend.swift in Sources */,
+				A10000000000000000000CB6 /* OwnSpiritView.swift in Sources */,
+				A10000000000000000000CB9 /* SpiritChatView.swift in Sources */,
+				A10000000000000000000CBA /* SpiritChatListView.swift in Sources */,
 				A10000000000000000000009 /* AppConfig.swift in Sources */,
-				A10000000000000000000C54 /* APIServerPreference.swift in Sources */,
 				A1000000000000000000000A /* KelinStatusCard.swift in Sources */,
 				A10000000000000000000024 /* KelinLoadingDots.swift in Sources */,
 				A10000000000000000000025 /* KelinButtonStyles.swift in Sources */,
@@ -1537,6 +1613,7 @@
 				A10000000000000000000031 /* APIEndpoint.swift in Sources */,
 				A10000000000000000000032 /* APIClientProtocol.swift in Sources */,
 				A10000000000000000000033 /* APIClient.swift in Sources */,
+				A10000000000000000000CBB /* LocalNetworkAccess.swift in Sources */,
 				A10000000000000000000034 /* MockAPIClient.swift in Sources */,
 				A10000000000000000000037 /* Spirit.swift in Sources */,
 				A10000000000000000000038 /* CreateSpiritDTO.swift in Sources */,
@@ -1635,6 +1712,7 @@
 				A100000000000000000000C6 /* MemoryMapper.swift in Sources */,
 				A10000000000000000000C7E /* CraftMapper.swift in Sources */,
 				A10000000000000000000C94 /* AskMapper.swift in Sources */,
+				A10000000000000000000CBE /* SpiritChatMapper.swift in Sources */,
 				A100000000000000000000C7 /* MemoryCacheRules.swift in Sources */,
 				A100000000000000000000C8 /* MemoryCitationRules.swift in Sources */,
 				A100000000000000000000C9 /* MemoryMutationRules.swift in Sources */,
@@ -1661,6 +1739,7 @@
 				A100000000000000000000EC /* P14SpeechContractManifest.swift in Sources */,
 				A10000000000000000000169 /* P16P20ClientIDStore.swift in Sources */,
 				A10000000000000000000C51 /* RecallService.swift in Sources */,
+				A10000000000000000000CD1 /* FeedbackService.swift in Sources */,
 				A10000000000000000000130 /* SocialPresentationRules.swift in Sources */,
 				A10000000000000000000131 /* SocialDraftFixtures.swift in Sources */,
 				A10000000000000000000132 /* SocialLayout.swift in Sources */,
@@ -1721,6 +1800,7 @@
 				A10000000000000000000C8C /* CraftSelfTestHostView.swift in Sources */,
 				A10000000000000000000C70 /* CraftDTO.swift in Sources */,
 				A10000000000000000000C71 /* AskDTO.swift in Sources */,
+				A10000000000000000000CBD /* SpiritChatDTO.swift in Sources */,
 				A10000000000000000000C72 /* APIEndpoint+V3CraftAsk.swift in Sources */,
 				A10000000000000000000C74 /* V3ClientIDStore.swift in Sources */,
 				A10000000000000000000C75 /* V3InvalidInputMapping.swift in Sources */,
@@ -1740,6 +1820,7 @@
 				A10000000000000000000143 /* SettingsViewModel.swift in Sources */,
 				A10000000000000000000144 /* SettingsHostView.swift in Sources */,
 				A10000000000000000000145 /* SettingsView.swift in Sources */,
+				A10000000000000000000CD0 /* FeedbackView.swift in Sources */,
 				A10000000000000000000150 /* P16P20ContractManifest.swift in Sources */,
 				A10000000000000000000151 /* Social.swift in Sources */,
 				A10000000000000000000153 /* SocialDTO.swift in Sources */,
@@ -1799,10 +1880,13 @@
 				A100000000000000000000B6 /* ChatIntegrationTests.swift in Sources */,
 				A100000000000000000000B8 /* P11MemoryContractManifestTests.swift in Sources */,
 				A100000000000000000000BA /* RoomMoreMenuTests.swift in Sources */,
+				A10000000000000000000CB7 /* OwnSpiritRulesTests.swift in Sources */,
+				A10000000000000000000CBC /* LocalNetworkAccessTests.swift in Sources */,
 				A100000000000000000000C3 /* MemoryPresentationTests.swift in Sources */,
 				A100000000000000000000C4 /* MemoryUILayoutTests.swift in Sources */,
 				A100000000000000000000D0 /* MemoryMapperTests.swift in Sources */,
 				A10000000000000000000C73 /* V3CraftAskDTOTests.swift in Sources */,
+				A10000000000000000000CC0 /* SpiritChatDTOTests.swift in Sources */,
 				A10000000000000000000C77 /* V3T02Tests.swift in Sources */,
 				A10000000000000000000C7A /* V3T03Tests.swift in Sources */,
 				A10000000000000000000C81 /* V3T04Tests.swift in Sources */,
@@ -1963,10 +2047,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_EXPAND_BUILD_SETTINGS = YES;
 				INFOPLIST_FILE = Kelin/Config/Debug-Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "刻灵";
+				INFOPLIST_KEY_CFBundleDisplayName = "寄灵";
 				INFOPLIST_KEY_API_BASE_URL = "$(API_BASE_URL)";
 				INFOPLIST_KEY_APP_ENV = "$(APP_ENV)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "用于连接同一网络上的寄灵服务。";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存鉴定图片时需要写入相册。";
 				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
 				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
@@ -2001,10 +2086,11 @@
 				DEVELOPMENT_TEAM = LF9ZW78X7X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "刻灵";
+				INFOPLIST_KEY_CFBundleDisplayName = "寄灵";
 				INFOPLIST_KEY_API_BASE_URL = "$(API_BASE_URL)";
 				INFOPLIST_KEY_APP_ENV = "$(APP_ENV)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "用于连接同一网络上的寄灵服务。";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存鉴定图片时需要写入相册。";
 				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
 				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";

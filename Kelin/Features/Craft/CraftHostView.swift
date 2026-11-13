@@ -30,6 +30,7 @@ struct CraftHostView: View {
                         ),
                         onRoom: { router.select(.speak) },
                         onAsk: { router.select(.ask) },
+                        onMessages: { router.select(.messages) },
                         onRedeem: { router.pushCraft(.redeem) },
                         onTeach: { router.pushCraft(.teachSkill) },
                         onSkill: { router.pushCraft(.skillDetail($0.id)) },
@@ -41,7 +42,8 @@ struct CraftHostView: View {
                         module: .craft,
                         onRoom: { router.select(.speak) },
                         onCraft: {},
-                        onAsk: { router.select(.ask) }
+                        onAsk: { router.select(.ask) },
+                        onMessages: { router.select(.messages) }
                     )
                 }
             }

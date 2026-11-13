@@ -294,7 +294,6 @@ flowchart TD
 | 风险 | 缓解 |
 | :--- | :--- |
 | 本机 IP 变化 | 同步 `Debug.xcconfig` + ATS |
-| UserDefaults 仍选「云端」 | 设置切回「本机」或清 App 数据 |
 | DTO 与服务端字段漂移 | 调试保留原始 JSON；对照 fixture |
 | 双账号问艺联调 | 提前准备两只精灵 / 两 JWT |
 

@@ -33,6 +33,7 @@ enum AppError: Error, Equatable, Sendable {
     case selfFriendNotAllowed
     case accountDeletePending
     case spiritNotLost
+    case spiritNotAway
     case recallSourceInvalid
     case idempotencyConflict
     case idempotencyInProgress
@@ -80,6 +81,8 @@ enum AppError: Error, Equatable, Sendable {
             "ACCOUNT_DELETE_PENDING"
         case .spiritNotLost:
             "SPIRIT_NOT_LOST"
+        case .spiritNotAway:
+            "SPIRIT_NOT_AWAY"
         case .recallSourceInvalid:
             "RECALL_SOURCE_INVALID"
         case .idempotencyConflict:

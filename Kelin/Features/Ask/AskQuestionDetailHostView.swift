@@ -5,7 +5,7 @@ struct AskQuestionDetailHostView: View {
     let questionID: String
     let onBack: () -> Void
     let onReview: () -> Void
-    let onOpenSpirit: (String) -> Void
+    let onOpenSpirit: (String, Bool) -> Void
 
     @State private var viewModel: AskQuestionDetailViewModel
 
@@ -14,7 +14,7 @@ struct AskQuestionDetailHostView: View {
         questionID: String,
         onBack: @escaping () -> Void,
         onReview: @escaping () -> Void,
-        onOpenSpirit: @escaping (String) -> Void
+        onOpenSpirit: @escaping (String, Bool) -> Void
     ) {
         self.appState = appState
         self.questionID = questionID
@@ -33,7 +33,9 @@ struct AskQuestionDetailHostView: View {
                     content: content,
                     onBack: onBack,
                     onReview: onReview,
-                    onOpenSpirit: onOpenSpirit
+                    onOpenSpirit: { spiritID in
+                        onOpenSpirit(spiritID, content.official)
+                    }
                 )
             } else if viewModel.isLoading {
                 ProgressView()

@@ -54,6 +54,7 @@ final class V3CraftAskDTOTests: XCTestCase {
             "id": "00000000-0000-4000-8000-0000000000a1",
             "question": "茶叶用多少度的水",
             "spirit_name": "雾生",
+            "official": false,
             "rank_name": "门边学徒",
             "rated": false,
             "rating": null,
@@ -77,6 +78,7 @@ final class V3CraftAskDTOTests: XCTestCase {
           "question": "茶叶用多少度的水",
           "spirit_name": "雾生",
           "spirit_id": "00000000-0000-4000-8000-0000000000a8",
+          "official": false,
           "rank_name": null,
           "rated": false,
           "rating": null
@@ -92,6 +94,7 @@ final class V3CraftAskDTOTests: XCTestCase {
           "id": "00000000-0000-4000-8000-0000000000a1",
           "question": "茶叶用多少度的水",
           "spirit_name": "雾生",
+          "official": false,
           "rank_name": "门边学徒",
           "skill_title": "茶室品茗冲泡手记",
           "rated": false,

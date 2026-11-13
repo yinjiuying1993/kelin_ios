@@ -1,8 +1,7 @@
 import Foundation
 
 enum SettingsSheet: Equatable, Sendable {
-    case rename
-    case aiDisclosure
+    case legal(ConsentDocumentKind)
 }
 
 @MainActor
@@ -24,8 +23,6 @@ final class SettingsViewModel {
     var pendingDanger: SettingsDangerAction?
     var pendingPermission: PermissionKind?
 
-    private(set) var serverPreset: APIServerPreset
-    let showsServerSwitch: Bool
     let spiritID: UUID
     let appVersion: String
     let isOffline: Bool
@@ -39,7 +36,6 @@ final class SettingsViewModel {
     private let onAccountDeleted: (() async -> Void)?
     private let onRefreshSnapshot: (() async throws -> Int)?
     private let onFriendCount: ((Int) -> Void)?
-    private let onSelectServer: ((APIServerPreset) async -> Bool)?
     private var snapshotVersion: Int
 
     var spiritIDDisplay: String {
@@ -87,10 +83,7 @@ final class SettingsViewModel {
         onPatch: ((SessionPatch) -> Void)? = nil,
         onAccountDeleted: (() async -> Void)? = nil,
         onRefreshSnapshot: (() async throws -> Int)? = nil,
-        onFriendCount: ((Int) -> Void)? = nil,
-        showsServerSwitch: Bool = false,
-        serverPreset: APIServerPreset = .local,
-        onSelectServer: ((APIServerPreset) async -> Bool)? = nil
+        onFriendCount: ((Int) -> Void)? = nil
     ) {
         let remote = usesRemoteSettingsAPI && settingsService != nil
         let resolvedName = spiritName.isEmpty && !remote
@@ -121,23 +114,7 @@ final class SettingsViewModel {
         self.onAccountDeleted = onAccountDeleted
         self.onRefreshSnapshot = onRefreshSnapshot
         self.onFriendCount = onFriendCount
-        self.showsServerSwitch = showsServerSwitch
-        self.serverPreset = serverPreset
-        self.onSelectServer = onSelectServer
         draftName = resolvedName
-    }
-
-    func selectServer(_ preset: APIServerPreset) {
-        guard showsServerSwitch, preset != serverPreset else { return }
-        serverPreset = preset
-        APIServerPreference.select(preset)
-        bannerMessage = String(localized: "已切换到\(preset.title)")
-        Task {
-            let connected = await onSelectServer?(preset) ?? true
-            if !connected {
-                bannerMessage = String(localized: "已切换到\(preset.title)，这次没有连上")
-            }
-        }
     }
 
     func copyInviteCode() {

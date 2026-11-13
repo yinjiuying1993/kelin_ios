@@ -28,23 +28,19 @@ struct AskHostView: View {
                         onAll: { router.pushAsk(.allQuestions) },
                         onOpenDetail: { router.pushAsk(.questionDetail($0.id)) },
                         onOpenSpirit: { record in
-                            if let spiritID = record.spiritID {
-                                router.pushAsk(.spiritDetail(spiritID))
-                                return
-                            }
-                            Task {
-                                guard let spiritID = await appState.spiritID(forAskQuestion: record.id) else { return }
-                                router.pushAsk(.spiritDetail(spiritID))
-                            }
+                            guard let spiritID = record.spiritID else { return }
+                            router.pushAsk(.spiritDetail(spiritID, official: record.official))
                         },
-                        onAsk: { router.pushAsk(.composeQuestion) }
+                        onAsk: { router.pushAsk(.composeQuestion) },
+                        onMessages: { router.select(.messages) }
                     )
                 } else {
                     V3SpiritRequiredView(
                         module: .ask,
                         onRoom: { router.select(.speak) },
                         onCraft: { router.select(.craft) },
-                        onAsk: {}
+                        onAsk: {},
+                        onMessages: { router.select(.messages) }
                     )
                 }
             }
@@ -134,13 +130,38 @@ struct AskHostView: View {
                 questionID: recordID,
                 onBack: { router.popAsk() },
                 onReview: { router.pushAsk(.review(recordID)) },
-                onOpenSpirit: { router.pushAsk(.spiritDetail($0)) }
+                onOpenSpirit: { spiritID, official in
+                    router.pushAsk(.spiritDetail(spiritID, official: official))
+                }
             )
-        case let .spiritDetail(spiritID):
+        case let .spiritDetail(spiritID, official):
             AskSpiritDetailHostView(
                 appState: appState,
                 spiritID: spiritID,
-                onBack: { router.popAsk() }
+                isOfficial: official,
+                onBack: { router.popAsk() },
+                onChat: { spiritName in
+                    guard !official else { return }
+                    router.pushAsk(.spiritChat(spiritID, spiritName))
+                }
+            )
+        case let .spiritChat(spiritID, spiritName):
+            SpiritChatView(
+                spiritID: spiritID,
+                peerName: spiritName,
+                remote: appState.spiritChatService,
+                gapFillGeneration: appState.chatGapFillGeneration,
+                ackToken: appState.spiritChatAckToken,
+                acks: appState.spiritChatAcks,
+                profileToken: appState.spiritChatProfileToken,
+                profiles: appState.spiritChatProfiles,
+                incomingToken: appState.spiritChatIncomingToken,
+                incomingMessages: appState.spiritChatIncoming,
+                onSend: { appState.enqueueSpiritChat($0) },
+                onMarkRead: { appState.markSpiritChatRead(threadID: $0) },
+                onEndRead: { appState.endSpiritChatRead() },
+                onBack: { router.popAsk() },
+                onOpenPeer: { router.popAsk() }
             )
         }
     }

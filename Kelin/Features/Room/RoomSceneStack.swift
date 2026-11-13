@@ -8,6 +8,9 @@ struct RoomSceneStack: View {
     var onBookshelfTap: (() -> Void)?
     var onPaperNoteTap: (() -> Void)?
     var onTripTap: (() -> Void)?
+    var showsRecallButton = true
+    var isRecalling = false
+    var onRecall: () -> Void = {}
 
     var body: some View {
         GeometryReader { geometry in
@@ -25,7 +28,10 @@ struct RoomSceneStack: View {
                         spiritName: spiritName,
                         canvasSize: geometry.size,
                         onPaperNoteTap: onPaperNoteTap,
-                        onTripTap: onTripTap
+                        onTripTap: onTripTap,
+                        showsRecallButton: showsRecallButton,
+                        isRecalling: isRecalling,
+                        onRecall: onRecall
                     )
                 } else {
                     legacyEnvironment(state: scene.primaryState, canvasSize: geometry.size)

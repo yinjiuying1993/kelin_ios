@@ -11,6 +11,7 @@ enum AskMapper {
             question: dto.question,
             spiritName: dto.spiritName,
             spiritID: dto.spiritID,
+            official: dto.official,
             rankName: dto.rankName,
             skillTitle: Self.normalizedSkillTitle(dto.skillTitle),
             rated: dto.rated,
@@ -58,7 +59,8 @@ enum AskMapper {
             timeFooter: String(localized: "刚刚"),
             reviewRecordID: record.id.uuidString.lowercased(),
             turns: turns,
-            isReviewPending: !record.rated
+            isReviewPending: !record.rated,
+            official: record.official
         )
     }
 
@@ -111,7 +113,8 @@ enum AskMapper {
             turns: detailTurns,
             reviewLocked: reviewLocked,
             isReviewPending: pending,
-            footnote: String(localized: "本次多轮解答已收录至全部问答历史 · 点击精灵名可查看公开技能")
+            footnote: String(localized: "本次多轮解答已收录至全部问答历史 · 点击精灵名可查看公开技能"),
+            official: record.official
         )
     }
 
@@ -164,13 +167,16 @@ enum AskMapper {
             helpCount: dto.helpCount,
             skills: dto.skills.map {
                 SpiritPublicSkill(title: $0.title, rankName: $0.rankName)
-            }
+            },
+            displayName: dto.displayName,
+            avatarURL: dto.avatarURL
         )
     }
 
     static func presentationProfile(_ profile: SpiritPublicProfile) -> AskSpiritProfile {
-        AskSpiritProfile(
-            name: profile.name,
+        let displayName = profile.displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return AskSpiritProfile(
+            name: displayName.isEmpty ? profile.name : displayName,
             subtitle: String(localized: "AI 伴生精灵"),
             helpCount: profile.helpCount,
             publicSkills: profile.skills.enumerated().map { index, skill in
@@ -184,7 +190,8 @@ enum AskMapper {
                     symbol: style.symbol,
                     rankTint: style.tint
                 )
-            }
+            },
+            avatarURL: profile.avatarURL
         )
     }
 

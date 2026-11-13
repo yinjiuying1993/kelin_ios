@@ -71,6 +71,7 @@ struct P16P20ClientIDStore: Sendable {
     static let settingsDeleteAccountKey = "settings.delete_account"
     static let memoryClearKey = "memory.clear"
     static let recallKey = "recall"
+    static let feedbackKey = "feedback"
 
     private func persist(_ ids: P16P20StableIDs, accountUserID: UUID) async throws {
         let existing = try await loadDraft(accountUserID: accountUserID)

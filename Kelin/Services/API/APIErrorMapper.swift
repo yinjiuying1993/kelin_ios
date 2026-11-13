@@ -21,6 +21,8 @@ enum APIErrorMapper {
             return .accountDeletePending
         case "SPIRIT_NOT_LOST":
             return .spiritNotLost
+        case "SPIRIT_NOT_AWAY":
+            return .spiritNotAway
         case "RECALL_SOURCE_INVALID":
             return .recallSourceInvalid
         case "IDEMPOTENCY_CONFLICT":

@@ -17,7 +17,7 @@ struct AgreementView: View {
             DormantCoreMark()
                 .padding(.bottom, KelinSpacing.section)
 
-            Text(String(localized: "刻灵"))
+            Text(String(localized: "寄灵"))
                 .kelinTypography(KelinTypography.largeTitle)
                 .tracking(4)
                 .accessibilityAddTraits(.isHeader)
@@ -49,11 +49,8 @@ struct AgreementView: View {
                 .disabled(!canSubmit)
                 .accessibilityHint(submitAccessibilityHint)
 
-                aiDisclosureRow
+                consentRow
                     .padding(.top, KelinSpacing.standard)
-
-                documentLinks
-                    .padding(.top, KelinSpacing.largeSection)
 
                 if appState.agreementError != nil {
                     failureBanner
@@ -74,69 +71,79 @@ struct AgreementView: View {
 
     private var submitAccessibilityHint: String {
         if !isAIDisclosureAccepted {
-            return String(localized: "需要先确认人工智能声明")
+            return String(localized: "需要先同意用户协议和隐私政策")
         }
         return String(localized: "进入选蛋")
     }
 
-    private var aiDisclosureRow: some View {
+    private var consentRow: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Button {
+                isAIDisclosureAccepted.toggle()
+                appState.clearAgreementError()
+            } label: {
+                consentCheckbox
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "我已阅读并同意用户协议和隐私政策"))
+            .accessibilityAddTraits(isAIDisclosureAccepted ? .isSelected : [])
+
+            HStack(spacing: 0) {
+                consentToggleText("我已阅读并同意")
+                documentButton(.userAgreement, title: "《用户协议》")
+                consentToggleText("和")
+                documentButton(.privacyPolicy, title: "《隐私政策》")
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: KelinSize.minimumTouchTarget)
+    }
+
+    private var consentCheckbox: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(isAIDisclosureAccepted ? KelinColor.accent : KelinColor.surfaceSecondary)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(
+                            isAIDisclosureAccepted ? KelinColor.accent : KelinColor.borderSubtle,
+                            lineWidth: 1
+                        )
+                }
+                .frame(width: 20, height: 20)
+
+            if isAIDisclosureAccepted {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(KelinColor.textPrimary)
+            }
+        }
+        .frame(width: 20, height: 20)
+        .contentShape(Rectangle().inset(by: -12))
+    }
+
+    private func consentToggleText(_ title: String) -> some View {
         Button {
             isAIDisclosureAccepted.toggle()
             appState.clearAgreementError()
         } label: {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(
-                            isAIDisclosureAccepted
-                                ? KelinColor.accent
-                                : KelinColor.surfaceSecondary
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(
-                                    isAIDisclosureAccepted
-                                        ? KelinColor.accent
-                                        : KelinColor.borderSubtle,
-                                    lineWidth: 1
-                                )
-                        }
-                        .frame(width: 20, height: 20)
-
-                    if isAIDisclosureAccepted {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(KelinColor.textPrimary)
-                    }
-                }
-
-                Text(String(localized: "我知道它是人工智能"))
-                    .kelinTypography(KelinTypography.secondary, color: KelinColor.textSecondary)
-                    .multilineTextAlignment(.leading)
-            }
-            .frame(minHeight: KelinSize.minimumTouchTarget)
-            .contentShape(Rectangle())
+            Text(String(localized: String.LocalizationValue(title)))
+                .kelinTypography(KelinTypography.secondary, color: KelinColor.textSecondary)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "我知道它是人工智能"))
-        .accessibilityAddTraits(isAIDisclosureAccepted ? .isSelected : [])
     }
 
-    private var documentLinks: some View {
-        HStack(spacing: KelinSpacing.compact) {
-            Button(String(localized: "用户说明")) {
-                presentedDocument = .userTerms
-            }
-            .kelinTypography(KelinTypography.label, color: KelinColor.textSecondary.opacity(0.7))
-
-            Text("·")
-                .kelinTypography(KelinTypography.label, color: KelinColor.textSecondary.opacity(0.3))
-
-            Button(String(localized: "数据说明")) {
-                presentedDocument = .dataNotice
-            }
-            .kelinTypography(KelinTypography.label, color: KelinColor.textSecondary.opacity(0.7))
+    private func documentButton(_ kind: ConsentDocumentKind, title: String) -> some View {
+        Button {
+            presentedDocument = kind
+        } label: {
+            Text(String(localized: String.LocalizationValue(title)))
+                .kelinTypography(KelinTypography.secondary, color: KelinColor.accent)
+                .padding(.horizontal, 2)
         }
+        .buttonStyle(.plain)
     }
 
     private var failureBanner: some View {

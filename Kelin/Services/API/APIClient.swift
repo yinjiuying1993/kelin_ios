@@ -238,7 +238,7 @@ actor APIClient: APIClientProtocol {
     }
 
     private func resolvedBaseURL() -> URL {
-        APIServerPreference.baseURL(fallback: config.apiBaseURL)
+        config.apiBaseURL
     }
 }
 

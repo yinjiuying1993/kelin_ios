@@ -20,6 +20,7 @@ struct AskSpiritProfile: Equatable, Sendable {
     var subtitle: String
     var helpCount: Int
     var publicSkills: [AskSpiritPublicSkill]
+    var avatarURL: String? = nil
 
     static func forName(_ name: String) -> AskSpiritProfile? {
         if let known = catalog[name] {

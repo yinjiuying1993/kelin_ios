@@ -14,6 +14,7 @@ struct AskAnswerContent: Equatable, Hashable, Sendable {
     var reviewRecordID: String
     var turns: [AskTurn]
     var isReviewPending: Bool
+    var official = false
 
     static func sample(question: String) -> AskAnswerContent {
         AskAnswerContent(

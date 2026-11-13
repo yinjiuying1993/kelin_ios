@@ -80,7 +80,8 @@ struct RoomView: View {
                 primaryAction: viewModel.scene.primaryDockAction,
                 onPrimary: { handlePrimaryDockAction(viewModel.scene.primaryDockAction) },
                 onCraft: { router.select(.craft) },
-                onAsk: { router.select(.ask) }
+                onAsk: { router.select(.ask) },
+                onMessages: { router.select(.messages) }
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
             .padding(.bottom, KelinSpacing.standard)
@@ -131,7 +132,10 @@ struct RoomView: View {
             onPaperNoteTap: {
                 showPaperNote = true
             },
-            onTripTap: { router.push(.social) }
+            onTripTap: { router.push(.social) },
+            showsRecallButton: viewModel.showsAwayRecall,
+            isRecalling: viewModel.isRecalling,
+            onRecall: { viewModel.submitFoodRecall() }
         )
         .padding(.horizontal, KelinSpacing.pageHorizontal)
     }
