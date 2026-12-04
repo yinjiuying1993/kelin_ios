@@ -51,6 +51,7 @@ struct CraftSkillDetailView: View {
                 }
         }
         .background(KelinColor.backgroundBase)
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .alert(String(localized: "添加关键词"), isPresented: $showsAddKeyword) {
@@ -77,7 +78,7 @@ struct CraftSkillDetailView: View {
 
     private func mutationBanner(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(KelinSpacing.compact)
@@ -86,61 +87,40 @@ struct CraftSkillDetailView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "技能详情"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 18, weight: .semibold))
-                        Text(String(localized: "传艺"))
-                            .font(.system(size: 15, weight: .medium))
-                    }
-                    .foregroundStyle(KelinColor.accent)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
+        KelinPageHeader(
+            title: String(localized: "技能详情"),
+            backTitle: String(localized: "传艺"),
+            onBack: onBack
+        ) {
+            HStack(spacing: 12) {
+                Button {
+                    Task { await viewModel.toggleVisibility() }
+                } label: {
+                    Text(viewModel.isPublic ? String(localized: "收回秘传") : String(localized: "放归公域"))
+                        .kelinFont(KelinTypography.secondary)
+                        .foregroundStyle(KelinColor.textSecondary)
+                        .frame(minHeight: KelinSize.minimumTouchTarget)
                 }
                 .buttonStyle(.plain)
+                .disabled(!viewModel.canMutate)
+                .accessibilityLabel(
+                    viewModel.isPublic
+                        ? String(localized: "收回秘传，设为私密")
+                        : String(localized: "放归公域，设为公开")
+                )
 
-                Spacer(minLength: 0)
-
-                HStack(spacing: 12) {
-                    Button {
-                        Task { await viewModel.toggleVisibility() }
-                    } label: {
-                        Text(viewModel.isPublic ? String(localized: "收回秘传") : String(localized: "放归公域"))
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(KelinColor.textSecondary)
-                            .frame(minHeight: KelinSize.minimumTouchTarget)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!viewModel.canMutate)
-                    .accessibilityLabel(
-                        viewModel.isPublic
-                            ? String(localized: "收回秘传，设为私密")
-                            : String(localized: "放归公域，设为公开")
-                    )
-
-                    Button {
-                        showsDeleteConfirm = true
-                    } label: {
-                        Text(String(localized: "删除"))
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(KelinColor.danger)
-                            .frame(minHeight: KelinSize.minimumTouchTarget)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "删除这门本事"))
+                Button {
+                    showsDeleteConfirm = true
+                } label: {
+                    Text(String(localized: "删除"))
+                        .kelinFont(KelinTypography.secondary)
+                        .foregroundStyle(KelinColor.danger)
+                        .frame(minHeight: KelinSize.minimumTouchTarget)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "删除这门本事"))
             }
         }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -164,7 +144,7 @@ struct CraftSkillDetailView: View {
                         )
                     }
                     Text(content.skill.rankTitle)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accentWarm)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
@@ -173,14 +153,14 @@ struct CraftSkillDetailView: View {
                 }
                 Spacer(minLength: 8)
                 Text(String(localized: "编号 · \(content.skillCode)"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
             HStack(alignment: .center) {
                 HStack(spacing: 8) {
                     TextField(String(localized: "本事名称"), text: $viewModel.title)
-                        .font(.system(size: 28, weight: .semibold))
+                        .kelinFont(KelinTypography.largeTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                         .textSelection(.enabled)
                         .lineLimit(2)
@@ -197,7 +177,7 @@ struct CraftSkillDetailView: View {
 
             if !content.resonanceQuote.isEmpty {
                 Text("「\(content.resonanceQuote)」")
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textSecondary)
                     .italic()
                     .fixedSize(horizontal: false, vertical: true)
@@ -214,15 +194,15 @@ struct CraftSkillDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(content.skill.points)")
-                        .font(.system(size: 28, weight: .bold))
+                        .kelinFont(KelinTypography.largeTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     Text(String(localized: "艺力积分"))
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
                 Spacer(minLength: 8)
                 Text(String(localized: "下阶段：\(content.nextRankTitle) (差 \(content.skill.pointsToNextRank))"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accentWarm)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -251,7 +231,7 @@ struct CraftSkillDetailView: View {
                 Spacer(minLength: 8)
                 Text(String(localized: "\(content.nextRankTitle) (\(content.nextRankPoints))"))
             }
-            .font(.system(size: 12))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(KelinColor.textSecondary)
         }
         .padding(KelinSpacing.standard)
@@ -266,12 +246,12 @@ struct CraftSkillDetailView: View {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 14))
                 Text(String(localized: "只给主人看 · 传艺秘卷"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.accent)
             Spacer(minLength: 8)
             Text(String(localized: "私密心流"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
         }
         .padding(.horizontal, 4)
@@ -282,15 +262,15 @@ struct CraftSkillDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(String(localized: "关键词"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Spacer(minLength: 8)
                 Text(String(localized: "\(viewModel.keywords.count) 个已挂载"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             Text(String(localized: "当灵体听到相似情境提问时，将触发此心法："))
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
 
             FlowLayout(spacing: 8) {
@@ -304,7 +284,7 @@ struct CraftSkillDetailView: View {
                         Image(systemName: "plus")
                             .font(.system(size: 14, weight: .semibold))
                         Text(String(localized: "添加关键词"))
-                            .font(.system(size: 13))
+                            .kelinFont(KelinTypography.secondary)
                     }
                     .foregroundStyle(KelinColor.accent)
                     .padding(.horizontal, 12)
@@ -326,15 +306,15 @@ struct CraftSkillDetailView: View {
             HStack {
                 HStack(spacing: 8) {
                     Text(String(localized: "传艺心诀"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     Text(String(localized: "可自由增删细节"))
-                        .font(.system(size: 12))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
                 Spacer(minLength: 8)
                 Text(String(localized: "\(viewModel.teachingNotes.trimmingCharacters(in: .whitespacesAndNewlines).count) 字"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.accent)
             }
 
@@ -357,11 +337,11 @@ struct CraftSkillDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(String(localized: "参考来源"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Spacer(minLength: 8)
                 Text(String(localized: "灵修底本"))
-                    .font(.system(size: 12))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
@@ -376,12 +356,12 @@ struct CraftSkillDetailView: View {
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(content.referencePath ?? "")
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textPrimary)
                         .lineLimit(1)
                     if let subtitle = content.referenceSubtitle {
                         Text(subtitle)
-                            .font(.system(size: 12))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                 }
@@ -410,7 +390,7 @@ struct CraftSkillDetailView: View {
                     Image(systemName: "flask")
                         .font(.system(size: 16, weight: .medium))
                     Text(String(localized: "自测效果"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .kelinFont(KelinTypography.body)
                 }
                 .foregroundStyle(KelinColor.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -428,7 +408,7 @@ struct CraftSkillDetailView: View {
                     Image(systemName: viewModel.saveAcknowledged ? "checkmark.circle.fill" : "checkmark")
                         .font(.system(size: 16, weight: .semibold))
                     Text(viewModel.saveAcknowledged ? String(localized: "已同步至灵体") : String(localized: "保存修改"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .kelinFont(KelinTypography.body)
                 }
                 .foregroundStyle(KelinColor.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -453,7 +433,7 @@ struct CraftSkillDetailView: View {
                 .fill(dotColor)
                 .frame(width: 6, height: 6)
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, 8)
@@ -465,7 +445,7 @@ struct CraftSkillDetailView: View {
     private func keywordChip(_ keyword: String) -> some View {
         HStack(spacing: 4) {
             Text("# \(keyword)")
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textPrimary)
             Button {
                 viewModel.keywords.removeAll { $0 == keyword }

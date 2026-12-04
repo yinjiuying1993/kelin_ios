@@ -373,6 +373,7 @@ struct SpiritChatView: View {
             }
         }
         .background(KelinColor.backgroundBase)
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -405,53 +406,38 @@ struct SpiritChatView: View {
 
     private var header: some View {
         VStack(spacing: 4) {
-            ZStack {
-                Button(action: onOpenPeer) {
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(KelinColor.accent)
-                            .frame(width: 6, height: 6)
-                        Text(model.peerName)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(KelinColor.textPrimary)
-                            .lineLimit(1)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(KelinColor.surfacePrimary)
-                    .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(model.peerName)
-                .accessibilityHint(String(localized: "查看精灵"))
-
-                HStack {
-                    Button(action: onBack) {
-                        HStack(spacing: 2) {
-                            Image(systemName: "chevron.backward")
-                                .font(.system(size: 17, weight: .semibold))
-                            Text(String(localized: "返回"))
-                                .font(.system(size: 13))
+            KelinPageHeader(
+                backTitle: String(localized: "返回"),
+                onBack: onBack,
+                title: {
+                    Button(action: onOpenPeer) {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(KelinColor.accent)
+                                .frame(width: 6, height: 6)
+                            Text(model.peerName)
+                                .kelinFont(KelinTypography.cardTitle)
+                                .foregroundStyle(KelinColor.textPrimary)
+                                .lineLimit(1)
                         }
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(KelinColor.surfacePrimary)
+                        .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "返回"))
-
-                    Spacer(minLength: 0)
-                }
-            }
+                    .accessibilityLabel(model.peerName)
+                    .accessibilityHint(String(localized: "查看精灵"))
+                },
+                trailing: { EmptyView() }
+            )
             if !model.peerAvailable && !model.missing {
                 Text(String(localized: "这只精灵已经不在"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.danger.opacity(0.9))
             }
         }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
         .padding(.bottom, KelinSpacing.compact)
-        .padding(.top, KelinSpacing.xSmall)
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -462,13 +448,13 @@ struct SpiritChatView: View {
                     .frame(maxWidth: .infinity, minHeight: 280)
             } else if model.missing {
                 Text(String(localized: "找不到这场对话"))
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 280)
             } else if model.failed {
                 VStack(spacing: KelinSpacing.small) {
                     Text(String(localized: "这次没有取到。重试"))
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textSecondary)
                     Button(String(localized: "重试")) {
                         Task { await model.load() }
@@ -478,9 +464,7 @@ struct SpiritChatView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 280)
             } else if model.messages.isEmpty {
-                Text(String(localized: "还没有说过话"))
-                    .font(.system(size: 15))
-                    .foregroundStyle(KelinColor.textSecondary)
+                KelinEmptyState(title: String(localized: "还没有说过话"))
                     .frame(maxWidth: .infinity, minHeight: 280)
             } else {
                 LazyVStack(spacing: KelinSpacing.small) {
@@ -516,7 +500,7 @@ struct SpiritChatView: View {
                     }
             }
         }
-        .font(.system(size: 13))
+        .kelinFont(KelinTypography.secondary)
         .foregroundStyle(KelinColor.textSecondary)
         .frame(maxWidth: .infinity)
     }
@@ -526,12 +510,12 @@ struct SpiritChatView: View {
         switch item {
         case let .day(label):
             Text(label)
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .frame(maxWidth: .infinity)
         case let .time(label, _):
             Text(label)
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 .frame(maxWidth: .infinity)
         case let .message(message):
@@ -547,7 +531,7 @@ struct SpiritChatView: View {
                 bubbleAvatar(urlString: model.peerAvatarURL)
             }
             Text(message.text)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
@@ -575,7 +559,7 @@ struct SpiritChatView: View {
                 )
                 .focused($draftFocused)
                 .lineLimit(1...4)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .disabled(!model.canCompose)
                 .onChange(of: draft) { _, _ in
@@ -584,12 +568,12 @@ struct SpiritChatView: View {
 
                 HStack {
                     Text("\(draft.count)/\(SpiritChatComposer.limit)")
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                     Spacer(minLength: KelinSpacing.small)
                     Button(action: send) {
                         Text(String(localized: "发送"))
-                            .font(.system(size: 17, weight: .semibold))
+                            .kelinFont(KelinTypography.cardTitle)
                             .foregroundStyle(KelinColor.textPrimary)
                             .padding(.horizontal, 20)
                             .frame(height: 44)
@@ -607,7 +591,7 @@ struct SpiritChatView: View {
 
             if let notice = footerNotice {
                 Text(notice)
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
                     .padding(.horizontal, KelinSpacing.xSmall)
             }

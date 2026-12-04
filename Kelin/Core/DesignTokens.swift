@@ -38,6 +38,7 @@ enum KelinRadius {
 
 enum KelinSize {
     static let minimumTouchTarget: CGFloat = 44
+    static let pageHeaderHeight: CGFloat = 48
     static let primaryButtonHeight: CGFloat = 52
     static let secondaryButtonHeight: CGFloat = 44
     static let inputMinimumHeight: CGFloat = 48

@@ -25,7 +25,7 @@ enum RoomHotspotRules {
     static let dockEntryCount = 3
     static let spiritDialogueTimeout: TimeInterval = 3.2
 
-    static let moreMenuDestinations: [Route] = [.memory, .social, .settings]
+    static let moreMenuDestinations: [Route] = [.memory, .messages, .social, .settings]
 
     static let dialogueLines = [
         String(localized: "……你在看我吗？"),
@@ -81,7 +81,7 @@ enum RoomHotspotRules {
         case .bookshelf:
             String(localized: "打开记忆")
         case .more:
-            String(localized: "打开记忆和设置")
+            String(localized: "打开记忆和消息")
         }
     }
 }

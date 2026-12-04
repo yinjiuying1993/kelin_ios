@@ -136,33 +136,11 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(SettingsPresentationRules.screenTitle())
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .frame(maxWidth: .infinity)
-                .allowsHitTesting(false)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 22, weight: .regular))
-                        Text(String(localized: "房间"))
-                            .font(.system(size: 16, weight: .regular))
-                    }
-                    .foregroundStyle(KelinColor.accent)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回房间"))
-
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: SettingsLayout.headerHeight)
+        KelinPageHeader(
+            title: SettingsPresentationRules.screenTitle(),
+            backTitle: String(localized: "房间"),
+            onBack: onBack
+        )
     }
 
     private func rowDivider() -> some View {
@@ -193,60 +171,35 @@ struct SettingsView: View {
         titleColor: Color = KelinColor.textPrimary,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            HStack {
-                Text(title)
-                    .font(.system(size: 15, weight: titleColor == KelinColor.danger ? .medium : .regular))
-                    .foregroundStyle(titleColor)
-                Spacer(minLength: 12)
-                if let value {
-                    Text(value)
-                        .kelinTypography(KelinTypography.body, color: KelinColor.textSecondary)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, KelinSpacing.standard)
-            .frame(minHeight: SettingsLayout.rowHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(value ?? "")
+        KelinListRow(
+            title: title,
+            titleColor: titleColor,
+            value: value,
+            showsChevron: true,
+            minHeight: SettingsLayout.rowHeight,
+            action: action
+        )
     }
 
     private func staticRow(title: String, value: String, monospaced: Bool = false) -> some View {
-        HStack {
-            Text(title)
-                .kelinTypography(KelinTypography.body)
-            Spacer(minLength: 12)
+        KelinListRow(title: title, minHeight: SettingsLayout.rowHeight) {
             Text(value)
-                .font(monospaced ? .system(size: 13, design: .monospaced) : .system(size: 13))
+                .font(monospaced ? .system(size: 13, design: .monospaced) : KelinTypography.secondary.font)
                 .foregroundStyle(KelinColor.textSecondary)
                 .tracking(monospaced ? 1.0 : 0)
         }
-        .padding(.horizontal, KelinSpacing.standard)
-        .frame(minHeight: SettingsLayout.rowHeight)
-        .accessibilityElement(children: .combine)
         .accessibilityLabel(title)
         .accessibilityValue(value)
     }
 
     private func toggleRow(title: String, isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
-        HStack {
-            Text(title)
-                .kelinTypography(KelinTypography.body)
-            Spacer(minLength: 12)
+        KelinListRow(title: title, minHeight: SettingsLayout.rowHeight) {
             Toggle("", isOn: Binding(get: { isOn }, set: set))
                 .labelsHidden()
                 .tint(KelinColor.accent)
                 .accessibilityLabel(title)
                 .accessibilityValue(isOn ? String(localized: "开") : String(localized: "关"))
         }
-        .padding(.horizontal, KelinSpacing.standard)
-        .frame(minHeight: SettingsLayout.rowHeight)
     }
 
     private var offlineBanner: some View {

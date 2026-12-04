@@ -103,20 +103,11 @@ struct EggSelectionView: View {
     }
 
     private var navigationBar: some View {
-        HStack {
-            Button {
-                appState.returnToAgreement()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 24, weight: .light))
-                    .foregroundStyle(KelinColor.textPrimary)
-                    .frame(width: KelinSize.minimumTouchTarget, height: KelinSize.minimumTouchTarget)
-            }
-            .accessibilityLabel(String(localized: "返回"))
-
-            Spacer()
-        }
-        .padding(.horizontal, KelinSpacing.standard)
+        KelinPageHeader(
+            onBack: { appState.returnToAgreement() },
+            title: { EmptyView() },
+            trailing: { EmptyView() }
+        )
     }
 
     private var hatchFailureBanner: some View {

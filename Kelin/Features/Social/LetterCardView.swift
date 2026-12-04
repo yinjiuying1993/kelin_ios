@@ -29,32 +29,22 @@ struct LetterCardView: View {
             ScrollView {
                 VStack(spacing: KelinSpacing.standard) {
                     banner
-                        .onTapGesture(perform: dismissKeyboard)
                     noteCard
                     voiceCard
                     photoCard
                     ruleCard
-                        .onTapGesture(perform: dismissKeyboard)
                     submitBlock
                 }
                 .padding(.horizontal, KelinSpacing.pageHorizontal)
                 .padding(.top, KelinSpacing.small)
                 .padding(.bottom, KelinSpacing.section)
                 .frame(maxWidth: .infinity, alignment: .top)
-                .background {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture(perform: dismissKeyboard)
-                }
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
         }
-        .background {
-            pageBackground
-                .contentShape(Rectangle())
-                .onTapGesture(perform: dismissKeyboard)
-        }
+        .background { pageBackground }
+        .kelinDismissKeyboardOnTap()
         .kelinConstrainedContentWidth()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -74,27 +64,10 @@ struct LetterCardView: View {
     }
 
     private var header: some View {
-        HStack(spacing: KelinSpacing.small) {
-            Button(action: { dismiss() }) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .frame(width: KelinSize.minimumTouchTarget, height: KelinSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "返回"))
-
-            Spacer(minLength: 0)
-
-            Text(String(localized: "留言卡"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .onTapGesture(perform: dismissKeyboard)
-
-            Spacer(minLength: 0)
-
+        KelinPageHeader(
+            title: String(localized: "留言卡"),
+            onBack: { dismiss() }
+        ) {
             Button {
                 Task { await viewModel.clearPreparedCard() }
             } label: {
@@ -105,8 +78,6 @@ struct LetterCardView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "清空纸条"))
         }
-        .padding(.horizontal, KelinSpacing.compact)
-        .frame(height: KelinSize.minimumTouchTarget)
     }
 
     private var banner: some View {
@@ -132,7 +103,7 @@ struct LetterCardView: View {
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(KelinColor.accent)
                     Text(String(localized: "心绪纸条"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                 }
                 Spacer()
@@ -141,7 +112,7 @@ struct LetterCardView: View {
                         .fill(KelinColor.accentWarm)
                         .frame(width: 6, height: 6)
                     Text(String(localized: "待装入"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accentWarm)
                 }
                 .padding(.horizontal, 8)
@@ -160,7 +131,7 @@ struct LetterCardView: View {
                             .allowsHitTesting(false)
                     }
                     TextEditor(text: $viewModel.letterNote)
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textPrimary)
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 72)
@@ -177,7 +148,7 @@ struct LetterCardView: View {
                         Image(systemName: "bookmark")
                             .font(.system(size: 12, weight: .medium))
                         Text(String(localized: "随身便签"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                     }
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                     Spacer()
@@ -212,7 +183,7 @@ struct LetterCardView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "随行私语"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     HStack(spacing: 6) {
                         Circle()
@@ -239,12 +210,12 @@ struct LetterCardView: View {
                 Image(systemName: "info.circle")
                     .font(.system(size: 12, weight: .medium))
                 Text(voiceMessage ?? String(localized: "超过 30 秒在松手时截停并提示已满"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textSecondary.opacity(0.75))
 
             TextField(String(localized: "短标题，可空"), text: $viewModel.letterVoiceTitle)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textPrimary)
                 .focused($focusedField, equals: .voiceTitle)
                 .onChange(of: viewModel.letterVoiceTitle) { _, newValue in
@@ -252,6 +223,8 @@ struct LetterCardView: View {
                         viewModel.letterVoiceTitle = String(newValue.prefix(12))
                     }
                 }
+                .padding(.horizontal, KelinSpacing.compact)
+                .kelinInputChrome(alignment: .leading)
         }
         .padding(KelinSpacing.standard)
         .background(KelinColor.surfacePrimary)
@@ -276,7 +249,7 @@ struct LetterCardView: View {
             photoThumbnail
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "窗边剪影"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 if let data = viewModel.letterPhotoData {
                     Text("\(String(localized: "剪影.jpg")) · \(byteLabel(data.count))")
@@ -287,7 +260,7 @@ struct LetterCardView: View {
                             .fill(KelinColor.accentCold)
                             .frame(width: 4, height: 4)
                         Text(String(localized: "已附着在卡背"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.accentCold)
                     }
                 } else {
@@ -298,7 +271,7 @@ struct LetterCardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             TextField(String(localized: "信物名，可空"), text: $viewModel.letterImageTitle)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textPrimary)
                 .focused($focusedField, equals: .imageTitle)
                 .onChange(of: viewModel.letterImageTitle) { _, newValue in
@@ -306,8 +279,10 @@ struct LetterCardView: View {
                         viewModel.letterImageTitle = String(newValue.prefix(12))
                     }
                 }
+                .padding(.horizontal, KelinSpacing.compact)
+                .kelinInputChrome(alignment: .leading)
             TextField(String(localized: "一句说明，可空"), text: $viewModel.letterImageCaption)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .focused($focusedField, equals: .imageCaption)
                 .onChange(of: viewModel.letterImageCaption) { _, newValue in
@@ -315,11 +290,13 @@ struct LetterCardView: View {
                         viewModel.letterImageCaption = String(newValue.prefix(40))
                     }
                 }
+                .padding(.horizontal, KelinSpacing.compact)
+                .kelinInputChrome(alignment: .leading)
 
             if viewModel.letterPhotoData == nil {
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Text(String(localized: "添加"))
-                        .font(.system(size: 13))
+                        .font(KelinTypography.secondary.font)
                         .foregroundStyle(KelinColor.textSecondary)
                         .frame(minHeight: KelinSize.minimumTouchTarget)
                 }
@@ -327,7 +304,7 @@ struct LetterCardView: View {
                 HStack(spacing: 0) {
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Text(String(localized: "更换"))
-                            .font(.system(size: 13))
+                            .font(KelinTypography.secondary.font)
                             .foregroundStyle(KelinColor.textSecondary)
                             .frame(minHeight: KelinSize.minimumTouchTarget)
                     }
@@ -390,7 +367,7 @@ struct LetterCardView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(String(localized: "它会根据心情与天气自主探访。这张卡片将悄悄封在它的口袋里，在敲开好友门扉时递交。"))
-                    .font(.system(size: 14))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textPrimary.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .top, spacing: 6) {
@@ -398,7 +375,7 @@ struct LetterCardView: View {
                         .font(.system(size: 12, weight: .medium))
                         .padding(.top, 2)
                     Text(String(localized: "准备页不做好友选择。去谁家仍由出门规则决定。"))
-                        .font(.system(size: 12))
+                        .kelinFont(KelinTypography.label)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(KelinColor.textSecondary)
@@ -417,7 +394,7 @@ struct LetterCardView: View {
                     Image(systemName: packPhase.symbol)
                         .font(.system(size: 16, weight: .semibold))
                     Text(packPhase.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .kelinFont(KelinTypography.body)
                 }
                 .foregroundStyle(KelinColor.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -430,7 +407,7 @@ struct LetterCardView: View {
             .disabled(packPhase != .ready || !viewModel.letterCanSubmit)
 
             Text(String(localized: "不准备的话，它会留下默认的一句。"))
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 .multilineTextAlignment(.center)
         }
@@ -632,16 +609,6 @@ struct LetterCardView: View {
     private func removePhoto() {
         photoItem = nil
         viewModel.removeLetterPhoto()
-    }
-
-    private func dismissKeyboard() {
-        focusedField = nil
-        UIApplication.shared.sendAction(
-            #selector(UIResponder.resignFirstResponder),
-            to: nil,
-            from: nil,
-            for: nil
-        )
     }
 
     private func packCard() {

@@ -2,6 +2,7 @@ import Foundation
 
 enum RoomMoreMenuDestination: Equatable, Sendable {
     case memory
+    case messages
     case social
     case settings
 
@@ -9,6 +10,8 @@ enum RoomMoreMenuDestination: Equatable, Sendable {
         switch self {
         case .memory:
             .memory
+        case .messages:
+            .messages
         case .social:
             .social
         case .settings:
@@ -68,6 +71,7 @@ enum RoomMoreMenuRules {
             avatarURL: avatarURL,
             rows: [
                 memoryRow(from: latestMemories),
+                messagesRow,
                 footprintsRow,
                 settingsRow,
             ]
@@ -112,6 +116,17 @@ enum RoomMoreMenuRules {
             symbolName: "brain.head.profile",
             tint: .accent,
             showsIndicator: !summaries.isEmpty
+        )
+    }
+
+    private static var messagesRow: RoomMoreMenuRow {
+        RoomMoreMenuRow(
+            destination: .messages,
+            title: String(localized: "消息"),
+            subtitle: String(localized: "和别的精灵说话"),
+            symbolName: "bubble.left.and.bubble.right",
+            tint: .warm,
+            showsIndicator: false
         )
     }
 

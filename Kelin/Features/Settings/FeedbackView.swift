@@ -200,8 +200,7 @@ struct FeedbackView: View {
                             viewModel.noteDraftChanged()
                         }
                 }
-                .background(KelinColor.surfaceSecondary)
-                .clipShape(RoundedRectangle(cornerRadius: KelinRadius.small, style: .continuous))
+                .kelinInputChrome(minHeight: 160)
 
                 Text("\(viewModel.countedLength)/1000")
                     .kelinTypography(
@@ -237,37 +236,16 @@ struct FeedbackView: View {
             .padding(.bottom, KelinSpacing.standard)
         }
         .kelinScreenBackground()
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
     }
 
     private var header: some View {
-        ZStack {
-            Text(SettingsPresentationRules.feedbackTitle())
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .frame(maxWidth: .infinity)
-                .allowsHitTesting(false)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 22, weight: .regular))
-                        Text(String(localized: "设置"))
-                            .font(.system(size: 16, weight: .regular))
-                    }
-                    .foregroundStyle(KelinColor.accent)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回设置"))
-
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: SettingsLayout.headerHeight)
+        KelinPageHeader(
+            title: SettingsPresentationRules.feedbackTitle(),
+            backTitle: String(localized: "设置"),
+            onBack: onBack
+        )
     }
 }

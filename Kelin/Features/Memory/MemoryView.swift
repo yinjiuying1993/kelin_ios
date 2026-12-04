@@ -84,42 +84,21 @@ struct MemoryView: View {
     }
 
     private var header: some View {
-        ZStack {
-            HStack {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 24, weight: .regular))
-                        Text(String(localized: "房间"))
-                            .font(.system(size: 16, weight: .regular))
-                    }
-                    .foregroundStyle(KelinColor.accent)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回房间"))
-
-                Spacer()
-
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .frame(width: 36, height: 36)
-                    .background(KelinColor.surfacePrimary.opacity(0.7))
-                    .clipShape(Circle())
-                    .frame(width: KelinSize.minimumTouchTarget, height: KelinSize.minimumTouchTarget)
-                    .accessibilityLabel(String(localized: "筛选"))
-                    .accessibilityHint(String(localized: "用上方标签筛选记忆"))
-            }
-
-            Text(String(localized: "记忆"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .allowsHitTesting(false)
+        KelinPageHeader(
+            title: String(localized: "记忆"),
+            backTitle: String(localized: "房间"),
+            onBack: onBack
+        ) {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(KelinColor.textSecondary)
+                .frame(width: 36, height: 36)
+                .background(KelinColor.surfacePrimary.opacity(0.7))
+                .clipShape(Circle())
+                .frame(width: KelinSize.minimumTouchTarget, height: KelinSize.minimumTouchTarget)
+                .accessibilityLabel(String(localized: "筛选"))
+                .accessibilityHint(String(localized: "用上方标签筛选记忆"))
         }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: MemoryLayout.headerHeight)
     }
 
     private var filterBar: some View {

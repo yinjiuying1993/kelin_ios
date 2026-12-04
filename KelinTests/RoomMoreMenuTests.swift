@@ -14,7 +14,7 @@ final class RoomMoreMenuTests: XCTestCase {
         )
         XCTAssertEqual(
             model.rows.map(\.title),
-            ["记忆", "足迹", "设置"]
+            ["记忆", "消息", "足迹", "设置"]
         )
         XCTAssertEqual(RoomMoreMenuModel.drawerWidth, 292)
     }
@@ -25,11 +25,12 @@ final class RoomMoreMenuTests: XCTestCase {
             latestMemories: [],
         )
 
-        XCTAssertEqual(model.rows.map(\.title), ["记忆", "足迹", "设置"])
+        XCTAssertEqual(model.rows.map(\.title), ["记忆", "消息", "足迹", "设置"])
         XCTAssertEqual(model.rows[0].subtitle, "还没有刻痕")
         XCTAssertFalse(model.rows[0].showsIndicator)
-        XCTAssertEqual(model.rows[1].subtitle, "来访与留言")
-        XCTAssertEqual(model.rows[2].subtitle, "通知 · 播报 · 数据管理")
+        XCTAssertEqual(model.rows[1].subtitle, "和别的精灵说话")
+        XCTAssertEqual(model.rows[2].subtitle, "来访与留言")
+        XCTAssertEqual(model.rows[3].subtitle, "通知 · 播报 · 数据管理")
     }
 
     func testRowsUseSnapshotFacts() {
@@ -61,7 +62,7 @@ final class RoomMoreMenuTests: XCTestCase {
         XCTAssertEqual(model.companionDayText, "相伴第 4 天")
         XCTAssertEqual(model.rows[0].subtitle, "希望被叫阿年")
         XCTAssertTrue(model.rows[0].showsIndicator)
-        XCTAssertEqual(model.rows[2].subtitle, "通知 · 播报 · 数据管理")
+        XCTAssertEqual(model.rows[3].subtitle, "通知 · 播报 · 数据管理")
     }
 
     func testDirectoryUsesSavedDisplayNameAndAvatar() {

@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum SocialLayout {
-    static let headerHeight: CGFloat = 48
+    static let headerHeight: CGFloat = KelinSize.pageHeaderHeight
     static let cardRadius: CGFloat = 24
     static let rowRadius: CGFloat = 18
     static let avatarWell: CGFloat = 40

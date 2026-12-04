@@ -199,6 +199,7 @@ struct ChatView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .interactiveDismissDisabled(viewModel.blocksChatChrome)
@@ -250,50 +251,32 @@ struct ChatView: View {
     }
 
     private var chatHeader: some View {
-        ZStack {
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 24, weight: .regular))
-                        Text(String(localized: "房间"))
-                            .font(.system(size: 16, weight: .regular))
+        KelinPageHeader(
+            backTitle: String(localized: "房间"),
+            backEnabled: !viewModel.blocksChatChrome,
+            onBack: onBack,
+            title: {
+                VStack(spacing: 2) {
+                    Text(spiritName)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(KelinColor.textPrimary)
+                        .tracking(0.4)
+                        .accessibilityAddTraits(.isHeader)
+                    if viewModel.usesStubProvider {
+                        Text(String(localized: "Stub"))
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
+                            .accessibilityLabel(String(localized: "当前为 Stub 测试环境，不是真实模型"))
                     }
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
+                    if let ttsQuotaText = viewModel.ttsQuotaText {
+                        Text(ttsQuotaText)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(KelinColor.textSecondary.opacity(0.75))
+                    }
                 }
-                .buttonStyle(.plain)
-                .disabled(viewModel.blocksChatChrome)
-                .opacity(viewModel.blocksChatChrome ? 0.4 : 1)
-                .accessibilityLabel(String(localized: "返回房间"))
-
-                Spacer(minLength: 0)
-
-                ttsButton
-            }
-
-            VStack(spacing: 2) {
-                Text(spiritName)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(KelinColor.textPrimary)
-                    .tracking(0.4)
-                if viewModel.usesStubProvider {
-                    Text(String(localized: "Stub"))
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
-                        .accessibilityLabel(String(localized: "当前为 Stub 测试环境，不是真实模型"))
-                }
-                if let ttsQuotaText = viewModel.ttsQuotaText {
-                    Text(ttsQuotaText)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(KelinColor.textSecondary.opacity(0.75))
-                }
-            }
-            .allowsHitTesting(false)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: ChatLayout.headerHeight)
+            },
+            trailing: { ttsButton }
+        )
     }
 
     @ViewBuilder

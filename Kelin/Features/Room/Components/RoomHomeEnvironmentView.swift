@@ -9,7 +9,6 @@ struct RoomHomeEnvironmentView: View {
     var body: some View {
         ZStack {
             archedWindow
-            doorway
             bookshelf
             windowsillArtifact
             if let letter = scene.letter {
@@ -114,24 +113,6 @@ struct RoomHomeEnvironmentView: View {
         }
         .accessibilityHidden(true)
         .position(x: canvasSize.width * 0.18, y: canvasSize.height * 0.42)
-    }
-
-    private var doorway: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [Color.black.opacity(0.4), Color(hex: 0x131724).opacity(0.2), .clear],
-                    startPoint: .trailing,
-                    endPoint: .leading
-                )
-            )
-            .overlay(alignment: .leading) {
-                Rectangle()
-                    .fill(Color.white.opacity(0.04))
-                    .frame(width: 1)
-            }
-            .frame(width: canvasSize.width * 0.2, height: canvasSize.height * 0.74)
-            .position(x: canvasSize.width * 0.88, y: canvasSize.height * 0.42)
     }
 
     private func paperNote(_ letter: RoomLetter) -> some View {

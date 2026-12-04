@@ -31,11 +31,6 @@ struct AskQuestionView: View {
                 .padding(.top, KelinSpacing.standard)
                 .padding(.bottom, KelinSpacing.standard)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { isQuestionFocused = false }
-                }
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
@@ -63,32 +58,16 @@ struct AskQuestionView: View {
             )
             .ignoresSafeArea()
         }
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "提问"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "提问"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -98,7 +77,7 @@ struct AskQuestionView: View {
                 .fill(KelinColor.accent)
                 .frame(width: 6, height: 6)
             Text(String(localized: "把要解决的事写下来"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
                 .foregroundStyle(KelinColor.textPrimary)
         }
     }
@@ -110,7 +89,7 @@ struct AskQuestionView: View {
                 text: $questionText,
                 axis: .vertical
             )
-            .font(.system(size: 15))
+            .kelinFont(KelinTypography.body)
             .foregroundStyle(KelinColor.textPrimary)
             .lineLimit(6...12)
             .focused($isQuestionFocused)
@@ -127,16 +106,16 @@ struct AskQuestionView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(KelinColor.accent.opacity(0.7))
                     Text(String(localized: "凝思入卷"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
                 Spacer(minLength: 8)
                 HStack(spacing: 0) {
                     Text("\(questionText.count)")
-                        .font(.system(size: 13, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textPrimary)
                     Text(" / \(Self.characterLimit)")
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
                 }
             }
@@ -156,7 +135,7 @@ struct AskQuestionView: View {
                         .font(.system(size: 18))
                         .foregroundStyle(KelinColor.accent)
                     Text(String(localized: "问艺心契"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                 }
 
@@ -186,7 +165,7 @@ struct AskQuestionView: View {
                 .font(.system(size: 16))
                 .foregroundStyle(KelinColor.accentCold)
             Text(String(localized: "提问仅用于匹配技能库与作答，绝不公开您的私人生活、精确位置与房间对话记录。"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -204,7 +183,7 @@ struct AskQuestionView: View {
                     Image(systemName: "location.north.line.fill")
                         .font(.system(size: 18, weight: .medium))
                     Text(String(localized: "提交问题"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                 }
                 .foregroundStyle(KelinColor.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -216,7 +195,7 @@ struct AskQuestionView: View {
             .disabled(!canSubmit)
 
             Text(String(localized: "点提交后开始寻访精灵 · 一次只准备一只"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -230,7 +209,7 @@ struct AskQuestionView: View {
                 .foregroundStyle(KelinColor.textSecondary)
                 .padding(.top, 2)
             Text(text)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

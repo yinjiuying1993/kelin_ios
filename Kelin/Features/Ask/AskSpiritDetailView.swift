@@ -37,30 +37,10 @@ struct AskSpiritDetailView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "精灵详情"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.backward")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(KelinColor.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "精灵详情"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.85))
         .shadow(color: .black.opacity(0.25), radius: 8, y: 1)
     }
@@ -86,14 +66,14 @@ struct AskSpiritDetailView: View {
             VStack(spacing: 4) {
                 HStack(spacing: 6) {
                     Text(profile.name)
-                        .font(.system(size: 28, weight: .semibold))
+                        .kelinFont(KelinTypography.largeTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     Image(systemName: "sparkles")
                         .font(.system(size: 18))
                         .foregroundStyle(KelinColor.accent)
                 }
                 Text(profile.subtitle)
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
@@ -102,7 +82,7 @@ struct AskSpiritDetailView: View {
                     .fill(KelinColor.accent)
                     .frame(width: 6, height: 6)
                 Text(String(localized: "帮过 \(profile.helpCount) 次"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
             }
             .padding(.horizontal, 12)
@@ -221,12 +201,12 @@ struct AskSpiritDetailView: View {
                         .fill(KelinColor.accent)
                         .frame(width: 4, height: 14)
                     Text(String(localized: "公开技能"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                 }
                 Spacer(minLength: 8)
                 Text(String(localized: "\(profile.publicSkills.count) 项已就绪"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             .padding(.horizontal, 4)
@@ -234,7 +214,7 @@ struct AskSpiritDetailView: View {
             VStack(spacing: 12) {
                 if profile.publicSkills.isEmpty {
                     Text(String(localized: "还没有对外的本事"))
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(KelinSpacing.standard)
@@ -275,14 +255,14 @@ struct AskSpiritDetailView: View {
                                 .foregroundStyle(skillIconColor(skill.rankTint))
                         }
                     Text(skill.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 if !skill.rankTitle.isEmpty, skill.rankTitle != "—" {
                     Text(skill.rankTitle)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(rankColor(skill.rankTint))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
@@ -293,7 +273,7 @@ struct AskSpiritDetailView: View {
             }
             if !skill.summary.isEmpty {
                 Text(skill.summary)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 40)

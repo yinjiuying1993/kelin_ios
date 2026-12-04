@@ -69,6 +69,7 @@ struct OwnSpiritView: View {
             saveBar
         }
         .background(KelinColor.backgroundBase)
+        .kelinDismissKeyboardOnTap()
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
@@ -82,37 +83,11 @@ struct OwnSpiritView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 0) {
-            Button(action: onBack) {
-                HStack(spacing: 2) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 22, weight: .regular))
-                    Text(String(localized: "房间"))
-                        .font(.system(size: 16, weight: .regular))
-                }
-                .foregroundStyle(KelinColor.accent)
-                .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "返回房间"))
-            .frame(minWidth: 72, alignment: .leading)
-
-            Spacer(minLength: 0)
-
-            Text(String(localized: "精灵"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                .allowsHitTesting(false)
-
-            Spacer(minLength: 0)
-
-            Color.clear
-                .frame(minWidth: 72, minHeight: 1)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: SettingsLayout.headerHeight)
+        KelinPageHeader(
+            title: String(localized: "精灵"),
+            backTitle: String(localized: "房间"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase)
     }
 

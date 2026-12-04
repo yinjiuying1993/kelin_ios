@@ -51,34 +51,15 @@ struct RootView: View {
                 .allowsHitTesting(router.roomTab == .ask)
                 .accessibilityHidden(router.roomTab != .ask)
                 .zIndex(router.roomTab == .ask ? 1 : 0)
-            SpiritChatListHostView(
-                hasSpirit: appState.hasSpiritForV3,
-                chatService: appState.spiritChatService,
-                gapFillGeneration: appState.chatGapFillGeneration,
-                ackToken: appState.spiritChatAckToken,
-                acks: appState.spiritChatAcks,
-                listToken: appState.spiritChatListToken,
-                listItems: appState.spiritChatListItems,
-                readToken: appState.spiritChatReadToken,
-                readUpdates: appState.spiritChatReadUpdates,
-                visibilityToken: appState.spiritChatVisibilityToken,
-                visibilityEvents: appState.spiritChatVisibility,
-                profileToken: appState.spiritChatProfileToken,
-                profiles: appState.spiritChatProfiles,
-                incomingToken: appState.spiritChatIncomingToken,
-                incomingMessages: appState.spiritChatIncoming,
-                onSend: { appState.enqueueSpiritChat($0) },
-                onMarkRead: { appState.markSpiritChatRead(threadID: $0) },
-                onEndRead: { appState.endSpiritChatRead() },
-                onClear: { appState.clearSpiritChat(threadID: $0) },
-                onRoom: { router.select(.speak) },
-                onCraft: { router.select(.craft) },
-                onAsk: { router.select(.ask) }
+            WizardHostView(
+                appState: appState,
+                router: router,
+                hasSpirit: appState.hasSpiritForV3
             )
-                .opacity(router.roomTab == .messages ? 1 : 0)
-                .allowsHitTesting(router.roomTab == .messages)
-                .accessibilityHidden(router.roomTab != .messages)
-                .zIndex(router.roomTab == .messages ? 1 : 0)
+                .opacity(router.roomTab == .wizard ? 1 : 0)
+                .allowsHitTesting(router.roomTab == .wizard)
+                .accessibilityHidden(router.roomTab != .wizard)
+                .zIndex(router.roomTab == .wizard ? 1 : 0)
         }
         .background(KelinColor.backgroundBase)
         .onChange(of: appState.hasSpiritForV3) { _, hasSpirit in
@@ -86,6 +67,7 @@ struct RootView: View {
             guard !hasSpirit else { return }
             router.craftPath.removeAll()
             router.askPath.removeAll()
+            router.wizardPath.removeAll()
         }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
@@ -118,6 +100,29 @@ struct RootView: View {
                     ChatHostView(appState: appState, router: router)
                 case .memory:
                     MemoryHostView(appState: appState, router: router)
+                case .messages:
+                    SpiritChatListHostView(
+                        hasSpirit: appState.hasSpiritForV3,
+                        chatService: appState.spiritChatService,
+                        gapFillGeneration: appState.chatGapFillGeneration,
+                        ackToken: appState.spiritChatAckToken,
+                        acks: appState.spiritChatAcks,
+                        listToken: appState.spiritChatListToken,
+                        listItems: appState.spiritChatListItems,
+                        readToken: appState.spiritChatReadToken,
+                        readUpdates: appState.spiritChatReadUpdates,
+                        visibilityToken: appState.spiritChatVisibilityToken,
+                        visibilityEvents: appState.spiritChatVisibility,
+                        profileToken: appState.spiritChatProfileToken,
+                        profiles: appState.spiritChatProfiles,
+                        incomingToken: appState.spiritChatIncomingToken,
+                        incomingMessages: appState.spiritChatIncoming,
+                        onSend: { appState.enqueueSpiritChat($0) },
+                        onMarkRead: { appState.markSpiritChatRead(threadID: $0) },
+                        onEndRead: { appState.endSpiritChatRead() },
+                        onClear: { appState.clearSpiritChat(threadID: $0) },
+                        onBack: { router.pop() }
+                    )
                 case .social:
                     SocialHostView(appState: appState, router: router)
                 case .settings:
@@ -207,6 +212,8 @@ private extension Route {
             String(localized: "对话")
         case .memory:
             String(localized: "记忆")
+        case .messages:
+            String(localized: "消息")
         case .social:
             String(localized: "社交")
         case .settings:

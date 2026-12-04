@@ -28,7 +28,7 @@ final class RoomHotspotTests: XCTestCase {
     func testMoreMenuHasFourSecondaryDestinations() {
         XCTAssertEqual(
             RoomHotspotRules.moreMenuDestinations,
-            [.memory, .social, .settings]
+            [.memory, .messages, .social, .settings]
         )
     }
 

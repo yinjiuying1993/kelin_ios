@@ -55,34 +55,17 @@ struct AskQuestionDetailView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "问艺解答"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "问艺解答"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
         .shadow(color: .black.opacity(0.25), radius: 4, y: 1)
     }
 
     private var sceneBadge: some View {
         Text(content.sceneBadge)
-            .font(.system(size: 12, weight: .medium))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(KelinColor.textSecondary)
             .padding(.horizontal, 14)
             .padding(.vertical, 4)
@@ -101,12 +84,12 @@ struct AskQuestionDetailView: View {
                     .frame(width: 4, height: 4)
                 Text(turn.phase == .initial ? String(localized: "初问") : String(localized: "追问"))
             }
-            .font(.system(size: 12, weight: .medium))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(KelinColor.textSecondary)
             .padding(.trailing, 4)
 
             Text(turn.text)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .multilineTextAlignment(.leading)
                 .padding(KelinSpacing.standard)
@@ -161,14 +144,14 @@ struct AskQuestionDetailView: View {
                                     onOpenSpirit(spiritID.uuidString.lowercased())
                                 } label: {
                                     Text(turn.answererName)
-                                        .font(.system(size: 17, weight: .semibold))
+                                        .kelinFont(KelinTypography.cardTitle)
                                         .foregroundStyle(KelinColor.accent)
                                         .underline(color: KelinColor.accent.opacity(0.35))
                                 }
                                 .buttonStyle(.plain)
                             } else {
                                 Text(turn.answererName)
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .kelinFont(KelinTypography.cardTitle)
                                     .foregroundStyle(KelinColor.textPrimary)
                             }
                             Text(
@@ -176,7 +159,7 @@ struct AskQuestionDetailView: View {
                                     ? String(localized: "解答")
                                     : String(localized: "续答")
                             )
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(
                                 turn.replyKind == .continuation
                                     ? KelinColor.accent
@@ -188,14 +171,14 @@ struct AskQuestionDetailView: View {
                 }
                 Spacer(minLength: 8)
                 Text(turn.trailingTime)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(turn.paragraphs, id: \.self) { paragraph in
                     Text(paragraph)
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -213,14 +196,14 @@ struct AskQuestionDetailView: View {
         if turn.replyKind == .firstAnswer, let skill = turn.skillTitle {
             HStack(spacing: 8) {
                 Text("《\(skill)》")
-                    .font(.system(size: 13, weight: .medium))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.accent)
                 Circle()
                     .fill(KelinColor.textSecondary.opacity(0.4))
                     .frame(width: 4, height: 4)
                 if let rank = turn.rankTitle {
                     Text(rank)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -230,7 +213,7 @@ struct AskQuestionDetailView: View {
             }
         } else if let subtitle = turn.skillSubtitle {
             Text(subtitle)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
         }
     }
@@ -258,10 +241,10 @@ struct AskQuestionDetailView: View {
                                 }
                             HStack(spacing: 8) {
                                 Text(String(localized: "评价已记下"))
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .kelinFont(KelinTypography.cardTitle)
                                     .foregroundStyle(KelinColor.textPrimary)
                                 Text(locked.ratingTitle)
-                                    .font(.system(size: 12, weight: .medium))
+                                    .kelinFont(KelinTypography.label)
                                     .foregroundStyle(KelinColor.success)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 2)
@@ -271,12 +254,12 @@ struct AskQuestionDetailView: View {
                         }
                         Spacer(minLength: 8)
                         Text(locked.experienceNote)
-                            .font(.system(size: 13))
+                            .kelinFont(KelinTypography.secondary)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
 
                     Text(locked.imprintNote)
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.8))
                         .padding(.leading, 36)
 
@@ -290,13 +273,13 @@ struct AskQuestionDetailView: View {
                                 .font(.system(size: 14))
                                 .foregroundStyle(KelinColor.accent)
                             Text(letter.title)
-                                .font(.system(size: 12, weight: .medium))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(KelinColor.textSecondary)
                         }
 
                         VStack(alignment: .leading, spacing: 8) {
                             Text(letter.body)
-                                .font(.system(size: 13))
+                                .kelinFont(KelinTypography.secondary)
                                 .foregroundStyle(KelinColor.textPrimary.opacity(0.9))
                                 .italic()
                                 .fixedSize(horizontal: false, vertical: true)
@@ -310,7 +293,7 @@ struct AskQuestionDetailView: View {
                                 Spacer(minLength: 8)
                                 Text(letter.sealNote)
                             }
-                            .font(.system(size: 12))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                         }
                         .padding(12)
@@ -349,10 +332,10 @@ struct AskQuestionDetailView: View {
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "尚未评价本次解答"))
-                        .font(.system(size: 13, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textPrimary)
                     Text(String(localized: "去评定心境得分，提交后归档至全部问答"))
-                        .font(.system(size: 11))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 }
                 Spacer(minLength: 8)
@@ -373,7 +356,7 @@ struct AskQuestionDetailView: View {
 
     private var footnote: some View {
         Text(content.footnote)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

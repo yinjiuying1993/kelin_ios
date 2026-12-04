@@ -28,6 +28,9 @@ enum AppError: Error, Equatable, Sendable {
     case asrEmptyResult
     case modelUnavailable
     case moderationRejected
+    case chartFailed
+    case castFailed
+    case drawFailed
     case notFound
     case conflict
     case selfFriendNotAllowed
@@ -71,6 +74,12 @@ enum AppError: Error, Equatable, Sendable {
             "MODEL_UNAVAILABLE"
         case .moderationRejected:
             "MODERATION_REJECTED"
+        case .chartFailed:
+            "CHART_FAILED"
+        case .castFailed:
+            "CAST_FAILED"
+        case .drawFailed:
+            "DRAW_FAILED"
         case .notFound:
             "NOT_FOUND"
         case .conflict:

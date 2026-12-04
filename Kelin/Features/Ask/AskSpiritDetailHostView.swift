@@ -66,7 +66,7 @@ struct AskSpiritMissingView: View {
     var body: some View {
         VStack(spacing: KelinSpacing.section) {
             Text(String(localized: "找不到这位精灵"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
             Button(String(localized: "返回"), action: onBack)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

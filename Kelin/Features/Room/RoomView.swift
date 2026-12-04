@@ -81,7 +81,7 @@ struct RoomView: View {
                 onPrimary: { handlePrimaryDockAction(viewModel.scene.primaryDockAction) },
                 onCraft: { router.select(.craft) },
                 onAsk: { router.select(.ask) },
-                onMessages: { router.select(.messages) }
+                onWizard: { router.select(.wizard) }
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
             .padding(.bottom, KelinSpacing.standard)

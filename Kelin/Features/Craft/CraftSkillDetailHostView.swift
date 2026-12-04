@@ -71,7 +71,7 @@ private struct CraftSkillDetailMissingHostView: View {
     var body: some View {
         VStack(spacing: KelinSpacing.section) {
             Text(String(localized: "找不到这门本事"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
             Button(String(localized: "返回传艺"), action: onBack)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

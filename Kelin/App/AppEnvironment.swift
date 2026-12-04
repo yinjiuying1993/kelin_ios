@@ -20,6 +20,7 @@ final class AppEnvironment {
     let recallService: any RecallServiceProtocol
     let ownSpiritService: (any OwnSpiritRemoteService)?
     let spiritChatService: (any SpiritChatRemoteService)?
+    let wizardService: any WizardRemoteService
     let feedbackService: any FeedbackServiceProtocol
     let modelContainer: ModelContainer
     let usesRemoteAPI: Bool
@@ -44,6 +45,7 @@ final class AppEnvironment {
         recallService: any RecallServiceProtocol = MockRecallService(),
         ownSpiritService: (any OwnSpiritRemoteService)? = nil,
         spiritChatService: (any SpiritChatRemoteService)? = nil,
+        wizardService: any WizardRemoteService = MockWizardService(),
         feedbackService: any FeedbackServiceProtocol = MockFeedbackService(),
         modelContainer: ModelContainer,
         usesRemoteAPI: Bool = false,
@@ -67,6 +69,7 @@ final class AppEnvironment {
         self.recallService = recallService
         self.ownSpiritService = ownSpiritService
         self.spiritChatService = spiritChatService
+        self.wizardService = wizardService
         self.feedbackService = feedbackService
         self.modelContainer = modelContainer
         self.usesRemoteAPI = usesRemoteAPI
@@ -101,6 +104,7 @@ final class AppEnvironment {
             recallService: recallService,
             ownSpiritService: ownSpiritService,
             spiritChatService: spiritChatService,
+            wizardService: wizardService,
             feedbackService: feedbackService,
             sessionStore: sessionStore,
             bootstrapCoordinator: bootstrapCoordinator,
@@ -136,6 +140,7 @@ final class AppEnvironment {
             recallService: APIRecallService(client: client),
             ownSpiritService: APIOwnSpiritService(client: client),
             spiritChatService: APISpiritChatService(client: client),
+            wizardService: APIWizardService(client: client),
             feedbackService: APIFeedbackService(client: client),
             modelContainer: try KelinModelContainerFactory.makeDefaultContainer(),
             usesRemoteAPI: true,

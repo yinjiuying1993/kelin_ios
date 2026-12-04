@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ChatLayout {
-    static let headerHeight: CGFloat = 48
+    static let headerHeight: CGFloat = KelinSize.pageHeaderHeight
     static let headerSideButton: CGFloat = 40
     static let headerTTSMutedSize: CGFloat = 36
     static let composerControl: CGFloat = 44

@@ -25,7 +25,7 @@ struct CraftEmptyTeachSection: View {
             .padding(.bottom, 8)
 
             Text(String(localized: "还没教过它。把你会的一件事写下来。"))
-                .font(.system(size: 14))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)

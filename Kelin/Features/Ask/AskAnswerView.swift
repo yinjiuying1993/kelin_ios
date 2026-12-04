@@ -48,11 +48,6 @@ struct AskAnswerView: View {
                     .padding(.top, 16)
                     .padding(.bottom, 100)
                     .frame(maxWidth: .infinity)
-                    .background {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { isInputFocused = false }
-                    }
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
@@ -61,48 +56,40 @@ struct AskAnswerView: View {
             }
         }
         .background(KelinColor.backgroundBase)
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
     }
 
     private var navigationHeader: some View {
-        ZStack {
-            VStack(spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(presentation.answererName)
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(KelinColor.textPrimary)
-                    Text(String(localized: "为你解答"))
-                        .font(.system(size: 13))
-                        .foregroundStyle(KelinColor.textSecondary)
-                }
-                Group {
-                    if presentation.skillTitle.isEmpty {
-                        Text(presentation.rankTitle)
-                    } else {
-                        Text("《\(presentation.skillTitle)》· \(presentation.rankTitle)")
+        KelinPageHeader(
+            onBack: onBack,
+            title: {
+                VStack(spacing: 2) {
+                    HStack(spacing: 4) {
+                        Text(presentation.answererName)
+                            .kelinFont(KelinTypography.cardTitle)
+                            .foregroundStyle(KelinColor.textPrimary)
+                        Text(String(localized: "为你解答"))
+                            .kelinFont(KelinTypography.secondary)
+                            .foregroundStyle(KelinColor.textSecondary)
                     }
+                    Group {
+                        if presentation.skillTitle.isEmpty {
+                            Text(presentation.rankTitle)
+                        } else {
+                            Text("《\(presentation.skillTitle)》· \(presentation.rankTitle)")
+                        }
+                    }
+                    .kelinFont(KelinTypography.label)
+                    .foregroundStyle(KelinColor.accentWarm.opacity(0.9))
+                    .lineLimit(1)
                 }
-                .font(.system(size: 11))
-                .foregroundStyle(KelinColor.accentWarm.opacity(0.9))
-                .lineLimit(1)
-            }
-            .frame(maxWidth: 220)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                Spacer(minLength: 0)
-
+                .frame(maxWidth: 220)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+            },
+            trailing: {
                 Button {} label: {
                     Image(systemName: "bookmark")
                         .font(.system(size: 16))
@@ -114,15 +101,13 @@ struct AskAnswerView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "书签记录"))
             }
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
     private var sceneBadge: some View {
         Text(presentation.sceneBadge)
-            .font(.system(size: 11, weight: .medium))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(KelinColor.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
@@ -137,7 +122,7 @@ struct AskAnswerView: View {
 
     private func followUpErrorBanner(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.accentWarm)
             .padding(KelinSpacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,7 +133,7 @@ struct AskAnswerView: View {
     private func userBubble(_ text: String, isFirst: Bool) -> some View {
         VStack(alignment: .trailing, spacing: 4) {
             Text(text)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 16)
@@ -177,7 +162,7 @@ struct AskAnswerView: View {
 
             if isFirst {
                 Text(String(localized: "已送达"))
-                    .font(.system(size: 11))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
                     .padding(.trailing, 4)
             }
@@ -208,13 +193,13 @@ struct AskAnswerView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(presentation.answererName)
-                        .font(.system(size: 13, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textPrimary)
                     HStack(spacing: 2) {
                         Image(systemName: "medal.fill")
                             .font(.system(size: 9))
                         Text(presentation.rankTitle)
-                            .font(.system(size: 10, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                     }
                     .foregroundStyle(KelinColor.accentWarm)
                     .padding(.horizontal, 6)
@@ -229,7 +214,7 @@ struct AskAnswerView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text(text)
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -261,12 +246,12 @@ struct AskAnswerView: View {
                                 .fill(KelinColor.accentWarm)
                                 .frame(width: 6, height: 6)
                             Text(presentation.skillFooter)
-                                .font(.system(size: 11))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                         }
                         Spacer(minLength: 8)
                         Text(presentation.timeFooter)
-                            .font(.system(size: 11))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                     }
                     .padding(.horizontal, 4)
@@ -293,10 +278,10 @@ struct AskAnswerView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "结束本次解答并评价"))
-                        .font(.system(size: 13, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textPrimary)
                     Text(String(localized: "去评定本次心境得分，提交后本次提问即收存归档"))
-                        .font(.system(size: 11))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                         .multilineTextAlignment(.leading)
                 }
@@ -336,7 +321,7 @@ struct AskAnswerView: View {
                     text: $followUpText,
                     axis: .vertical
                 )
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .lineLimit(1...4)
                 .focused($isInputFocused)

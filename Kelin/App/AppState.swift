@@ -39,6 +39,7 @@ final class AppState {
     var isCompletingOnboarding = false
     let usesRemoteAPI: Bool
     let spiritChatService: (any SpiritChatRemoteService)?
+    let wizardService: any WizardRemoteService
     let feedbackService: any FeedbackServiceProtocol
     let apiBaseURL: URL?
     private let healthLiveProbe: (@Sendable () async throws -> String)?
@@ -86,6 +87,7 @@ final class AppState {
         recallService: any RecallServiceProtocol = MockRecallService(),
         ownSpiritService: (any OwnSpiritRemoteService)? = nil,
         spiritChatService: (any SpiritChatRemoteService)? = nil,
+        wizardService: any WizardRemoteService = MockWizardService(),
         feedbackService: any FeedbackServiceProtocol = MockFeedbackService(),
         sessionStore: SessionStore = SessionStore(),
         bootstrapCoordinator: BootstrapCoordinator = BootstrapCoordinator(),
@@ -126,6 +128,7 @@ final class AppState {
         self.syncCoordinator = syncCoordinator
         self.usesRemoteAPI = usesRemoteAPI
         self.spiritChatService = spiritChatService
+        self.wizardService = wizardService
         self.feedbackService = feedbackService
         self.apiBaseURL = apiBaseURL
         self.healthLiveProbe = healthLiveProbe

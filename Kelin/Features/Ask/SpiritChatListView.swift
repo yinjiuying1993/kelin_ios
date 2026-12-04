@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct SpiritChatThread: Identifiable, Equatable {
+struct SpiritChatThread: Identifiable, Hashable, Equatable {
     let id: String
     let spiritID: String
     let name: String
@@ -256,6 +256,35 @@ final class SpiritChatListViewModel {
     }
 }
 
+private struct SpiritChatUnavailableView: View {
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            KelinPageHeader(
+                title: String(localized: "消息"),
+                backTitle: String(localized: "房间"),
+                onBack: onBack
+            )
+
+            Spacer(minLength: 0)
+            Text(String(localized: "还不能看消息"))
+                .kelinFont(KelinTypography.pageTitle)
+            Text(String(localized: "和别的精灵说话，要先有自己的伙伴。"))
+                .kelinFont(KelinTypography.secondary)
+                .foregroundStyle(KelinColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 280)
+                .padding(.top, 10)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(KelinColor.backgroundBase)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+    }
+}
+
 struct SpiritChatListHostView: View {
     let hasSpirit: Bool
     let chatService: (any SpiritChatRemoteService)?
@@ -276,15 +305,13 @@ struct SpiritChatListHostView: View {
     var onMarkRead: (UUID) -> Void = { _ in }
     var onEndRead: () -> Void = {}
     var onClear: (UUID) -> Void = { _ in }
-    let onRoom: () -> Void
-    let onCraft: () -> Void
-    let onAsk: () -> Void
+    let onBack: () -> Void
 
     @State private var opened: SpiritChatThread?
 
     var body: some View {
-        if hasSpirit {
-            NavigationStack {
+        Group {
+            if hasSpirit {
                 SpiritChatListView(
                     remote: chatService,
                     gapFillGeneration: gapFillGeneration,
@@ -299,52 +326,39 @@ struct SpiritChatListHostView: View {
                     incomingToken: incomingToken,
                     incomingMessages: incomingMessages,
                     onClear: onClear,
-                    onRoom: onRoom,
-                    onCraft: onCraft,
-                    onAsk: onAsk,
+                    onBack: onBack,
                     onOpen: { opened = $0 }
                 )
-                .navigationDestination(isPresented: Binding(
-                    get: { opened != nil },
-                    set: { if !$0 { opened = nil } }
-                )) {
-                    if let opened {
-                        SpiritChatView(
-                            spiritID: opened.spiritID,
-                            peerName: opened.name,
-                            remote: chatService,
-                            gapFillGeneration: gapFillGeneration,
-                            ackToken: ackToken,
-                            acks: acks,
-                            profileToken: profileToken,
-                            profiles: profiles,
-                            incomingToken: incomingToken,
-                            incomingMessages: incomingMessages,
-                            onSend: onSend,
-                            onMarkRead: onMarkRead,
-                            onEndRead: onEndRead,
-                            onBack: { self.opened = nil },
-                            onOpenPeer: { self.opened = nil }
-                        )
-                    }
+                // 外层已是 NavigationStack(path: [Route])，不可再嵌套 NavigationStack，
+                // 也不能往同栈塞异型 destination，否则会 comparisonTypeMismatch。
+                .fullScreenCover(item: $opened) { thread in
+                    SpiritChatView(
+                        spiritID: thread.spiritID,
+                        peerName: thread.name,
+                        remote: chatService,
+                        gapFillGeneration: gapFillGeneration,
+                        ackToken: ackToken,
+                        acks: acks,
+                        profileToken: profileToken,
+                        profiles: profiles,
+                        incomingToken: incomingToken,
+                        incomingMessages: incomingMessages,
+                        onSend: onSend,
+                        onMarkRead: onMarkRead,
+                        onEndRead: onEndRead,
+                        onBack: { opened = nil },
+                        onOpenPeer: { opened = nil }
+                    )
                 }
+            } else {
+                SpiritChatUnavailableView(onBack: onBack)
             }
-        } else {
-            V3SpiritRequiredView(
-                module: .messages,
-                onRoom: onRoom,
-                onCraft: onCraft,
-                onAsk: onAsk,
-                onMessages: {}
-            )
         }
     }
 }
 
 struct SpiritChatListView: View {
-    let onRoom: () -> Void
-    let onCraft: () -> Void
-    let onAsk: () -> Void
+    let onBack: () -> Void
     var gapFillGeneration = 0
     var listToken = 0
     var listItems: [SpiritChatListItem] = []
@@ -383,14 +397,10 @@ struct SpiritChatListView: View {
         incomingToken: Int = 0,
         incomingMessages: [SpiritChatIncomingMessage] = [],
         onClear: @escaping (UUID) -> Void = { _ in },
-        onRoom: @escaping () -> Void,
-        onCraft: @escaping () -> Void,
-        onAsk: @escaping () -> Void,
+        onBack: @escaping () -> Void,
         onOpen: @escaping (SpiritChatThread) -> Void = { _ in }
     ) {
-        self.onRoom = onRoom
-        self.onCraft = onCraft
-        self.onAsk = onAsk
+        self.onBack = onBack
         self.gapFillGeneration = gapFillGeneration
         self.listToken = listToken
         self.listItems = listItems
@@ -409,35 +419,23 @@ struct SpiritChatListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             if model.isLoading && model.threads.isEmpty {
                 Spacer(minLength: 0)
                 ProgressView()
                 Spacer(minLength: 0)
             } else if model.threads.isEmpty {
                 Spacer(minLength: 0)
-                emptyMark
-                Text(model.failed ? String(localized: "这次没有读到") : String(localized: "暂无消息"))
-                    .font(.system(size: 15))
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .tracking(0.6)
-                    .padding(.top, KelinSpacing.section)
+                KelinEmptyState(
+                    title: model.failed
+                        ? String(localized: "这次没有读到")
+                        : String(localized: "暂无消息"),
+                    illustration: { emptyMark }
+                )
                 Spacer(minLength: 0)
             } else {
-                title
                 threadList
             }
-            RoomDockView(
-                primaryAction: .chat,
-                selection: .messages,
-                chrome: .tabBar,
-                onPrimary: onRoom,
-                onCraft: onCraft,
-                onAsk: onAsk,
-                onMessages: {},
-                unreadCount: model.unreadTotal
-            )
-            .padding(.horizontal, KelinSpacing.pageHorizontal)
-            .padding(.bottom, KelinSpacing.standard)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(KelinColor.backgroundBase)
@@ -534,13 +532,12 @@ struct SpiritChatListView: View {
         appliedIncomingCount = incomingMessages.count
     }
 
-    private var title: some View {
-        Text(String(localized: "消息"))
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(KelinColor.textPrimary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 64)
-            .accessibilityAddTraits(.isHeader)
+    private var header: some View {
+        KelinPageHeader(
+            title: String(localized: "消息"),
+            backTitle: String(localized: "房间"),
+            onBack: onBack
+        )
     }
 
     private var threadList: some View {
@@ -618,12 +615,12 @@ struct SpiritChatListView: View {
                 HStack(alignment: .firstTextBaseline) {
                     HStack(spacing: KelinSpacing.small) {
                         Text(thread.name)
-                            .font(.system(size: 17, weight: .medium))
+                            .kelinFont(KelinTypography.cardTitle)
                             .foregroundStyle(thread.available ? KelinColor.textPrimary : KelinColor.textSecondary)
                             .lineLimit(1)
                         if !thread.available {
                             Text(String(localized: "离散"))
-                                .font(.system(size: 11, weight: .medium))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -633,12 +630,13 @@ struct SpiritChatListView: View {
                     }
                     Spacer(minLength: KelinSpacing.small)
                     Text(thread.time)
-                        .font(.system(size: 13, weight: thread.unread > 0 ? .medium : .regular))
+                        .kelinFont(KelinTypography.secondary)
+                        .fontWeight(thread.unread > 0 ? .medium : .regular)
                         .foregroundStyle(thread.unread > 0 ? KelinColor.accent : KelinColor.textSecondary.opacity(0.6))
                 }
                 if thread.available {
                     Text(thread.preview)
-                        .font(.system(size: 14))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary)
                         .lineLimit(1)
                 } else {
@@ -646,14 +644,14 @@ struct SpiritChatListView: View {
                         Image(systemName: "heart.slash")
                             .font(.system(size: 12))
                         Text(String(localized: "这只精灵已经不在"))
-                            .font(.system(size: 13))
+                            .kelinFont(KelinTypography.secondary)
                     }
                     .foregroundStyle(KelinColor.danger.opacity(0.9))
                 }
             }
             if thread.unread > 0 {
                 Text(thread.unread > 99 ? "99+" : "\(thread.unread)")
-                    .font(.system(size: 12, weight: .semibold))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
                     .padding(.horizontal, 6)
                     .frame(minWidth: 20, minHeight: 20)
@@ -695,7 +693,7 @@ struct SpiritChatListView: View {
                 .fill(KelinColor.accent.opacity(0.4))
                 .frame(width: 4, height: 4)
             Text(String(localized: "只字片语 · 刻印在此"))
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.4))
                 .tracking(4)
         }

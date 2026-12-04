@@ -118,37 +118,24 @@ struct SocialView: View {
     }
 
     private var header: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(KelinColor.accent)
-                    .frame(width: 8, height: 8)
-                    .opacity(reduceMotion || !pulse ? 1 : 0.35)
-                    .accessibilityHidden(true)
-                Text(SocialPresentationRules.screenTitle())
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(KelinColor.textPrimary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 18, weight: .medium))
-                        Text(String(localized: "房间"))
-                            .kelinTypography(KelinTypography.secondary)
-                    }
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
+        KelinPageHeader(
+            backTitle: String(localized: "房间"),
+            onBack: onBack,
+            title: {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(KelinColor.accent)
+                        .frame(width: 8, height: 8)
+                        .opacity(reduceMotion || !pulse ? 1 : 0.35)
+                        .accessibilityHidden(true)
+                    Text(SocialPresentationRules.screenTitle())
+                        .font(KelinTypography.pageTitle.font)
+                        .foregroundStyle(KelinColor.textPrimary)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回房间"))
-
-                Spacer(minLength: 0)
-
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+            },
+            trailing: {
                 Button {
                     showsManage = true
                 } label: {
@@ -162,9 +149,7 @@ struct SocialView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "往来设置"))
             }
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        )
     }
 
     private var segment: some View {
@@ -204,7 +189,7 @@ struct SocialView: View {
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(selected ? KelinColor.textPrimary : KelinColor.textSecondary)
             .frame(maxWidth: .infinity)
@@ -228,7 +213,7 @@ struct SocialView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(SocialPresentationRules.outgoingCardTitle())
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
                     .lineLimit(1)
                 Text(SocialPresentationRules.outgoingCardSubtitle())
@@ -284,33 +269,16 @@ struct SocialView: View {
     }
 
     private var emptyVisitsCard: some View {
-        VStack(spacing: KelinSpacing.compact) {
-            Image(systemName: lane == .inbound ? "figure.walk" : "location")
-                .font(.system(size: 24, weight: .medium))
-                .foregroundStyle(KelinColor.accent.opacity(0.85))
-                .frame(width: 48, height: 48)
-                .background(KelinColor.accentSurface.opacity(0.8))
-                .clipShape(Circle())
-                .accessibilityHidden(true)
-
-            Text(
-                lane == .inbound
-                    ? SocialPresentationRules.emptyFootprintsTitle()
-                    : String(localized: "它还没有出门")
-            )
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(KelinColor.textPrimary)
-            .multilineTextAlignment(.center)
-
-            Text(
-                lane == .inbound
-                    ? SocialPresentationRules.emptyFootprintsBody()
-                    : String(localized: "下次出游回来，会把寄出的卡片和回声留在这里。")
-            )
-            .kelinTypography(KelinTypography.secondary, color: KelinColor.textSecondary)
-            .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
+        KelinEmptyState(
+            systemImage: lane == .inbound ? "figure.walk" : "location",
+            iconStyle: .soft,
+            title: lane == .inbound
+                ? SocialPresentationRules.emptyFootprintsTitle()
+                : String(localized: "它还没有出门"),
+            message: lane == .inbound
+                ? SocialPresentationRules.emptyFootprintsBody()
+                : String(localized: "下次出游回来，会把寄出的卡片和回声留在这里。")
+        )
         .padding(.horizontal, KelinSpacing.standard)
         .padding(.vertical, 36)
         .background(KelinColor.surfacePrimary)
@@ -352,13 +320,13 @@ struct SocialView: View {
             .safeAreaInset(edge: .top) {
                 HStack {
                     Text(SocialPresentationRules.screenTitle())
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     Spacer()
                     Button(String(localized: "完成")) {
                         showsManage = false
                     }
-                    .font(.system(size: 16, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.accent)
                 }
                 .padding(.horizontal, KelinSpacing.pageHorizontal)
@@ -397,7 +365,7 @@ struct SocialView: View {
                         viewModel.copiedInviteCode ? String(localized: "已复制") : String(localized: "复制"),
                         systemImage: "doc.on.doc"
                     )
-                    .font(.system(size: 13, weight: .semibold))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: KelinSize.secondaryButtonHeight)
@@ -409,7 +377,7 @@ struct SocialView: View {
 
                 ShareLink(item: viewModel.inviteCode) {
                     Label(String(localized: "分享"), systemImage: "square.and.arrow.up")
-                        .font(.system(size: 13, weight: .semibold))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: KelinSize.secondaryButtonHeight)
@@ -471,7 +439,7 @@ struct SocialView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(peer.title)
-                        .font(.system(size: 15, weight: .medium))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textPrimary)
                     if !peer.subtitle.isEmpty {
                         Text(peer.subtitle)
@@ -501,7 +469,7 @@ struct SocialView: View {
         HStack(alignment: .center, spacing: KelinSpacing.compact) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(SocialDraftFixtures.allowVisitsTitle)
-                    .font(.system(size: 15, weight: .semibold))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                 Text(viewModel.visitHint)
                     .kelinTypography(KelinTypography.secondary, color: KelinColor.textSecondary)
@@ -633,6 +601,7 @@ struct SocialView: View {
             }
             .padding(KelinSpacing.pageHorizontal)
             .kelinScreenBackground()
+            .kelinDismissKeyboardOnTap()
             .toolbar(.hidden, for: .navigationBar)
         }
         .presentationDetents([.medium])
@@ -786,7 +755,7 @@ private struct FootprintVisitCardView: View {
                     Image(systemName: "arrowshape.turn.up.left")
                         .font(.system(size: 12, weight: .medium))
                     Text(echoCaption)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.accent)
             }
@@ -814,13 +783,13 @@ private struct FootprintVisitCardView: View {
                 .accessibilityHidden(true)
 
             Text(card.title)
-                .font(.system(size: 15, weight: .medium))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .lineLimit(1)
 
             if let stage = card.stage {
                 Text(stage)
-                    .font(.system(size: 10, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -832,7 +801,7 @@ private struct FootprintVisitCardView: View {
 
             if let badge = card.encounterBadge {
                 Text(badge)
-                    .font(.system(size: 11, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -847,7 +816,7 @@ private struct FootprintVisitCardView: View {
                             .opacity(reduceMotion || !pulse ? 1 : 0.4)
                     }
                     Text(timeLabel)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary.opacity(card.showsUnread ? 0.7 : 0.6))
                 }
             }
@@ -858,7 +827,7 @@ private struct FootprintVisitCardView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let sentCaption = card.sentCaption {
                 Text(sentCaption)
-                    .font(.system(size: 11, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
             }
             Text(card.quote)
@@ -903,7 +872,7 @@ private struct FootprintVisitCardView: View {
             .accessibilityHidden(true)
 
             Text("\(voice.duration) \(voice.title)")
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
 
             Spacer(minLength: 8)
@@ -912,7 +881,7 @@ private struct FootprintVisitCardView: View {
                 Image(systemName: "waveform")
                     .font(.system(size: 11, weight: .medium))
                 Text(voice.caption)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.accentCold.opacity(0.9))
         }
@@ -959,7 +928,7 @@ private struct FootprintVisitCardView: View {
                     Image(systemName: "diamond")
                         .font(.system(size: 11, weight: .medium))
                     Text(token.title)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.accentWarm)
                 Text(token.subtitle)
@@ -980,7 +949,7 @@ private struct FootprintVisitCardView: View {
                 Image(systemName: "arrowshape.turn.up.left")
                     .font(.system(size: 12, weight: .medium))
                 Text(caption)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.accent)
             Text(body)
@@ -1057,7 +1026,7 @@ private struct FootprintVisitCardView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .medium))
                 Text(quietLine)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textSecondary.opacity(0.5))
         } else if let waitingLine = card.waitingLine {
@@ -1065,7 +1034,7 @@ private struct FootprintVisitCardView: View {
                 Image(systemName: "hourglass")
                     .font(.system(size: 12, weight: .medium))
                 Text(waitingLine)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
         }

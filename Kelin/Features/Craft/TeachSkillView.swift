@@ -37,6 +37,7 @@ struct TeachSkillView: View {
                 bottomActionBar
             }
         }
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .onChange(of: viewModel.highlightedField) { _, field in
@@ -47,27 +48,10 @@ struct TeachSkillView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "传艺"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "传艺"),
+            onBack: onBack
+        )
     }
 
     private var titleCard: some View {
@@ -79,11 +63,11 @@ struct TeachSkillView: View {
                 fieldLabel(String(localized: "标题"), required: true)
                 Spacer(minLength: 8)
                 Text("\(viewModel.draft.title.count)/\(TeachSkillDraft.titleLimit)")
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             TextField(String(localized: "这门本事叫什么"), text: $viewModel.draft.title)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .textSelection(.enabled)
                 .focused($focusedField, equals: .title)
@@ -92,6 +76,7 @@ struct TeachSkillView: View {
                         viewModel.draft.title = String(newValue.prefix(TeachSkillDraft.titleLimit))
                     }
                 }
+                .frame(minHeight: KelinSize.inputMinimumHeight, alignment: .leading)
             hintRow(symbol: "info.circle", text: String(localized: "这门本事叫什么"))
         }
     }
@@ -105,7 +90,7 @@ struct TeachSkillView: View {
                 fieldLabel(String(localized: "关键词"), required: true)
                 Spacer(minLength: 8)
                 Text(String(localized: "公开灌注 · 第七艺"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             CraftMultilineTextField(
@@ -131,7 +116,7 @@ struct TeachSkillView: View {
                 fieldLabel(String(localized: "详细描述"), required: true)
                 Spacer(minLength: 8)
                 Text(String(localized: "公开灌注 · 第七艺"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             CraftMultilineTextField(
@@ -176,7 +161,7 @@ struct TeachSkillView: View {
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 .padding(.top, 2)
             Text(String(localized: "未提交的修改留在本页，直到离开本页才丢弃。技能默认公开，问艺时可被提问寻得。"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -186,7 +171,7 @@ struct TeachSkillView: View {
 
     private func submitErrorBanner(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(KelinSpacing.compact)
@@ -210,7 +195,7 @@ struct TeachSkillView: View {
                         Image(systemName: "flask")
                             .font(.system(size: 16, weight: .medium))
                         Text(String(localized: "自测效果"))
-                            .font(.system(size: 15, weight: .semibold))
+                            .kelinFont(KelinTypography.body)
                     }
                     .foregroundStyle(KelinColor.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -229,7 +214,7 @@ struct TeachSkillView: View {
                                 .tint(KelinColor.textPrimary)
                         }
                         Text(impartButtonTitle)
-                            .font(.system(size: 15, weight: .semibold))
+                            .kelinFont(KelinTypography.body)
                     }
                     .foregroundStyle(KelinColor.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -244,7 +229,7 @@ struct TeachSkillView: View {
             }
 
             Text(String(localized: "可先发起模拟问答自测匹配与作答效果，以便微调词句"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -284,11 +269,11 @@ struct TeachSkillView: View {
     private func fieldLabel(_ title: String, required: Bool) -> some View {
         HStack(spacing: 2) {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
                 .foregroundStyle(KelinColor.textPrimary)
             if required {
                 Text("*")
-                    .font(.system(size: 12, weight: .semibold))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accent)
             }
         }
@@ -300,7 +285,7 @@ struct TeachSkillView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.8))
             Text(text)
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
         }
         .padding(.top, 8)
@@ -330,6 +315,7 @@ struct TeachSkillView: View {
 
     private func dismissKeyboard() {
         focusedField = nil
+        KelinKeyboard.dismiss()
     }
 
     private func runImpartFlow() {

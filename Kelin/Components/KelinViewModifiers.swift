@@ -1,15 +1,41 @@
 import SwiftUI
+import UIKit
+
+enum KelinKeyboard {
+    static func dismiss() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil,
+            from: nil,
+            for: nil
+        )
+    }
+}
 
 extension View {
+    /// 点击空白收起键盘；用 simultaneousGesture，不抢按钮点击。
+    func kelinDismissKeyboardOnTap() -> some View {
+        simultaneousGesture(
+            TapGesture().onEnded { _ in
+                KelinKeyboard.dismiss()
+            }
+        )
+    }
+
     /// 页面径向渐变背景：中心 `#171B28` → 边缘 `#0E1118`，底色 `#10131B`。
     func kelinScreenBackground() -> some View {
         modifier(KelinScreenBackgroundModifier())
     }
 
-    func kelinTypography(_ style: KelinTypography.Style, color: Color = KelinColor.textPrimary) -> some View {
+    /// 仅应用字号/行高，颜色仍由后续 `foregroundStyle` 或环境继承。
+    func kelinFont(_ style: KelinTypography.Style) -> some View {
         font(style.font)
-            .foregroundStyle(color)
             .lineSpacing(style.lineSpacing)
+    }
+
+    func kelinTypography(_ style: KelinTypography.Style, color: Color = KelinColor.textPrimary) -> some View {
+        kelinFont(style)
+            .foregroundStyle(color)
     }
 
     func kelinStandardCard() -> some View {

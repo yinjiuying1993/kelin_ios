@@ -54,13 +54,13 @@ struct AskMatchingView: View {
     private func errorBanner(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(message)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.accentWarm)
             if let onRetry {
                 Button(String(localized: "重试")) {
                     onRetry()
                 }
-                .font(.system(size: 13, weight: .medium))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.accent)
             }
         }
@@ -71,27 +71,10 @@ struct AskMatchingView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "寻访中"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "寻访中"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -101,7 +84,7 @@ struct AskMatchingView: View {
                 HStack(spacing: 6) {
                     PulsingDot()
                     Text(String(localized: "问艺寻访"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.primaryTint)
                 }
                 .padding(.horizontal, 10)
@@ -111,12 +94,12 @@ struct AskMatchingView: View {
 
                 Spacer(minLength: 8)
                 Text(String(localized: "方才提问"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
             Text(context.question)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -168,7 +151,7 @@ struct AskMatchingView: View {
                             }
                             .shadow(color: KelinColor.accent.opacity(0.45), radius: 12)
                         Text(String(localized: "感应中"))
-                            .font(.system(size: 10, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                             .tracking(2)
                     }
@@ -178,17 +161,17 @@ struct AskMatchingView: View {
 
             VStack(spacing: 10) {
                 Text(String(localized: "匹配中 · 正在找有这门本事的精灵"))
-                    .font(.system(size: 20, weight: .semibold))
+                    .kelinFont(KelinTypography.pageTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                     .multilineTextAlignment(.center)
 
                 VStack(spacing: 4) {
                     Text(String(localized: "一次只寻访一只 · 绝不嘈杂打扰"))
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary)
                         .multilineTextAlignment(.center)
                     Text(context.fluxLines[fluxIndex])
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.primaryTint.opacity(fluxVisible ? 0.9 : 0))
                         .multilineTextAlignment(.center)
                         .animation(.easeInOut(duration: 0.35), value: fluxVisible)
@@ -246,7 +229,7 @@ struct AskMatchingView: View {
                     .font(.system(size: 16))
                     .foregroundStyle(KelinColor.textSecondary)
                 Text(String(localized: "寻访心契"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
             }
             bullet(String(localized: "若无匹配技能的精灵，系统将如实告知接不住，不作敷衍勉强。"))
@@ -279,14 +262,14 @@ struct AskMatchingView: View {
                     }
                 }
                 Text(isRunning ? String(localized: "寻访中…") : String(localized: "处理中…"))
-                    .font(.system(size: 17, weight: .medium))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary.opacity(0.7))
             }
             .frame(height: KelinSize.primaryButtonHeight)
             .accessibilityLabel(String(localized: "寻访中"))
 
             Text(String(localized: "匹配和作答完成前，问题不可修改"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
                 .multilineTextAlignment(.center)
         }
@@ -299,7 +282,7 @@ struct AskMatchingView: View {
                 .frame(width: 4, height: 4)
                 .padding(.top, 6)
             Text(text)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

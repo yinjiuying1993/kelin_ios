@@ -9,7 +9,7 @@ struct CraftView: View {
     var spiritStageImageName: String = "whelp_image"
     let onRoom: () -> Void
     let onAsk: () -> Void
-    var onMessages: () -> Void = {}
+    var onWizard: () -> Void = {}
     let onRedeem: () -> Void
     let onTeach: () -> Void
     let onSkill: (CraftSkill) -> Void
@@ -69,7 +69,7 @@ struct CraftView: View {
 
     private var title: some View {
         Text(String(localized: "传艺"))
-            .font(.system(size: 23, weight: .semibold))
+            .kelinFont(KelinTypography.pageTitle)
             .foregroundStyle(KelinColor.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
@@ -85,13 +85,13 @@ struct CraftView: View {
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(KelinColor.accent)
                         Text(String(localized: "传艺总蕴"))
-                            .font(.system(size: 15, weight: .medium))
+                            .kelinFont(KelinTypography.body)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                     Spacer(minLength: 8)
                     HStack(spacing: 2) {
                         Text(String(localized: "积分与兑换"))
-                            .font(.system(size: 14))
+                            .kelinFont(KelinTypography.secondary)
                             .foregroundStyle(KelinColor.textSecondary)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 14, weight: .medium))
@@ -103,15 +103,15 @@ struct CraftView: View {
                 HStack(alignment: .firstTextBaseline) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(board.treasury.points)")
-                            .font(.system(size: 34, weight: .semibold))
+                            .kelinFont(KelinTypography.largeTitle)
                             .foregroundStyle(KelinColor.textPrimary)
                         Text(String(localized: "分"))
-                            .font(.system(size: 15))
+                            .kelinFont(KelinTypography.body)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                     Spacer(minLength: 8)
                     Text(String(localized: "距玩偶兑换还差 \(board.treasury.redeemGap) 分"))
-                        .font(.system(size: 14, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.accentCold)
                         .multilineTextAlignment(.trailing)
                 }
@@ -156,10 +156,10 @@ struct CraftView: View {
         HStack {
             HStack(spacing: 8) {
                 Text(String(localized: "已授本事"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Text(String(localized: "\(board.skills.count)项"))
-                    .font(.system(size: 11, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -168,7 +168,7 @@ struct CraftView: View {
             }
             Spacer(minLength: 8)
             Text(String(localized: "未受艺"))
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.85))
                 .tracking(1)
         }
@@ -182,15 +182,15 @@ struct CraftView: View {
         return HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(copy.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .kelinFont(KelinTypography.secondary)
                 Text(copy.message)
-                    .font(.system(size: 12))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textPrimary)
             Spacer(minLength: 8)
             if onRetry != nil {
                 Button(String(localized: "重试")) { onRetry?() }
-                    .font(.system(size: 12, weight: .semibold))
+                    .kelinFont(KelinTypography.label)
             }
         }
         .padding(KelinSpacing.compact)
@@ -204,10 +204,10 @@ struct CraftView: View {
         HStack {
             HStack(spacing: 8) {
                 Text(String(localized: "已授本事"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Text(String(localized: "\(board.skills.count)项"))
-                    .font(.system(size: 11, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -216,7 +216,7 @@ struct CraftView: View {
             }
             Spacer(minLength: 8)
             Text(String(localized: "按最近传艺从新到旧"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.8))
         }
         .padding(.top, 6)
@@ -232,14 +232,14 @@ struct CraftView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
                             Text(skill.title)
-                                .font(.system(size: 16, weight: .semibold))
+                                .kelinFont(KelinTypography.cardTitle)
                                 .foregroundStyle(KelinColor.textPrimary)
                                 .lineLimit(1)
                             visibilityChip(isPublic: skill.isPublic)
                         }
                         HStack(spacing: 8) {
                             Text(skill.rankTitle)
-                                .font(.system(size: 12, weight: .medium))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(skill.isPublic ? KelinColor.accentWarm : KelinColor.textSecondary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -250,10 +250,10 @@ struct CraftView: View {
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                             Text("•")
-                                .font(.system(size: 11))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
                             Text(String(localized: "\(skill.points) 分"))
-                                .font(.system(size: 13))
+                                .kelinFont(KelinTypography.secondary)
                                 .foregroundStyle(KelinColor.textSecondary)
                         }
                     }
@@ -275,12 +275,12 @@ struct CraftView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                         Text(String(localized: "最近传授 \(skill.lastTaught)"))
-                            .font(.system(size: 12))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                     Spacer(minLength: 8)
                     Text(String(localized: "距下一级还差 \(skill.pointsToNextRank) 分"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accentCold)
                 }
             }
@@ -298,7 +298,7 @@ struct CraftView: View {
 
     private func visibilityChip(isPublic: Bool) -> some View {
         Text(isPublic ? String(localized: "已公开") : String(localized: "未公开"))
-            .font(.system(size: 11, weight: .medium))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(isPublic ? KelinColor.accent : KelinColor.textSecondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -313,7 +313,7 @@ struct CraftView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(KelinColor.accent.opacity(0.6))
             Text(String(localized: "心有所得，皆可交付与它相记。"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
         }
         .frame(maxWidth: .infinity)
@@ -335,7 +335,7 @@ struct CraftView: View {
                 onPrimary: onRoom,
                 onCraft: {},
                 onAsk: onAsk,
-                onMessages: onMessages
+                onWizard: onWizard
             )
             .padding(.horizontal, KelinSpacing.pageHorizontal)
         }

@@ -47,27 +47,10 @@ struct AskReviewView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "评价"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "评价"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -78,7 +61,7 @@ struct AskReviewView: View {
                     Image(systemName: "books.vertical")
                         .font(.system(size: 14))
                     Text(String(localized: "提问摘要"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.accentWarm)
 
@@ -89,7 +72,7 @@ struct AskReviewView: View {
                         ? String(localized: "已归档")
                         : String(localized: "解答完毕 · 待心契归档")
                 )
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
@@ -98,7 +81,7 @@ struct AskReviewView: View {
             }
 
             Text("「\(snapshot.question)」")
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -119,7 +102,7 @@ struct AskReviewView: View {
                         Text("\(snapshot.answerer) · 《\(snapshot.skillTitle)》· \(snapshot.rankTitle)")
                     }
                 }
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .lineLimit(1)
             }
@@ -141,7 +124,7 @@ struct AskReviewView: View {
 
     private func submitErrorBanner(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.accentWarm)
             .padding(KelinSpacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,7 +134,7 @@ struct AskReviewView: View {
 
     private func lockedRatingBanner(_ rating: String) -> some View {
         Text(String(localized: "本次评价已归档为「\(rating)」"))
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.textSecondary)
             .padding(KelinSpacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,16 +147,16 @@ struct AskReviewView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
                     Text(String(localized: "对\(answererName)的解答满意吗？"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                     if !viewModel.isRatingLocked {
                         Text("*")
-                            .font(.system(size: 12, weight: .semibold))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.danger)
                     }
                 }
                 Text(String(localized: "评价将记入精灵历练，一次提问仅可评价一次"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
             }
 
@@ -190,7 +173,7 @@ struct AskReviewView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(KelinColor.accent)
                     Text(viewModel.selection.hint(for: answererName))
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.accent)
                 }
                 .padding(.horizontal, 4)
@@ -205,7 +188,7 @@ struct AskReviewView: View {
         } label: {
             VStack(spacing: 6) {
                 ratingIcon(choice, selected: isSelected)
-                    .font(.system(size: 24))
+                    .kelinFont(KelinTypography.largeTitle)
                 Text(choice.title)
                     .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
             }
@@ -242,7 +225,7 @@ struct AskReviewView: View {
             if viewModel.isRatingLocked {
                 Button(action: onSubmitSuccess) {
                     Text(String(localized: "返回问艺"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: KelinSize.primaryButtonHeight)
@@ -265,7 +248,7 @@ struct AskReviewView: View {
                                 ? String(localized: "正在归档契约…")
                                 : String(localized: "提交并结束本次答疑")
                         )
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                     }
                     .foregroundStyle(KelinColor.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -279,7 +262,7 @@ struct AskReviewView: View {
             }
 
             Text(String(localized: "提交后本次对话将收录至全部问答历史，不再支持继续追问"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)

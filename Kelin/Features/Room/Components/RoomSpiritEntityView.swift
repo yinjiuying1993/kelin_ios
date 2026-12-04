@@ -10,14 +10,33 @@ struct RoomSpiritEntityView: View {
     var dialogueLine: String?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var hovering = false
+    @State private var modelReady = false
+    @State private var modelFailed = false
+
+    private var animatesHover: Bool {
+        scenePhase == .active && !reduceMotion
+    }
+
+    private var showsModel: Bool {
+        SpiritModelResource.bundleURL != nil && !modelFailed
+    }
+
+    /// 3D 相对原先阶段图外框再放大一截，避免模型在房间里显得偏小。
+    private var modelDisplayScale: CGFloat { 1.45 }
 
     var body: some View {
         let metrics = SpiritEntityMetrics.scaled(to: canvasSize)
+        let displayWidth = showsModel ? metrics.width * modelDisplayScale : metrics.width
+        let displayHeight = showsModel ? metrics.height * modelDisplayScale : metrics.height
         spiritEntity(metrics: metrics)
-            .frame(width: metrics.width, height: metrics.height)
+            .frame(width: displayWidth, height: displayHeight)
             .position(x: canvasSize.width * 0.5, y: canvasSize.height * 0.46)
-            .onAppear(perform: startHover)
+            .onAppear(perform: syncHover)
+            .onChange(of: scenePhase) { _, _ in syncHover() }
+            .onChange(of: reduceMotion) { _, _ in syncHover() }
+            .onChange(of: showsModel) { _, _ in syncHover() }
     }
 
     private func spiritEntity(metrics: SpiritEntityMetrics) -> some View {
@@ -31,15 +50,38 @@ struct RoomSpiritEntityView: View {
             Ellipse()
                 .fill(Color.black.opacity(0.6))
                 .blur(radius: 10)
-                .frame(width: metrics.shadowWidth, height: metrics.shadowHeight)
+                .frame(
+                    width: metrics.shadowWidth * (showsModel ? modelDisplayScale : 1),
+                    height: metrics.shadowHeight * (showsModel ? modelDisplayScale : 1)
+                )
                 .scaleEffect(x: hovering ? 0.82 : 1, y: 1)
                 .opacity(hovering ? 0.22 : 0.4)
-                .offset(y: metrics.height * 0.42)
+                .offset(y: metrics.height * 0.42 * (showsModel ? modelDisplayScale : 1))
 
             Button(action: onTap) {
-                spiritBody(metrics: metrics)
-                    .offset(y: hovering ? -8 : 0)
-                    .scaleEffect(hovering ? 1.02 : 1)
+                ZStack {
+                    if showsModel {
+                        RoomSpiritModelView(
+                            onLoaded: { modelReady = true },
+                            onFailed: {
+                                modelReady = false
+                                modelFailed = true
+                            }
+                        )
+                        .opacity(modelReady ? 1 : 0)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    } else {
+                        spiritBody(metrics: metrics)
+                            .offset(y: hovering ? -8 : 0)
+                            .scaleEffect(hovering ? 1.02 : 1)
+                    }
+                }
+                .frame(
+                    width: showsModel ? metrics.width * modelDisplayScale : metrics.width,
+                    height: showsModel ? metrics.height * modelDisplayScale : metrics.height
+                )
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(RoomHotspotRules.accessibilityLabel(for: .spirit)) \(spiritName)")
@@ -81,8 +123,14 @@ struct RoomSpiritEntityView: View {
         .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
     }
 
-    private func startHover() {
-        guard !reduceMotion else { return }
+    private func syncHover() {
+        guard animatesHover, !showsModel else {
+            withAnimation(.easeOut(duration: 0.2)) {
+                hovering = false
+            }
+            return
+        }
+        guard !hovering else { return }
         withAnimation(.easeInOut(duration: 2.25).repeatForever(autoreverses: true)) {
             hovering = true
         }

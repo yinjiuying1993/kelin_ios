@@ -6,7 +6,7 @@ enum RoomTab: Hashable, Sendable {
     case speak
     case craft
     case ask
-    case messages
+    case wizard
 }
 
 enum CraftRoute: Hashable, Sendable {
@@ -28,9 +28,25 @@ enum AskRoute: Hashable, Sendable {
     case spiritChat(String, String)
 }
 
+enum WizardRoute: Hashable, Sendable {
+    case peach
+    case peachWaiting(WizardBirthChartRequest)
+    case peachResult(UUID)
+    case ziwei
+    case ziweiWaiting(WizardBirthChartRequest)
+    case ziweiResult(UUID)
+    case divination
+    case divinationWaiting(WizardDivinationRequest)
+    case divinationResult(UUID)
+    case tarot
+    case tarotWaiting(WizardTarotRequest)
+    case tarotResult(UUID)
+}
+
 enum Route: Hashable, Sendable {
     case chat
     case memory
+    case messages
     case social
     case settings
     case feedback
@@ -84,6 +100,7 @@ final class AppRouter {
     var path: [Route] = []
     var craftPath: [CraftRoute] = []
     var askPath: [AskRoute] = []
+    var wizardPath: [WizardRoute] = []
     var sheet: SheetRoute?
 
     func select(_ tab: RoomTab) {
@@ -121,6 +138,29 @@ final class AppRouter {
             return
         }
         askPath.removeLast()
+    }
+
+    func pushWizard(_ route: WizardRoute) {
+        wizardPath.append(route)
+    }
+
+    func popWizard() {
+        guard !wizardPath.isEmpty else {
+            return
+        }
+        wizardPath.removeLast()
+    }
+
+    func replaceWizardTop(with route: WizardRoute) {
+        guard !wizardPath.isEmpty else {
+            wizardPath.append(route)
+            return
+        }
+        wizardPath[wizardPath.count - 1] = route
+    }
+
+    func popWizardToRoot() {
+        wizardPath.removeAll()
     }
 
     func present(_ sheet: SheetRoute) {

@@ -84,6 +84,7 @@ struct MemoryDetailSheet: View {
         }
         .padding(KelinSpacing.pageHorizontal)
         .kelinScreenBackground()
+        .kelinDismissKeyboardOnTap()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .disabled(viewModel.isMutating)

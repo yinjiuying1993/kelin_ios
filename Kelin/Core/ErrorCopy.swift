@@ -93,6 +93,18 @@ struct ErrorCopy: Equatable, Sendable {
                 message: sightRejected,
                 recoveryActionTitle: nil
             )
+        case .chartFailed, .castFailed:
+            ErrorCopy(
+                title: String(localized: "这次没排出来"),
+                message: String(localized: "这次没排出来"),
+                recoveryActionTitle: String(localized: "再试一次")
+            )
+        case .drawFailed:
+            ErrorCopy(
+                title: String(localized: "这次没抽出来"),
+                message: String(localized: "这次没抽出来"),
+                recoveryActionTitle: String(localized: "再试一次")
+            )
         case .notFound:
             ErrorCopy(
                 title: String(localized: "没有找到"),

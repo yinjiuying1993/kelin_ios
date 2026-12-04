@@ -30,7 +30,7 @@ struct CraftHostView: View {
                         ),
                         onRoom: { router.select(.speak) },
                         onAsk: { router.select(.ask) },
-                        onMessages: { router.select(.messages) },
+                        onWizard: { router.select(.wizard) },
                         onRedeem: { router.pushCraft(.redeem) },
                         onTeach: { router.pushCraft(.teachSkill) },
                         onSkill: { router.pushCraft(.skillDetail($0.id)) },
@@ -43,7 +43,7 @@ struct CraftHostView: View {
                         onRoom: { router.select(.speak) },
                         onCraft: {},
                         onAsk: { router.select(.ask) },
-                        onMessages: { router.select(.messages) }
+                        onWizard: { router.select(.wizard) }
                     )
                 }
             }
@@ -136,7 +136,7 @@ private struct CraftSpiritGateBlockedView: View {
     var body: some View {
         VStack(spacing: KelinSpacing.section) {
             Text(String(localized: "还传不了艺"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
             Button(String(localized: "返回"), action: onBack)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

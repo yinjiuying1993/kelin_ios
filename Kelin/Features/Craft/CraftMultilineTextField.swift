@@ -12,7 +12,7 @@ struct CraftMultilineTextField: View {
         ZStack(alignment: .topLeading) {
             if text.isEmpty {
                 Text(placeholder)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.55))
                     .padding(.horizontal, 5)
                     .padding(.vertical, 8)
@@ -32,7 +32,7 @@ struct CraftMultilineTextField: View {
     @ViewBuilder
     private var focusedEditor: some View {
         let editor = TextEditor(text: $text)
-            .font(.system(size: 15))
+            .kelinFont(KelinTypography.body)
             .foregroundStyle(KelinColor.textPrimary)
             .textSelection(.enabled)
             .scrollContentBackground(.hidden)

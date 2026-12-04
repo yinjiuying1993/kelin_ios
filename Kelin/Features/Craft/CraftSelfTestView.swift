@@ -49,13 +49,14 @@ struct CraftSelfTestView: View {
 
             composerBar
         }
+        .kelinDismissKeyboardOnTap()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
     }
 
     private func statusBanner(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 13))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.accentWarm)
             .padding(KelinSpacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -64,42 +65,22 @@ struct CraftSelfTestView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "技能自测"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack(spacing: 8) {
-                Button(action: onBack) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 16, weight: .semibold))
-                        Text(String(localized: "传授"))
-                            .font(.system(size: 15))
-                    }
-                    .foregroundStyle(KelinColor.textSecondary)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-
-                Spacer(minLength: 0)
-
-                Button(action: onFinish) {
-                    Text(String(localized: "完成自测"))
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(KelinColor.accent)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(KelinColor.accentSurface.opacity(0.7))
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
+        KelinPageHeader(
+            title: String(localized: "技能自测"),
+            backTitle: String(localized: "传授"),
+            onBack: onBack
+        ) {
+            Button(action: onFinish) {
+                Text(String(localized: "完成自测"))
+                    .kelinFont(KelinTypography.secondary)
+                    .foregroundStyle(KelinColor.accent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(KelinColor.accentSurface.opacity(0.7))
+                    .clipShape(Capsule())
             }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
         .background(KelinColor.backgroundBase.opacity(0.8))
         .shadow(color: .black.opacity(0.25), radius: 4, y: 1)
     }
@@ -118,11 +99,11 @@ struct CraftSelfTestView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(String(localized: "模拟推演沙盒"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textPrimary)
                         Spacer(minLength: 8)
                         Text(String(localized: "草稿生效中"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.accentWarm)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
@@ -134,7 +115,7 @@ struct CraftSelfTestView: View {
                             localized: "当前仅依你刚才填写的关键词与详细描述作答，不计入正式问答历史与积分。"
                         )
                     )
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -161,7 +142,7 @@ struct CraftSelfTestView: View {
 
     private func metaChip(_ title: String, foreground: Color) -> some View {
         Text(title)
-            .font(.system(size: 12, weight: .medium))
+            .kelinFont(KelinTypography.label)
             .foregroundStyle(foreground)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -207,10 +188,10 @@ struct CraftSelfTestView: View {
                     .fill(KelinColor.accentCold)
                     .frame(width: 8, height: 8)
                 Text(spiritName)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accentCold)
                 Text(String(localized: "· 技能推演中"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             .padding(.horizontal, 4)
@@ -220,7 +201,7 @@ struct CraftSelfTestView: View {
                     localized: "我已经记下了找我的词。你可以试着问我一句，看看我能不能接住、以及答得准不准。"
                 )
             )
-            .font(.system(size: 15))
+            .kelinFont(KelinTypography.body)
             .foregroundStyle(KelinColor.textPrimary)
             .padding(KelinSpacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,7 +224,7 @@ struct CraftSelfTestView: View {
                         .font(.system(size: 12))
                         .foregroundStyle(KelinColor.accent)
                     Text(String(localized: "快速测试预设提问:"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
                 .padding(.horizontal, 4)
@@ -254,7 +235,7 @@ struct CraftSelfTestView: View {
                             isInputFocused = true
                         } label: {
                             Text(prompt)
-                                .font(.system(size: 13))
+                                .kelinFont(KelinTypography.secondary)
                                 .foregroundStyle(KelinColor.textPrimary)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -272,13 +253,13 @@ struct CraftSelfTestView: View {
     private func userBubble(label: String, text: String, hitSummary: String?, edgeTag: String?) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
             Text(label)
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary)
                 .padding(.trailing, 4)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(text)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -288,7 +269,7 @@ struct CraftSelfTestView: View {
                             .font(.system(size: 12))
                         Text(hitSummary)
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accentCold.opacity(0.9))
                     .padding(.top, 4)
                 }
@@ -298,7 +279,7 @@ struct CraftSelfTestView: View {
                             .font(.system(size: 11))
                         Text(edgeTag)
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accentWarm.opacity(0.9))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }
@@ -334,10 +315,10 @@ struct CraftSelfTestView: View {
                     .fill(KelinColor.accent)
                     .frame(width: 8, height: 8)
                 Text(String(localized: "\(spiritName) 为你解答"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
                 Text("· \(skillTitle)")
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accent)
             }
             .padding(.horizontal, 4)
@@ -347,7 +328,7 @@ struct CraftSelfTestView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 14))
                     Text(matchTitle)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.accentCold)
                 .padding(.horizontal, 10)
@@ -356,7 +337,7 @@ struct CraftSelfTestView: View {
                 .clipShape(Capsule())
 
                 Text(body)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -365,7 +346,7 @@ struct CraftSelfTestView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(KelinColor.accentWarm)
                     Text(footnote)
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -377,7 +358,7 @@ struct CraftSelfTestView: View {
                 if showFeedback {
                     HStack {
                         Text(String(localized: "效果如何？"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                         Spacer(minLength: 8)
                         HStack(spacing: 6) {
@@ -389,7 +370,7 @@ struct CraftSelfTestView: View {
                                     Image(systemName: satisfied ? "checkmark" : "hand.thumbsup")
                                         .font(.system(size: 12))
                                     Text(satisfied ? String(localized: "已记录满意") : String(localized: "词句满意"))
-                                        .font(.system(size: 13))
+                                        .kelinFont(KelinTypography.secondary)
                                 }
                                 .foregroundStyle(KelinColor.textPrimary)
                                 .padding(.horizontal, 10)
@@ -404,7 +385,7 @@ struct CraftSelfTestView: View {
                                     Image(systemName: "slider.horizontal.3")
                                         .font(.system(size: 12))
                                     Text(String(localized: "微调描述"))
-                                        .font(.system(size: 13))
+                                        .kelinFont(KelinTypography.secondary)
                                 }
                                 .foregroundStyle(KelinColor.accent)
                                 .padding(.horizontal, 10)
@@ -439,14 +420,14 @@ struct CraftSelfTestView: View {
                     .fill(KelinColor.accentCold)
                     .frame(width: 8, height: 8)
                 Text(spiritName)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
             }
             .padding(.horizontal, 4)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(body)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -455,7 +436,7 @@ struct CraftSelfTestView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(KelinColor.accentCold)
                     Text(tip)
-                        .font(.system(size: 13))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.accentCold)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -487,13 +468,13 @@ struct CraftSelfTestView: View {
                     .fill(KelinColor.accent)
                     .frame(width: 8, height: 8)
                 Text(String(localized: "\(spiritName) 为你解答"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
             }
             .padding(.horizontal, 4)
 
             Text(body)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(KelinSpacing.standard)
@@ -527,7 +508,7 @@ struct CraftSelfTestView: View {
                                 ? String(localized: "推演中…")
                                 : String(localized: "推演引擎就绪")
                     )
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
                 Spacer(minLength: 0)
@@ -539,7 +520,7 @@ struct CraftSelfTestView: View {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 13))
                         Text(String(localized: "清空重测"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                     }
                     .foregroundStyle(KelinColor.textSecondary)
                 }
@@ -558,7 +539,7 @@ struct CraftSelfTestView: View {
                         text: $inputText,
                         axis: .vertical
                     )
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                     .lineLimit(1...4)
                     .focused($isInputFocused)

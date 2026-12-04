@@ -47,6 +47,7 @@ struct ReplyCardView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .background(KelinColor.backgroundBase.ignoresSafeArea())
+        .kelinDismissKeyboardOnTap()
         .kelinConstrainedContentWidth()
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -65,42 +66,21 @@ struct ReplyCardView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text("Reply Card")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: { dismiss() }) {
-                    HStack(spacing: 2) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 18, weight: .semibold))
-                        Text(String(localized: "留言"))
-                            .font(.system(size: 15))
-                    }
+        KelinPageHeader(
+            title: "Reply Card",
+            backTitle: String(localized: "留言"),
+            backAccessibilityLabel: String(localized: "返回来访留言"),
+            onBack: { dismiss() }
+        ) {
+            Button(action: viewModel.clearReplyNote) {
+                Text(String(localized: "清空"))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textSecondary)
-                    .frame(minHeight: KelinSize.minimumTouchTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回来访留言"))
-
-                Spacer(minLength: 0)
-
-                Button(action: viewModel.clearReplyNote) {
-                    Text(String(localized: "清空"))
-                        .font(.system(size: 15))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(minWidth: KelinSize.minimumTouchTarget, minHeight: KelinSize.minimumTouchTarget)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "清空回赠"))
+                    .frame(minWidth: KelinSize.minimumTouchTarget, minHeight: KelinSize.minimumTouchTarget)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "清空回赠"))
         }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
     }
 
     private var recipientCard: some View {
@@ -141,14 +121,14 @@ struct ReplyCardView: View {
                         Text(String(localized: "回赠给"))
                             .kelinTypography(KelinTypography.secondary, color: KelinColor.textSecondary)
                         Text("「\(recipientName)」")
-                            .font(.system(size: 17, weight: .semibold))
+                            .kelinFont(KelinTypography.cardTitle)
                             .foregroundStyle(KelinColor.textPrimary)
                             .lineLimit(1)
                     }
                     HStack(spacing: 6) {
                         if let recipientStage, !recipientStage.isEmpty {
                             Text(recipientStage)
-                                .font(.system(size: 12, weight: .medium))
+                                .kelinFont(KelinTypography.label)
                                 .foregroundStyle(KelinColor.accentCold)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 2)
@@ -156,7 +136,7 @@ struct ReplyCardView: View {
                                 .clipShape(Capsule())
                         }
                         Text(String(localized: "· 静默来访中"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                 }
@@ -189,13 +169,15 @@ struct ReplyCardView: View {
     private var noteRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(String(localized: "回复短名，可空"), text: $viewModel.replyTitleText)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textPrimary)
                 .onChange(of: viewModel.replyTitleText) { _, newValue in
                     if newValue.count > 12 {
                         viewModel.replyTitleText = String(newValue.prefix(12))
                     }
                 }
+                .padding(.horizontal, KelinSpacing.compact)
+                .kelinInputChrome(alignment: .leading)
 
             HStack {
                 HStack(spacing: 6) {
@@ -207,21 +189,21 @@ struct ReplyCardView: View {
                 }
                 Spacer()
                 Text("\(viewModel.replyNote.count)/\(noteLimit)")
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
             }
 
             ZStack(alignment: .topLeading) {
                 if viewModel.replyNote.isEmpty {
                     Text(String(localized: "写一句回给它的话..."))
-                        .font(.system(size: 15))
+                        .kelinFont(KelinTypography.body)
                         .foregroundStyle(KelinColor.textSecondary.opacity(0.5))
                         .padding(.top, 8)
                         .padding(.leading, 4)
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $viewModel.replyNote)
-                    .font(.system(size: 15))
+                    .kelinFont(KelinTypography.body)
                     .foregroundStyle(KelinColor.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 72)
@@ -254,7 +236,7 @@ struct ReplyCardView: View {
                             .fill(KelinColor.success)
                             .frame(width: 6, height: 6)
                         Text(String(localized: "已附耳语"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.success)
                     }
                 }
@@ -274,7 +256,7 @@ struct ReplyCardView: View {
 
                 waveform
                 Text(clock(viewModel.replyVoiceDuration))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textPrimary)
                 Spacer(minLength: 4)
                 Button(action: rerecord) {
@@ -293,7 +275,7 @@ struct ReplyCardView: View {
                 Image(systemName: "info.circle")
                     .font(.system(size: 12, weight: .medium))
                 Text(voiceMessage ?? String(localized: "超过 30 秒在松手时截停并提示已满"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
             .padding(.horizontal, 4)
@@ -327,7 +309,7 @@ struct ReplyCardView: View {
                 }
                 Spacer()
                 Text(viewModel.replyPhotoData == nil ? "0 / 1 件" : "1 / 1 件")
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
             }
 
@@ -337,7 +319,7 @@ struct ReplyCardView: View {
                         Image(systemName: "photo.badge.plus")
                             .font(.system(size: 16, weight: .medium))
                         Text(String(localized: "添上一片信物或照片"))
-                            .font(.system(size: 13))
+                            .font(KelinTypography.secondary.font)
                     }
                     .foregroundStyle(KelinColor.accent)
                     .frame(maxWidth: .infinity)
@@ -349,11 +331,11 @@ struct ReplyCardView: View {
                     tokenThumbnail(data)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "回赠信物"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .kelinFont(KelinTypography.secondary)
                             .foregroundStyle(KelinColor.textPrimary)
                             .lineLimit(1)
                         Text("\(String(localized: "信物.jpg")) · \(byteLabel(data.count))")
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -361,13 +343,13 @@ struct ReplyCardView: View {
                     HStack(spacing: 0) {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             Text(String(localized: "更换"))
-                                .font(.system(size: 13))
+                                .font(KelinTypography.secondary.font)
                                 .foregroundStyle(KelinColor.accent)
                                 .frame(minHeight: KelinSize.minimumTouchTarget)
                         }
                         Button(action: removePhoto) {
                             Text(String(localized: "去掉"))
-                                .font(.system(size: 13))
+                                .kelinFont(KelinTypography.secondary)
                                 .foregroundStyle(KelinColor.danger)
                                 .frame(minHeight: KelinSize.minimumTouchTarget)
                         }
@@ -423,7 +405,7 @@ struct ReplyCardView: View {
                     Image(systemName: packPhase.symbol)
                         .font(.system(size: 16, weight: .semibold))
                     Text(packPhase.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                 }
                 .foregroundStyle(KelinColor.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -662,7 +644,7 @@ struct VisitDetailSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(detail.row.peer.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 if let body = detail.row.body, !body.isEmpty {
                     Text(body)
@@ -670,7 +652,7 @@ struct VisitDetailSheet: View {
                 }
                 if let reply = detail.reply {
                     Text(VisitCardTime.replyShortName(title: detail.row.replyTitle, body: reply.body))
-                        .font(.system(size: 13, weight: .medium))
+                        .kelinFont(KelinTypography.secondary)
                         .foregroundStyle(KelinColor.accent)
                     if let body = reply.body, !body.isEmpty {
                         Text(body)

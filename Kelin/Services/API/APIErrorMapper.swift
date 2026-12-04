@@ -61,6 +61,12 @@ enum APIErrorMapper {
             return .timedOut
         case "MODERATION_REJECTED":
             return .moderationRejected
+        case "CHART_FAILED":
+            return .chartFailed
+        case "CAST_FAILED":
+            return .castFailed
+        case "DRAW_FAILED":
+            return .drawFailed
         default:
             return .unknown(requestID: requestID)
         }

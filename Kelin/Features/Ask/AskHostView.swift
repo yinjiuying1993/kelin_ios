@@ -32,7 +32,7 @@ struct AskHostView: View {
                             router.pushAsk(.spiritDetail(spiritID, official: record.official))
                         },
                         onAsk: { router.pushAsk(.composeQuestion) },
-                        onMessages: { router.select(.messages) }
+                        onWizard: { router.select(.wizard) }
                     )
                 } else {
                     V3SpiritRequiredView(
@@ -40,7 +40,7 @@ struct AskHostView: View {
                         onRoom: { router.select(.speak) },
                         onCraft: { router.select(.craft) },
                         onAsk: {},
-                        onMessages: { router.select(.messages) }
+                        onWizard: { router.select(.wizard) }
                     )
                 }
             }
@@ -173,7 +173,7 @@ private struct AskSpiritGateBlockedView: View {
     var body: some View {
         VStack(spacing: KelinSpacing.section) {
             Text(String(localized: "还问不了艺"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
             Button(String(localized: "返回"), action: onBack)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -187,7 +187,7 @@ struct AskReviewMissingView: View {
     var body: some View {
         VStack(spacing: KelinSpacing.section) {
             Text(String(localized: "找不到这条问答"))
-                .font(.system(size: 17, weight: .semibold))
+                .kelinFont(KelinTypography.cardTitle)
             Button(String(localized: "返回问艺"), action: onBack)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

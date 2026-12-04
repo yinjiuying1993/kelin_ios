@@ -26,7 +26,7 @@ struct AskAllQuestionsView: View {
                             Task { await viewModel.loadMore() }
                         } label: {
                             Text(viewModel.isLoading ? String(localized: "加载中…") : String(localized: "加载更多"))
-                                .font(.system(size: 14, weight: .medium))
+                                .kelinFont(KelinTypography.secondary)
                                 .foregroundStyle(KelinColor.accent)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -47,27 +47,10 @@ struct AskAllQuestionsView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "全部问答"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "全部问答"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -75,10 +58,10 @@ struct AskAllQuestionsView: View {
         HStack(alignment: .firstTextBaseline) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(String(localized: "全部问答"))
-                    .font(.system(size: 20, weight: .semibold))
+                    .kelinFont(KelinTypography.pageTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Text(String(localized: "已加载 \(viewModel.loadedCount) 条求教沉思"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             Spacer(minLength: 8)
@@ -138,7 +121,7 @@ struct AskAllQuestionsView: View {
                         .frame(width: 6, height: 6)
                 }
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(isSelected ? KelinColor.accent : KelinColor.textSecondary)
             .padding(.horizontal, 12)
@@ -159,11 +142,11 @@ struct AskAllQuestionsView: View {
                         .frame(width: 8, height: 8)
                         .shadow(color: dotColor(item.dotTone).opacity(0.5), radius: 4)
                     Text(item.answerer)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textPrimary)
                         .lineLimit(1)
                     Text(item.rankTitle)
-                        .font(.system(size: 11, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(rankForeground(item))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -175,7 +158,7 @@ struct AskAllQuestionsView: View {
                 HStack(spacing: 2) {
                     if !item.askedAt.isEmpty && item.askedAt != "—" {
                         Text(item.askedAt)
-                            .font(.system(size: 12))
+                            .kelinFont(KelinTypography.label)
                             .foregroundStyle(KelinColor.textSecondary)
                     }
                     Image(systemName: "chevron.right")
@@ -185,7 +168,7 @@ struct AskAllQuestionsView: View {
             }
 
             Text(item.question)
-                .font(.system(size: 15))
+                .kelinFont(KelinTypography.body)
                 .foregroundStyle(KelinColor.textPrimary)
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
@@ -198,7 +181,7 @@ struct AskAllQuestionsView: View {
                             .font(.system(size: 14))
                             .foregroundStyle(skillTintColor(item.skillTint))
                         Text(item.skillTitle)
-                            .font(.system(size: 13))
+                            .kelinFont(KelinTypography.secondary)
                             .foregroundStyle(KelinColor.textSecondary)
                             .lineLimit(1)
                     }
@@ -221,7 +204,7 @@ struct AskAllQuestionsView: View {
         case .pending:
             HStack(spacing: 8) {
                 Text(String(localized: "待评价"))
-                    .font(.system(size: 11, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.accentWarm)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -236,7 +219,7 @@ struct AskAllQuestionsView: View {
                 } label: {
                     HStack(spacing: 2) {
                         Text(String(localized: "去评价"))
-                            .font(.system(size: 12, weight: .medium))
+                            .kelinFont(KelinTypography.label)
                         Image(systemName: "arrow.forward")
                             .font(.system(size: 11, weight: .semibold))
                     }
@@ -262,7 +245,7 @@ struct AskAllQuestionsView: View {
             Image(systemName: symbol)
                 .font(.system(size: 12))
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .kelinFont(KelinTypography.label)
         }
         .foregroundStyle(color)
         .padding(.horizontal, 10)
@@ -281,7 +264,7 @@ struct AskAllQuestionsView: View {
                 .fill(KelinColor.surfaceSecondary)
                 .frame(width: 32, height: 4)
             Text(String(localized: "点击任意记录进入提问详情 · 仅展示由通晓本事的精灵接纳解答的往期记录"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
@@ -320,12 +303,12 @@ struct AskAllQuestionsView: View {
     private func loadErrorBanner(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(message)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.accentWarm)
             Button(String(localized: "重试")) {
                 Task { await viewModel.loadInitial() }
             }
-            .font(.system(size: 13, weight: .medium))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.accent)
         }
         .padding(KelinSpacing.standard)

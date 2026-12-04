@@ -42,12 +42,12 @@ struct CraftRedeemView: View {
     private func loadErrorBanner(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(message)
-                .font(.system(size: 13))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.accentWarm)
             Button(String(localized: "重试")) {
                 Task { await viewModel.load() }
             }
-            .font(.system(size: 13, weight: .medium))
+            .kelinFont(KelinTypography.secondary)
             .foregroundStyle(KelinColor.accent)
         }
         .padding(KelinSpacing.standard)
@@ -57,29 +57,10 @@ struct CraftRedeemView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Text(String(localized: "积分与兑换"))
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(KelinColor.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KelinColor.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "返回"))
-
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(.horizontal, KelinSpacing.pageHorizontal)
-        .frame(height: 56)
+        KelinPageHeader(
+            title: String(localized: "积分与兑换"),
+            onBack: onBack
+        )
         .background(KelinColor.backgroundBase.opacity(0.92))
     }
 
@@ -87,14 +68,14 @@ struct CraftRedeemView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(String(localized: "当前累计总积分"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
                 Spacer(minLength: 8)
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
                         .font(.system(size: 12))
                     Text(String(localized: "全技艺沉淀"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.accentCold)
                 .padding(.horizontal, 10)
@@ -108,7 +89,7 @@ struct CraftRedeemView: View {
                     .font(.system(size: 42, weight: .semibold))
                     .foregroundStyle(KelinColor.textPrimary)
                 Text(String(localized: "分"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textSecondary)
             }
             .padding(.top, 12)
@@ -128,11 +109,11 @@ struct CraftRedeemView: View {
 
                 HStack {
                     Text(String(localized: "距 \(treasury.redeemThreshold) 还差 \(treasury.redeemGap) 分"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accent)
                     Spacer(minLength: 8)
                     Text("\(progressPercent)% / \(treasury.redeemThreshold)")
-                        .font(.system(size: 12))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textSecondary)
                 }
             }
@@ -143,7 +124,7 @@ struct CraftRedeemView: View {
                     .foregroundStyle(KelinColor.accentWarm)
                     .padding(.top, 2)
                 Text(String(localized: "累积满 \(treasury.redeemThreshold) 分后，可获得寄灵玩偶兑付资格。相伴与传艺的每分心意皆在此凝结。"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -175,12 +156,12 @@ struct CraftRedeemView: View {
                         .font(.system(size: 18))
                         .foregroundStyle(KelinColor.accent)
                     Text(String(localized: "关于实物玩偶"))
-                        .font(.system(size: 17, weight: .semibold))
+                        .kelinFont(KelinTypography.cardTitle)
                         .foregroundStyle(KelinColor.textPrimary)
                 }
                 Spacer(minLength: 8)
                 Text(String(localized: "孤本相赠"))
-                    .font(.system(size: 12, weight: .medium))
+                    .kelinFont(KelinTypography.label)
                     .foregroundStyle(KelinColor.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -219,11 +200,11 @@ struct CraftRedeemView: View {
 
                 HStack {
                     Text(String(localized: "手作温存 · 灵息具象"))
-                        .font(.system(size: 12))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.textPrimary.opacity(0.9))
                     Spacer(minLength: 8)
                     Text(String(localized: "由手作工坊寄出"))
-                        .font(.system(size: 12))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accentWarm)
                 }
                 .padding(.horizontal, 12)
@@ -244,14 +225,14 @@ struct CraftRedeemView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(String(localized: "兑付资格通道"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                     .foregroundStyle(KelinColor.textPrimary)
                 Spacer(minLength: 8)
                 HStack(spacing: 4) {
                     Image(systemName: channelLockIcon)
                         .font(.system(size: 12))
                     Text(channelStatusLabel)
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                 }
                 .foregroundStyle(KelinColor.textSecondary)
                 .padding(.horizontal, 8)
@@ -266,11 +247,11 @@ struct CraftRedeemView: View {
                         .font(.system(size: 16))
                         .foregroundStyle(KelinColor.accentWarm)
                     Text(String(localized: "通道指引"))
-                        .font(.system(size: 12, weight: .medium))
+                        .kelinFont(KelinTypography.label)
                         .foregroundStyle(KelinColor.accentWarm)
                 }
                 Text(String(localized: "满 \(treasury.redeemThreshold) 分后开启联系客服兑付通道。本界面无商城、无支付、无款式选择，仅作一对一工坊交接。"))
-                    .font(.system(size: 13))
+                    .kelinFont(KelinTypography.secondary)
                     .foregroundStyle(KelinColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -284,7 +265,7 @@ struct CraftRedeemView: View {
                     Image(systemName: "person.crop.circle")
                         .font(.system(size: 18))
                     Text(contactButtonTitle)
-                    .font(.system(size: 17, weight: .semibold))
+                    .kelinFont(KelinTypography.cardTitle)
                 }
                 .foregroundStyle(viewModel.isEligibleForContact ? KelinColor.textPrimary : KelinColor.textSecondary.opacity(0.5))
                 .frame(maxWidth: .infinity)
@@ -299,7 +280,7 @@ struct CraftRedeemView: View {
                 Image(systemName: "clock")
                     .font(.system(size: 12))
                 Text(String(localized: "客服工作时辰：辰时至酉时 (09:00 - 18:00)"))
-                    .font(.system(size: 12))
+                    .kelinFont(KelinTypography.label)
             }
             .foregroundStyle(KelinColor.textSecondary.opacity(0.7))
             .frame(maxWidth: .infinity)
@@ -317,7 +298,7 @@ struct CraftRedeemView: View {
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
                 .padding(.top, 2)
             Text(String(localized: "不提供购买积分、转让积分的入口。相处与传艺获得的认可，不可转赠，仅属于你与寄灵。"))
-                .font(.system(size: 12))
+                .kelinFont(KelinTypography.label)
                 .foregroundStyle(KelinColor.textSecondary.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -358,7 +339,7 @@ struct CraftRedeemView: View {
                 .frame(width: 6, height: 6)
                 .padding(.top, 6)
             Text(text)
-                .font(.system(size: 14))
+                .kelinFont(KelinTypography.secondary)
                 .foregroundStyle(KelinColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
